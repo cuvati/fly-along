@@ -1,4 +1,5 @@
 import { createSoundSwitch } from './sound-switch.js';
+import { fetchAgain, fetchFile } from './fetch-again.js';
 import * as synth from './synth.js';
 import { nextRattle, nextLooseThing, rattleBedLevel, MEDIUM_TURBULENCE, STRONG_TURBULENCE } from './foley.js';
 import { aircraftOf, aircraftFacts } from './aircraft.js';
@@ -429,9 +430,7 @@ export async function createAudio(mix, { rand = Math.random, privateSounds = [],
   const waiting = {}; // the loops asked for before their recording came: name -> { fade, silent }
   async function loadFile(key, url) {
     try {
-      const res = await fetch(url);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      buffers[key] = await ctx.decodeAudioData(await res.arrayBuffer());
+      buffers[key] = await ctx.decodeAudioData(await fetchFile(url, 'arrayBuffer'));
     } catch (err) {
       console.warn(`Sound "${key}" not loaded from ${url}: ${err.message}`);
     } finally {
@@ -946,9 +945,7 @@ export async function createAudio(mix, { rand = Math.random, privateSounds = [],
     if (!clipLoads.has(url)) {
       clipLoads.set(url, (async () => {
         try {
-          const res = await fetch(url);
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const buffer = await ctx.decodeAudioData(await res.arrayBuffer());
+          const buffer = await ctx.decodeAudioData(await fetchFile(url, 'arrayBuffer'));
           clips.set(url, buffer);
           return buffer;
         } catch (err) {
@@ -1254,7 +1251,7 @@ export async function createAudio(mix, { rand = Math.random, privateSounds = [],
       try { return await Promise.race([promise, stalled.then(() => promise)]); } finally { came.abort(); }
     }
     try {
-      const res = await soon(fetch(url, { signal: gone.signal }));
+      const res = await soon(fetchAgain(url, { signal: gone.signal }));
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const reader = res.body?.getReader?.();
       if (!reader) return await soon(res.blob());

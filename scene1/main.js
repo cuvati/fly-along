@@ -56,6 +56,7 @@ import { createMap, BOARD_FAILED } from '../src/map-page.js';
 import { roadOf, openProgress, progressStorage, flightToOpen, startAt, landed as landedRecord, flownIds, createLandingWatch, minutesFlown, wayOfPhase, sawTableau, chapterOfWay, createTableauWatch, carryOnOffered, leftAt, carryStart, sightNote, restartNote, livedNote, pointPassed, startCarried, createSightWatch, notesChapters, landingHeld, unsavedWords, roadOpenQuery } from '../src/progress.js';
 import { joinToGo } from '../src/map-chart.js';
 import { BUILD_FLAGS, GAME_TITLE, feedbackFormUrl } from '../src/build-flags.js';
+import { fetchFile } from '../src/fetch-again.js';
 import { createPerfMonitor } from '../src/perf-overlay.js';
 import { createFramePace } from '../src/frame-pace.js';
 import { createChecklistCard } from '../src/checklist-card.js';
@@ -113,7 +114,7 @@ const tablet = (() => {
 document.getElementById('efb-hide').addEventListener('click', () => tablet.hide());
 document.getElementById('efb-show').addEventListener('click', () => tablet.show());
 
-const load = (url, as) => fetch(url).then((r) => { if (!r.ok) throw Object.assign(new Error(`${url}: HTTP ${r.status}`), { status: r.status }); return r[as](); });
+const load = (url, as) => fetchFile(url, as).catch((err) => { throw Object.assign(new Error(`${url}: ${err.message}`), { status: err.status }); });
 // The journey (src/progress.js): where you are, the places visited and the flights flown, kept on this computer
 // under its own key (cockpit.progress), or only while the tab is open when the build does not save progress
 // (src/build-flags.js) or the address says ?save=0. A first visit, or a record that cannot be read, is in Nice. With
