@@ -1,0 +1,5 @@
+CHAPTER beforestart Before start checklist
+# Where a jump or a skip starts this chapter: the flight's jumps.json (tools/make-jumps.mjs).
+CHECK before-start-1
+YOU: Before start checklist complete, down to the line.
+

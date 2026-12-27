@@ -1,0 +1,27 @@
+CHAPTER pushback Start-up and pushback
+# Where a jump or a skip starts this chapter: the flight's jumps.json (tools/make-jumps.mjs).
+WELCOME Ladies and gentlemen, good {dayPart} and welcome aboard this flight to {to}. Our flight time today is about {flightTimeWords}, and the weather in {destinationCity} is fine. We'll be on our way shortly, so please make sure your seatbelt is fastened. Thank you.
+CAPTAIN: Get us start-up and pushback, please.
+WHEN departureCountry!=US RADIO: {groundName}, {callsign}, stand {stand}, information {atisLetter}, request start-up and pushback.
+WHEN departureCountry=US RADIO: {groundName}, {callsign}, gate {standSpoken}, information {atisLetter}, request start-up and pushback.
+# Leaving the US (departureCountry US: LaGuardia) it is a gate (Remy, 3 Dec: "gate four seven", as his US arrival's). At an AFIS
+# field (departureService afis: Ilulissat) the one voice on the frequency gives information, not approvals: the start-up is at our discretion.
+# Leaving Canada or the United States (departurePressureUnit inHg: Montreal), the setting is the altimeter in inches (Remy, 26 Nov: "Yes, altimeter in inches").
+WHEN departureService!=afis DEPGROUND: WHEN departurePressureUnit!=inHg {callsign}, {groundName}, start-up and pushback approved, facing {pushbackFacing}. QNH {qnh}. | WHEN departurePressureUnit=inHg {callsign}, {groundName}, start-up and pushback approved, facing {pushbackFacing}. Altimeter {departureAltimeter}.
+WHEN departureService=afis DEPTOWER: {callsign}, {groundName}, start-up at your discretion, QNH {qnh}.
+WHEN departureService!=afis
+WHEN departurePressureUnit!=inHg RADIO: Start-up and pushback approved, facing {pushbackFacing}, QNH {qnh}, {callsign}.
+WHEN departurePressureUnit=inHg RADIO: Start-up and pushback approved, facing {pushbackFacing}, altimeter {departureAltimeter}, {callsign}.
+END WHEN
+WHEN departureService=afis RADIO: Start-up at our discretion, QNH {qnh}, {callsign}.
+CAPTAIN: Beacon on.
+WAIT beacon=on
+CAPTAIN: Before start checklist, below the line.
+CHECK before-start-2
+YOU: Before start checklist complete.
+GROUNDCREW: Flight deck, ground. Ready for pushback.
+CAPTAIN: Ground, flight deck. Brakes released, cleared to push.
+SET parkbrake=released
+GROUNDCREW: Brakes released, pushing back. Cleared to start engines.
+LOOP tug on
+

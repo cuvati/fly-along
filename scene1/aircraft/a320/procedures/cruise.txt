@@ -1,0 +1,47 @@
+# The cruise follows the route (about 398 NM, Nice to Orly): the handover to Paris comes at
+# 213 NM to go, north of Lyon (handoverToGo), and top of descent at 110 NM to go (todToGo).
+# Flown from the start, the robot reaches the top of climb (this chapter) about 85 NM out of
+# Nice, with about 314 NM to go (Nice Departure's direct GRESI cuts the corner at SISTE). A jump to this chapter starts about 40 NM further on, mid-route:
+# toGo=275, well above the handover, so the seatbelts and the route's moment (MOMENT cruise-sights: Nice–Orly's cabin asks about the Alps) still come first.
+# Marseille then clears us direct centre.direct (AUXER, cutting the corner at DIJOO): about 15 NM less to go,
+# still well above the handover. Life starts only after the direct-to, so no moment can delay it
+# into the handover. Then four stretches: Marseille's frequency (radio, atc), Paris's (radio2,
+# atc2, and the captain's break), radio chatter only from 65 NM before the top of descent (175 NM to go), and quiet from 15 NM before it (125 NM
+# to go), so a long moment can't push the top of descent back. Pools that carry on from one
+# LIFE line to the next keep their turn. Before the handover, MOMENT cruise-before-handover: the route's own lines on the way, each at its place (Orly–Keflavík's: the last of Scotland, the aurora, the Faroes; Nice–Orly has none). After the handover, MOMENT cruise-after-handover: the same on the second centre's frequency (Ilulissat–Montreal's ring lake; the others have none).
+CHAPTER cruise Cruise
+# Where a jump or a skip starts this chapter: the flight's jumps.json (tools/make-jumps.mjs).
+SET thrust=cruise
+SET targetSpeed=260
+CAPTAIN: Levelling off at {cruiseLevel}. Seatbelt signs off, please.
+COVER 120
+WAIT seatbelts=off
+CAPTAIN: Nice and smooth. Cruise checks are done; just keep an ear on the radio.
+PAUSE 150
+MOMENT cruise-sights
+PAUSE 30
+CENTRE: {callsign}, proceed direct {centre.direct}. | {callsign}, cleared direct {centre.direct}.
+COVER 120
+RADIO: Direct {centre.direct}, {callsign}.
+SET direct={centre.direct}
+CAPTAIN: Direct {centre.direct}, checked. That cuts a corner. | Direct {centre.direct}, checked. A few miles saved; nobody will complain.
+LIFE cruise radio atc turbulence
+MOMENT cruise-before-handover
+WAITSYS toGo<=@handoverToGo
+CENTRE: {callsign}, contact {centre2.name} {centre2.freq}, {centre.hello}.
+COVER 120
+RADIO: {centre2.freq}, {callsign}, {centre.hello}.
+COVER 120
+WAIT freq={centre2.freq}
+COVER 120
+RADIO: {centre2.name}, {callsign}, {cruiseLevel}.
+CENTRE2: {callsign}, {centre2.name}, identified.
+WHEN shortHop!=yes LIFE cruise radio2 atc2 turbulence break
+WHEN shortHop=yes LIFE cruise radio2 atc2 turbulence
+MOMENT cruise-after-handover
+WAITSYS toGo<=@todToGo+65
+LIFE radio2
+WAITSYS toGo<=@todToGo+15
+LIFE off
+WAITSYS toGo<=@todToGo
+

@@ -1,0 +1,139 @@
+{
+  "id": "BGJN",
+  "name": "Ilulissat",
+  "spoken": "Ilulissat",
+  "about": "Ilulissat, hand-built (engine data, src/airports.js; Reykjavík to Ilulissat, stage 2). The new runway of 2026 (06/24, 2,200 m, 034.6 true from OpenStreetMap's line), landed on as 06 from the south-west over Disko Bay; field 95 ft. The airfield (look.airfield) in the frame of 06's threshold: [metres past it, metres left of it, north-west]. The runway runs along the shore: the bay is a few hundred metres to its left (the airfield's ground ends at the shore: on the bay's side OpenStreetMap's coastline, the same as the departure's look.sea.shore, its coves and thin points left out, which from the air were needles of snow across the bay; inland, where the bay's own picture goes on, an outline of our own, so the field is a snowy headland and not a plate). The control tower is OpenStreetMap's; the town of Ilulissat is about 3.7 km behind the threshold, a little right of the line (OpenStreetMap's place): not drawn on this map (24 Dec 2026: its five low blocks stood on the bay, across the icebergs), the bay's own picture has it on its headland (src/icefjord.js). FICTIONAL, for want of a source: the exit C (2,050 m, near the far end), the taxiways A and B, stand 3, the apron (and the hangar's own apron beside it, so the hangar stands on paved ground) and the terminal's place (its size, about 5,000 m², is sourced). Facts and sources: docs/flight-facts.md.",
+  "elevation": 95,
+  "arp": [69.2433, -51.0572],
+  "inUse": {
+    "runway": "06",
+    "exit": "C",
+    "stand": "3"
+  },
+  "runways": {
+    "06": {
+      "heading": 34.6,
+      "length": 2200,
+      "exits": {
+        "C": 2050
+      }
+    }
+  },
+  "stands": {
+    "3": {
+      "dock": 20,
+      "board": 30
+    }
+  },
+  "gateSounds": {
+    "beds": ["apron-ambience"],
+    "events": ["baggage-tractor-1", "baggage-tractor-2", "reversing-beeper-1"]
+  },
+  "look": {
+    "terminal": "long-glass",
+    "name": "ILULISSAT",
+    "farSkyline": false,
+    "buildings": [
+      ["walls", -70, 70, 60, 0, 10],
+      ["roofs", -75, 75, 60, 10, 11.5],
+      ["glass", -55, 55, 60, 3, 8],
+      ["walls", 110, 170, 90, 0, 9],
+      ["roofs", 105, 175, 90, 9, 10.5]
+    ],
+    "airfield": {
+      "ground": [
+        [3156, -22],
+        [2738, 330],
+        [2461, 555],
+        [1568, 833],
+        [-478, 354],
+        [-820, 60],
+        [-700, -190],
+        [230, -400],
+        [2200, -720],
+        [2900, -690],
+        [3080, -400]
+      ],
+      "runways": [],
+      "aprons": [
+        [
+          [2280, -190],
+          [2521, -190],
+          [2521, -470],
+          [2280, -470]
+        ],
+        [
+          [2285, -470],
+          [2375, -470],
+          [2375, -575],
+          [2285, -575]
+        ]
+      ],
+      "buildings": [
+        {
+          "name": "Ilulissat",
+          "kind": "terminal",
+          "h": 10,
+          "outline": [
+            [2521, -300],
+            [2571, -300],
+            [2571, -420],
+            [2521, -420]
+          ]
+        },
+        {
+          "name": "",
+          "kind": "hangar",
+          "h": 11,
+          "outline": [
+            [2300, -500],
+            [2360, -500],
+            [2360, -560],
+            [2300, -560]
+          ]
+        }
+      ],
+      "tower": [1265, -290],
+      "stands": [
+        [2441, -361],
+        [2441, -430]
+      ]
+    }
+  },
+  "departure": {
+    "about": "Ilulissat as a departure (Ilulissat to Montreal): these fields replace the kit's own for the departure (src/airports.js kitSide). Take-off on runway 24 (the other end of 06: 214.6 true, 2,200 m), lined up from Alpha, which meets the runway near 24's threshold, turning left onto it; stand 3 on the apron past the runway's north-east end, nose north-east (035) towards the terminal; pushed back facing north-west onto Alpha. The route starts where the line-up stops (arp: 64 m down 24 from its threshold, 2,200 m from 06's along OpenStreetMap's line). Flat ground round the field (the bay on the right of the take-off, the hills low); the bay, the icefjord's mouth and the coasts round them are real (look.sea, 23 Dec 2026: OpenStreetMap's coastline, ODbL, made by node tools/make-departure-sea.mjs ilulissat), its ten bergs drawn by us at real places on the water; the town of Ilulissat is about 5.9 km ahead of 24's threshold, a little left of the line (the arrival's place for it, seen from the other end) (towns: [metres ahead of 24's threshold along it, metres to its left], approximate). FICTIONAL, as at the arrival: the taxiway A, stand 3 and the apron. A take-off figure: about 2,100 m at the A320's 78 t maximum, sea level, ISA (Wikipedia's specification table); this flight leaves at about 73.4 t in cold air, so well inside 2,200 m (ours: docs/flight-facts.md).",
+    "inUse": {
+      "runway": "24",
+      "stand": "3"
+    },
+    "arp": [69.26443, -51.02083],
+    "runways": {
+      "24": {
+        "heading": 214.6,
+        "length": 2200,
+        "lineUp": {
+          "turn": "left",
+          "hold": 20,
+          "centre": 95,
+          "after": 40
+        }
+      }
+    },
+    "stands": {
+      "3": {
+        "heading": 35
+      }
+    },
+    "look": {
+      "sea": {
+        "shore": [[-72949,-30561],[-44591,-21958],[-31339,-9346],[-19886,-8725],[-16753,-3696],[-12386,-3881],[-10357,-2888],[-7736,-4947],[-5525,-3670],[-2863,-1227],[-3426,-822],[-4646,-1773],[-4799,406],[-3754,1161],[-4243,2515],[-3066,2668],[-1405,1161],[-1169,1562],[-956,22],[-538,-330],[-377,-329],[-172,-39],[-111,-304],[-261,-555],[45,-726],[189,-641],[216,-661],[184,-693],[353,-801],[632,-833],[676,-798],[697,-692],[825,-604],[993,-593],[979,-632],[1006,-651],[1066,-581],[1042,-507],[1083,-488],[1114,-396],[986,-445],[1043,-372],[1061,-222],[992,-102],[1314,-119],[1302,-218],[1393,-174],[1424,-200],[1362,-286],[1430,-345],[1482,-342],[1424,-473],[1448,-528],[1416,-579],[1451,-689],[1496,-715],[1477,-766],[1606,-835],[1777,-770],[1765,-831],[1708,-865],[1823,-876],[1815,-767],[1937,-669],[1906,-566],[1765,-558],[1796,-484],[1676,-428],[1751,-262],[1744,-195],[1654,-200],[1659,-149],[1933,-155],[2038,-112],[2288,-121],[2514,-214],[2576,-324],[2678,-354],[2771,-332],[2717,-255],[2785,-275],[2867,-257],[2890,-212],[2972,-213],[3219,-277],[3411,-379],[3473,-254],[3512,-36],[3494,9],[3542,37],[3543,133],[3582,155],[3565,201],[3633,415],[3765,282],[3791,185],[3771,156],[3646,142],[3658,64],[3611,55],[3573,-301],[3593,-349],[3739,-482],[3841,-474],[3949,-514],[4016,-454],[4097,-493],[4083,-532],[3946,-607],[4110,-766],[4118,-876],[4196,-989],[4300,-1042],[4477,-1044],[4674,-1252],[4911,-1242],[5115,-1010],[4788,-614],[4720,-594],[4712,-465],[4814,-338],[4805,-306],[4900,-326],[4964,-302],[4870,-204],[4909,-163],[4999,-215],[5246,-279],[5319,-14],[5492,68],[5832,-33],[6210,-111],[6672,-409],[7064,-234],[7402,-470],[7982,-547],[8285,-439],[8077,412],[8520,435],[7491,1867],[7417,2327],[6970,2798],[7246,3280],[7352,3693],[7627,3706],[7355,4550],[7749,4468],[8154,4351],[8143,5816],[6652,9171],[1215,12433],[466,12795],[-4109,16255],[-5257,21619],[-18738,27774],[-16469,33565],[-27521,42953],[-22629,55725],[5431,18749],[5754,17127],[11637,11788],[12198,7394],[12911,6849],[13814,6559],[14689,6914],[15330,7041],[15911,8216],[18369,7861],[21377,11466],[23055,9641],[29759,16871],[29649,22784],[42511,20227],[80827,28759],[85700,47135]],
+        "open": [[115431,56041],[137600,93678],[148631,118195],[176966,39618],[261481,39966],[270307,87318],[346052,127539],[372740,259380],[526256,338064],[713521,631926],[696134,832227],[93728,582993],[-715170,881653],[-1072132,723880],[-1679183,326217],[-1626571,-440610],[-658643,-1224705],[-425820,-648311],[-245082,-346053],[-204972,-177686],[-162212,-124356],[-113047,-65068],[-86282,-20037],[-67492,-25274],[-72949,-30561],[5563960,-1021170],[-1021130,-5563920],[-5563880,1021170],[1021210,5563920],[5563960,-1021170],[62361,-88220],[10717,-52069],[-15780,-50687],[-31849,-118125],[-31501,-134893],[-12523,-183365],[13431,-149175],[22058,-166939],[44534,-151809],[32945,-109804],[43602,-96321],[57133,-107080],[62361,-88220],[5563960,-1021170],[-49387,-40095],[-32979,-40415],[-19200,-19485],[-57925,-25449],[-60887,-31093],[-47638,-42653],[-49387,-40095],[5563960,-1021170]],
+        "horizon": [[192,287],[322,343]],
+        "bergs": [[2143,-2573,90,24],[4250,-2888,150,34],[2040,-5751,210,42],[8067,-2549,240,55],[9661,-6230,320,60],[13788,-2427,280,65],[15533,-8871,380,58],[21713,-4129,300,70],[27341,-8373,420,62],[25682,-14776,340,74]]
+      },
+      "flat": true,
+      "hillsFt": 300,
+      "towns": [[5900, 300]]
+    }
+  }
+}

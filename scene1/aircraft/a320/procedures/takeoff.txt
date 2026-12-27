@@ -1,0 +1,55 @@
+CHAPTER takeoff Line-up and take-off
+# Where a jump or a skip starts this chapter: the flight's jumps.json (tools/make-jumps.mjs).
+# The traffic ahead takes off as we reach the holding point (sound pass 1).
+SOUND other-jet-takeoff
+PAUSE 3
+WHEN departureService!=afis CAPTAIN: Holding point. Tower, please.
+WHEN departureService=afis CAPTAIN: Holding point. Tell them we're ready, please.
+RADIO: {towerName}, {callsign}, holding point runway {runway}, ready for departure.
+WHEN departureService!=afis DEPTOWER: {callsign}, {towerName}, line up and wait runway {runway}.
+WHEN departureService=afis DEPTOWER: {callsign}, {towerName}, runway {runway} free, wind {wind}.
+WHEN departureService!=afis RADIO: Line up and wait runway {runway}, {callsign}.
+WHEN departureService=afis RADIO: Lining up runway {runway}, {callsign}.
+ANNOUNCE takeoff-seats
+# The captain taxis from the holding point onto the runway and stops lined up on the centreline,
+# while the before take-off flows carry on; the tower's clearance waits until we're lined up.
+SET lineUp=true
+CAPTAIN: Transponder TA/RA.
+WAIT xpdr=tara
+CAPTAIN: Before take-off checklist, below the line.
+CHECK before-takeoff-2
+YOU: Before take-off checklist complete.
+CAPTAIN: Strobes on.
+WAIT strobe=on
+CAPTAIN: Landing lights on.
+WAIT land=on
+CAPTAIN: Taxi light to take-off.
+WAIT taxilight=to
+CAPTAIN: Dome off, panels dim.
+WAIT dome=off
+WAIT integlt=dim
+WAITSYS linedUp
+PAUSE 4
+WHEN departureService!=afis DEPTOWER: {callsign}, wind {wind}, runway {runway}, cleared for take-off.
+WHEN departureService=afis DEPTOWER: {callsign}, take-off at your discretion, wind {wind}.
+WHEN departureService!=afis RADIO: Cleared for take-off runway {runway}, {callsign}.
+WHEN departureService=afis RADIO: Taking off runway {runway}, {callsign}.
+PAUSE 2
+CAPTAIN: Take-off.
+SET thrust=stab
+PAUSE 3
+SET thrust=flex
+SET controls.athr=on
+CALLOUT hundred speed>=100 One hundred knots
+CAPTAIN: Checked.
+CALLOUT v1 speed>=@v1 V1
+CALLOUT rotate speed>=@vr Rotate
+SET rotate=true
+CALLOUT climb climbing Positive climb
+CAPTAIN: Gear up.
+WAIT gear=up
+CAPTAIN: Autopilot one on.
+SET controls.ap1=on
+SET targetAltitude={initialAltitude}
+SET targetSpeed=200
+

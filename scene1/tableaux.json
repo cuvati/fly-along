@@ -1,0 +1,162 @@
+{
+  "about": "The tableaux (docs/tableaux.md, src/tableaux.js): composed moments worth looking up for. Shared by every flight; a scenery family or a flight's own scenery file may override any value with its own `tableaux`, and `on: false` switches one off. Sizes are in each tableau's own design units, in the windscreen's 1600 x 500 picture (the horizon at y 300). `flights` is the share of flights that get it: **all are 0 here on purpose**: Remy said yes to the first two looks (the night storm is the picture he chose on 16 Nov, \"Storm 1\"; the tall cloud's shapes are round three's sketch 5, built on 19 Nov, docs/archive/2026-11-19-tall-cloud/), and on 7 Dec he kept them for the next flights: \"I am quite happy with the current tableaux, so we can keep these for the next flights\" (docs/2026-12-07-where-we-are/README.md, docs/tableaux.md). A flight's own scenery file raises its `flights` when one of those flights exists. The two fighters (built 23 Dec, docs/2026-12-23-fighters-tableau/) wait for his yes. To look at one today: scene1/?tableau=storm (or anvil, or fighters) forces one on from the start of the cruise whatever `flights` says — scene1/?look=skylines&tableau=storm puts the storm over a city at night. `off` is how far the tableau stands from the middle of the picture, left or right (the side is the flight's own): for the tall cloud the middle of its tower, for the storm the middle of its lit heart, the part the bolts fall out of. The data checker refuses an `off` that would put that across the nose at the biggest the tableau grows. At `size` 1 the storm stands 273 units above the horizon and its formation is 980 wide — about 60 % of the glass each way, the size Remy picked. Preview: tools/tableaux.html for the drawing alone, tools/frames.html for a flight's own moment.",
+  "anvil": {
+    "about": "The tall cloud over the sea, with its rainbow cap: one huge storm cloud standing to one side, much taller than anything else, its anvil shelf drifting off across the glass with thin wisps of ice above, and a small cap of cloud iridescence on its crown. By day, in the cruise. **Its shapes are round three's sketch 5**, \"the tower, repaired\" (docs/archive/2026-11-19-tall-cloud/), built on 19 Nov after round one's row of equal round lobes - \"a bunch of ice cream balls\" - and round two's flattened answer were both wrong: markedly unequal lobes, one shared light direction low and outboard so every lobe's bands lighten towards the same flank, a lopsided silhouette, and the anvil in the cloud's own mid tones instead of a pale band across the screen. **It carries no colours of its own.** Every tone it is painted in is built from the family's own cloud colours - `cloudShade` at the dark end, `cloud` at the lit end (src/tableaux.js anvilRamp) - so it is right over a blue cruise, over a warm dusk and over the islands, in any family and any new look, with nothing added to any family's colour set. `fit` says only how far that ramp reaches past those two colours: `deep` how much darker than the family's shade its darkest tone is, `lift` how much lighter than the family's cloud its lit flank is, `span` the least lightness it keeps end to end so the banding still reads. The cap is the one exception, and only its shimmer: that keeps its own fixed pastels (src/tableaux.js CAP_COLOURS), because iridescence is a physical thing and not a mood. **It was redrawn on 20 Nov** (docs/archive/2026-11-20-rainbow-cap/) from Remy's own reference photograph, because what was there was a rainbow - six colours in spectrum order as nested filled half-ellipses - and iridescence is not one. It is now a `hood` of cloud over the crown, which takes the family's colours like the rest of the drawing, with a shimmer of thin crescents lying along the hood's rim: `bands` of them (5 to 8; under 5 the colours stop coming round again and it is a one-way ramp), `reach` how far in from the rim they go (past 0.7 the innermost reaches the middle and it is a filled dome again), `fade` how much strength they lose going back out to the rim (under 0.2 the hood's edge carries a crisp coloured arc), and `opacity` how strong the whole shimmer is. `width` and `height` are in the drawing's own units. `front` are the shaded lobes at the foot of the tower. `flights` is 0 until Remy says yes to the look; scene1/?tableau=anvil shows it, and ?look=islands-day&tableau=anvil is its home, the day cruise over the ocean.",
+    "on": true,
+    "flights": 0,
+    "phases": [
+      "cruise"
+    ],
+    "at": [
+      180,
+      1500
+    ],
+    "seconds": 420,
+    "fade": 30,
+    "off": [
+      350,
+      510
+    ],
+    "size": [
+      0.78,
+      0.95
+    ],
+    "grow": 0.12,
+    "daylight": 0.4,
+    "front": true,
+    "fit": {
+      "deep": 0.04,
+      "lift": 0.03,
+      "span": 0.2
+    },
+    "cap": {
+      "on": true,
+      "chance": 0.7,
+      "opacity": 0.6,
+      "width": 84,
+      "height": 34,
+      "bands": 6,
+      "reach": 0.6,
+      "fade": 0.58
+    }
+  },
+  "storm": {
+    "about": "The night storm over a city: a thunderhead towering over a thin ribbon of city lights, seen from the descent — the eye near its base, three or four kilometres up and forty or fifty out. **The cloud is dark and its light is an event.** Between events the openings fall back to an ember (`ember`); an event brings them up in two to four soft pulses of unequal strength and spacing, then a long dark gap. It shows where the daylight is below `night` (0.09: a settled night, every blue hour excluded) and the sky is clear. Flash-safe: pale lilac never white, no pulse brighter than the one peak, the brightened area a few percent of the glass, and never two pulses inside the same half second — src/tableaux.js STORM_MIN_PULSE_GAP keeps four pulses spread over at least 1.8 s, so at most two of them fall in any one second. `arc` gives the scene its life: it arrives quiet and dark, wakes up over `rise` of its showing, and eases off over `fall`, never going past the one peak. **Its colours are not fixed.** `colours.tones` is the shape of the picture, written as the colours it takes in a deep night sky; every tone it is really painted in is rebuilt from the scene (src/tableaux.js stormRamp). The dark body takes the hue and the saturation of the family's own cloud — the deck below, the puffs — so it is purple over the night city and grey over a blue-grey cruise deck, and its lightness comes from the sky behind it so it melts into its background. The light inside keeps the ramp's own turn towards magenta and bends further towards pink when the horizon band is warm. `fit`: `mass` where in the sky it takes its lightness, `body` how much of its hue comes from the cloud rather than its shade, `turn` how much of the rotation is saved for the openings, `above` how much lighter than that sky its darkest tone is, `span` the least lightness between the mass and its light, `warm`/`warmMax` the horizon's pull. `city` is the ribbon below, the ruler that says how big the storm is; it fades away over a sea of clouds. `front` are the near-black lumps that used to hang in front of the base, off since 18 Nov.",
+    "on": true,
+    "flights": 0,
+    "phases": [
+      "cruise",
+      "top-of-descent",
+      "descent",
+      "approach"
+    ],
+    "at": [
+      600,
+      1800
+    ],
+    "seconds": 420,
+    "fade": 30,
+    "off": [
+      130,
+      300
+    ],
+    "size": [
+      0.82,
+      0.98
+    ],
+    "grow": 0.1,
+    "night": 0.09,
+    "lift": 0,
+    "light": 0,
+    "ember": -4,
+    "front": false,
+    "arc": {
+      "rise": 0.3,
+      "fall": 0.25,
+      "floor": 0.35
+    },
+    "glow": {
+      "peak": 0.4,
+      "rise": 0.12,
+      "fall": 0.35,
+      "pulses": 4,
+      "gap": 0.5,
+      "every": [
+        10,
+        20
+      ],
+      "chance": 0.75
+    },
+    "bolt": {
+      "opacity": 0.8,
+      "seconds": 0.9,
+      "chance": 0.3,
+      "width": 3.0
+    },
+    "city": {
+      "on": true,
+      "opacity": 0.95
+    },
+    "fit": {
+      "mass": 0.6,
+      "body": 0.5,
+      "turn": 2.2,
+      "above": 0.04,
+      "span": 0.3,
+      "warm": 0.35,
+      "warmMax": 110
+    },
+    "colours": {
+      "tones": [
+        "#1E2049",
+        "#262458",
+        "#2F2766",
+        "#392C74",
+        "#473281",
+        "#573B8E",
+        "#6D459C",
+        "#8A55AC",
+        "#A968BE",
+        "#C88ACE",
+        "#E2AEDC"
+      ],
+      "deep": [
+        "#120F2E",
+        "#1A1540"
+      ],
+      "flash": "#F2D6F3",
+      "bolt": "#F2D6F3",
+      "city": [
+        "#E9A85E",
+        "#F6CD8C",
+        "#D1823F",
+        "#FFE3AE"
+      ]
+    }
+  },
+  "fighters": {
+    "about": "The two fighters: they overtake us on the right trailing smoke, fly side by side ahead of us, a slow barrel roll round each other, and peel off to the left. The first tableau that moves, a scene of `seconds` (54: the first five and the last thirteen are the empty sky, where only their sound would be; there is none yet) played once by the cruise's clock. The flying and the shapes are the sketch Remy said yes to on 9 Dec 2026 (docs/2026-12-09-fighters-moving/, choice C, fourth version) and live in src/fighters.js, not here. `at` is when it may start, in seconds of cruise (one flying when the cruise ends finishes, into the descent); `daylight` the least light it shows in (dark shapes against a bright sky). `colours`: body the jets, glow, core and hot the exhausts, flame and burn the afterburners, smoke the smoke (half of it is taken from the family's own clouds, so it is lit as they are). `shimmer` is how strong the hot air's thin wavering lines behind the exhausts are (0, as here, none: they read as scratches on the glass, and Remy found them so so in the first sketch; 0.3 brings them back, faint). No name, marking or nationality is ever shown. `flights` is 0 until Remy says where it belongs: scene1/?flight=stmaarten-panama&tableau=fighters, from the cruise, shows it, over and over.",
+    "on": true,
+    "flights": 0,
+    "phases": [
+      "cruise"
+    ],
+    "at": [
+      300,
+      1500
+    ],
+    "seconds": 54,
+    "fade": 2,
+    "daylight": 0.3,
+    "shimmer": 0,
+    "colours": {
+      "body": "#1C100B",
+      "glow": "#F59A3A",
+      "core": "#FFB54A",
+      "hot": "#FFD27A",
+      "burn": "#FFE9B0",
+      "flame": "#F7963A",
+      "smoke": "#F4E3CB"
+    }
+  }
+}

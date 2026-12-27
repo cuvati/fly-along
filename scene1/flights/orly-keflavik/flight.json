@@ -1,0 +1,354 @@
+{
+  "about": "Paris Orly to Keflavík at night (docs/archive/2026-11-09-ice-aurora-build-plan.md, stage B): flown by the robot in the tests; the page's flight choice, its moments and its own lines are stage C. Out of Orly to the west over Normandy, across the Channel and up over England and Scotland, past the Faroes (abeam, about 100 NM off), into Keflavík on runway 01 from the south. Facts and sources: docs/flight-facts.md (Orly as a departure, Keflavík, the route).",
+  "airlineId": "corniche",
+  "flightNo": "412",
+  "from": "Paris Orly",
+  "to": "Keflavík",
+  "destination": "Keflavík",
+  "destinationCity": "Reykjavík",
+  "departureAirport": "LFPO",
+  "arrivalAirport": "BIKF",
+  "aircraft": "a320",
+  "jumps": "jumps.json",
+  "scenery": "scenery.json",
+  "departs": { "date": "2026-11-13", "time": "18:00", "utcOffset": 1 },
+  "moments": "moments.txt",
+  "sights": [
+    { "about": "The aurora, well in, as the captain points it out (never named on screen: Skip ahead lands about a minute before each)", "moment": "cruise-before-handover", "when": "toGo<=560" },
+    { "about": "Snæfellsjökull: the turn onto heading 310 swings the glacier almost straight ahead", "when": "toGo<=32" },
+    { "about": "The snowy final: short final over the snow, about 1,500 ft, the glacier ahead-left, the aurora ahead", "when": "toGo<=4" }
+  ],
+  "music": [
+    { "about": "The aurora (music step 1, Remy's pick, 12 Nov): the play button comes a few seconds after the captain points the aurora out (the same moment as the first sight), and the music plays on through the descent, the approach and the landing, I Walk With Ghosts, a breath of hum, then Undertow, each once (Remy, 12 Nov), the cockpit's hum and the voices eased under them, then back to the flight's own sound (the roll-out fades it if the landing comes first). Tune it with tools/music.html (seconds; fadeIn, dip, ambience and fadeOut.length default to mix.json's music).", "songs": ["i-walk-with-ghosts", "undertow"], "plays": "once", "moment": "cruise-before-handover", "when": "toGo<=560", "button": { "after": 8, "waits": 180 }, "start": 0, "breath": [20, 30], "fadeOut": { "after": 5 } }
+  ],
+  "flightTimeWords": "three hours and ten minutes",
+  "destinationTemp": "minus two degrees",
+  "dayPart": "evening",
+  "gateLight": "dark",
+  "dayRest": "evening",
+  "cabinHello": "bonsoir",
+  "timeChange": "Local time in Iceland is one hour behind Paris, so you may want to put your watches back an hour.",
+  "stand": "F20",
+  "runway": "two four",
+  "weather": "Wind 240 at 9 knots, 9 km, overcast 2,000 ft, 7 °C, QNH 1009",
+  "wind": "two four zero degrees, nine knots",
+  "qnh": 1009,
+  "fuel": "11,200",
+  "flex": 50,
+  "v1": 144,
+  "vr": 146,
+  "v2": 150,
+  "towerFreq": "118.700",
+  "towerName": "Orly Tower",
+  "groundName": "Orly Ground",
+  "atisLetter": "Papa",
+  "pushbackFacing": "west",
+  "taxiOutClearance": "via Whiskey one, Whiskey three, Whiskey four one",
+  "departureFreq": "127.750",
+  "departureName": "Orly Departure",
+  "initialAltitude": 5000,
+  "initialAltitudeSpoken": "five thousand",
+  "departureVector": {
+    "heading": 300,
+    "turn": "right",
+    "spoken": "three zero zero"
+  },
+  "departureDirect": "EVX",
+  "centre": {
+    "name": "Paris Control",
+    "short": "Paris",
+    "freq": "128.100",
+    "direct": "SAM",
+    "hello": "bonsoir"
+  },
+  "centre2": {
+    "name": "Reykjavík Control",
+    "short": "Reykjavík",
+    "freq": "119.700",
+    "hello": "good evening",
+    "goodbye": "good night"
+  },
+  "descentLevel": "flight level two four zero",
+  "descentLevelFeet": 24000,
+  "arrivalLevel": "flight level one one zero",
+  "arrivalLevelFeet": 11000,
+  "arrivalLevelShort": "one one zero",
+  "transitionAltitude": 5000,
+  "firstLevel": "flight level two hundred",
+  "firstLevelFeet": 20000,
+  "cruiseLevel": "flight level three six zero",
+  "cruiseFeet": 36000,
+  "fuelKg": 11200,
+  "zfwKg": 60000,
+  "todToGo": 120,
+  "handoverToGo": 430,
+  "life": {
+    "spacing": 2,
+    "poolSpacing": {
+      "break": 2
+    },
+    "once": [
+      "break"
+    ],
+    "repeatAfter": 3600
+  },
+  "route": [
+    {
+      "name": "LFPO",
+      "lat": 48.7353,
+      "lon": 2.3602,
+      "kind": "airport"
+    },
+    {
+      "name": "D24",
+      "lat": 48.7042,
+      "lon": 2.2714,
+      "kind": "fix"
+    },
+    {
+      "name": "EVX",
+      "lat": 49.0306,
+      "lon": 1.2203,
+      "kind": "fix"
+    },
+    {
+      "name": "SAM",
+      "lat": 50.955,
+      "lon": -1.345,
+      "kind": "fix"
+    },
+    {
+      "name": "POL",
+      "lat": 53.7438,
+      "lon": -2.1036,
+      "kind": "fix"
+    },
+    {
+      "name": "TLA",
+      "lat": 55.4991,
+      "lon": -3.3528,
+      "kind": "fix"
+    },
+    {
+      "name": "STN",
+      "lat": 58.2069,
+      "lon": -6.1831,
+      "kind": "fix"
+    },
+    {
+      "name": "RATSU",
+      "lat": 61.0,
+      "lon": -10.0,
+      "kind": "fix"
+    },
+    {
+      "name": "ROSTI",
+      "lat": 63.4064,
+      "lon": -14.1122,
+      "kind": "fix"
+    },
+    {
+      "name": "ING",
+      "lat": 63.8031,
+      "lon": -16.6381,
+      "kind": "fix"
+    },
+    {
+      "name": "NASBU",
+      "lat": 63.9467,
+      "lon": -20.3482,
+      "kind": "fix"
+    },
+    {
+      "name": "BIKF",
+      "lat": 63.985,
+      "lon": -22.6056,
+      "kind": "airport"
+    }
+  ],
+  "airports": [
+    {
+      "name": "LFPO",
+      "lat": 48.7233,
+      "lon": 2.3795
+    },
+    {
+      "name": "EGLL",
+      "lat": 51.4706,
+      "lon": -0.4619
+    },
+    {
+      "name": "EGCC",
+      "lat": 53.3537,
+      "lon": -2.275
+    },
+    {
+      "name": "EGPH",
+      "lat": 55.95,
+      "lon": -3.3725
+    },
+    {
+      "name": "EKVG",
+      "lat": 62.0637,
+      "lon": -7.2772
+    },
+    {
+      "name": "BIRK",
+      "lat": 64.13,
+      "lon": -21.9406
+    },
+    {
+      "name": "BIKF",
+      "lat": 63.985,
+      "lon": -22.6056
+    }
+  ],
+  "arrival": {
+    "runway": "01",
+    "runwaySpoken": "zero one",
+    "spoken": "Keflavík",
+    "runwayHeading": 0,
+    "threshold": {
+      "lat": 63.96448,
+      "lon": -22.60545
+    },
+    "elevation": 170,
+    "ils": {
+      "id": "IKN",
+      "freq": "111.300"
+    },
+    "finalCourse": 0,
+    "glideSlope": 3,
+    "decisionAltitude": 370,
+    "atisFreq": "128.300",
+    "atisLetter": "Golf",
+    "atisTime": "one niner two zero",
+    "wind": "zero two zero degrees, twelve knots",
+    "atisWeather": "Visibility more than ten kilometres. Few clouds at five thousand feet. Temperature minus two, dew point minus six.",
+    "temperature": -2,
+    "approachName": "Keflavík Approach",
+    "approachFreq": "119.300",
+    "towerFreq": "118.300",
+    "towerName": "Keflavík Tower",
+    "groundFreq": "121.900",
+    "groundName": "Keflavík Ground",
+    "hello": "good evening",
+    "goodbye": "good night",
+    "brightSide": "the stars are out",
+    "transitionLevel": 80,
+    "transitionLevelFeet": 8000,
+    "transitionLevelSpoken": "eight zero",
+    "entry": {
+      "name": "NASBU",
+      "lat": 63.9467,
+      "lon": -20.3482
+    },
+    "vector": {
+      "heading": 310,
+      "turn": "right",
+      "spoken": "three one zero"
+    },
+    "intermediate": {
+      "name": "DEXON"
+    },
+    "faf": {
+      "name": "KFI01",
+      "lat": 63.8195,
+      "lon": -22.60545,
+      "altitude": 3000,
+      "altitudeSpoken": "three thousand",
+      "distance": 8.7
+    },
+    "vapp": 137,
+    "goAround": {
+      "turn": "left",
+      "turnAt": "one thousand",
+      "climbTo": "three thousand"
+    },
+    "stand": "12",
+    "standSpoken": "one two",
+    "exitSpoken": "Kilo one",
+    "ground": {
+      "holdShort": "E4",
+      "route": "Echo four, November four",
+      "routeAnd": "Echo four and November four",
+      "routeShort": "Echo four, then November four"
+    },
+    "taxiIn": [
+      {
+        "taxiway": "K1",
+        "turn": "left",
+        "angle": 45,
+        "length": 250
+      },
+      {
+        "taxiway": "E4",
+        "turn": "right",
+        "angle": 45,
+        "length": 230
+      },
+      {
+        "taxiway": "N4",
+        "turn": "left",
+        "length": 600
+      },
+      {
+        "taxiway": "12",
+        "turn": "right",
+        "length": 120
+      }
+    ]
+  },
+  "taxiOut": [
+    {
+      "taxiway": "W1",
+      "turn": "straight",
+      "length": 400
+    },
+    {
+      "taxiway": "W3",
+      "turn": "right",
+      "length": 1050
+    },
+    {
+      "taxiway": "W41",
+      "turn": "left",
+      "angle": 30,
+      "length": 240
+    }
+  ],
+  "phases": {
+    "gate": "cold-and-dark",
+    "beforestart": "before-start",
+    "pushback": "pushback",
+    "start": "engine-start",
+    "taxi": "taxi-out",
+    "takeoff": "takeoff",
+    "climb": "climb",
+    "cruise": "cruise",
+    "tod": "top-of-descent",
+    "descent": "descent",
+    "approach": "approach",
+    "landing": "landing",
+    "taxiin": "taxi-in",
+    "orlygate": "arrival-gate"
+  },
+  "script": [
+    "aircraft/a320/procedures/cold-and-dark.txt",
+    "aircraft/a320/procedures/before-start.txt",
+    "aircraft/a320/procedures/pushback.txt",
+    "aircraft/a320/procedures/engine-start.txt",
+    "aircraft/a320/procedures/taxi-out.txt",
+    "aircraft/a320/procedures/takeoff.txt",
+    "aircraft/a320/procedures/climb.txt",
+    "aircraft/a320/procedures/cruise.txt",
+    "aircraft/a320/procedures/top-of-descent.txt",
+    "aircraft/a320/procedures/descent.txt",
+    "aircraft/a320/procedures/approach.txt",
+    "aircraft/a320/procedures/landing.txt",
+    "aircraft/a320/procedures/taxi-in.txt",
+    "aircraft/a320/procedures/arrival-gate.txt",
+    "life/cruise.txt",
+    "aircraft/a320/checklists.txt"
+  ]
+}

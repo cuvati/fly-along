@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fly Along · Nice to Orly</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<!-- Any error before the map is drawn (code that comes cut short, garbled or too old, or fails as it starts) shows the start
+     page's failure line, page-failed below. Once the tickets are drawn over both lines there is nothing to show, and
+     src/map-page.js has its own message. In attributes, since the page keeps no inline script (desktop/ship.mjs). -->
+<body onerror="const p = document.getElementById('page-loading'); if (p) { p.hidden = true; document.getElementById('page-failed').hidden = false; }" onunhandledrejection="window.onerror()">
+<section id="start" class="screen">
+  <!-- The start page is the map (src/map-page.js; docs/archive/2026-11-30-map-build-plan.md, stage 1b): drawn on the
+       1440 x 900 stage and scaled to the window like the cockpit (main.js sets --fit). The chart, the tickets
+       and the key are filled in by src/map-page.js; nothing on it moves. Every word on it is a draft for Remy. -->
+  <div id="map-stage" class="map-stage">
+    <svg id="map-chart" class="map-chart" viewBox="0 0 1440 900" width="1440" height="900" aria-hidden="true"></svg>
+    <!-- The postcards (stage 3): one a place visited, pinned on the chart by src/map-page.js (a row under it when
+         the map stacks). -->
+    <div id="map-cards" class="map-cards" aria-hidden="true"></div>
+    <!-- The region's name; under it, two quiet lines (drafts for Remy, 16 Dec): on a phone or a tablet, that the game
+         is best with a keyboard (style.css shows it only where touch is the way in), and in the public trial, its
+         feedback form (src/build-flags.js; main.js fills in the address). On a phone only these two lines show: the
+         note above the panel, the link below it. -->
+    <div class="map-title"><span id="map-airline"></span><b id="map-region"></b>
+      <p id="map-device-note" class="map-device-note">Best on a computer with a keyboard.</p>
+      <p class="map-feedback" id="map-feedback" hidden>Flying the trial? <a class="feedback-link" href="#" target="_blank" rel="noopener">Tell us how it went</a></p></div>
+    <div id="map-key" class="map-key"></div>
+    <!-- Where you are, the time you have, the flight tickets (src/map-list.js), and a quiet "Settings". -->
+    <div id="map-panel" class="map-panel">
+      <!-- Until the page's code has come: src/map-page.js writes the tickets over it. If the code can't come (a file that
+           fails, no connection: main.js's own tag, at the end) or is broken (body's own handlers, above), the second line
+           shows, since the game's own message is in that code (BOARD_FAILED). Words: drafts for Remy. -->
+      <p id="page-loading" class="page-loading" role="status">Loading…</p>
+      <p id="page-failed" class="page-loading" role="alert" hidden>The game didn’t load. Check your connection, then <button type="button" class="link" onclick="location.reload()">try again</button>.</p>
+    </div>
+    <!-- Everything the old start page held, but the flight choice (the tickets) and its start button (Board). -->
+    <div id="settings" class="map-panel map-settings" role="dialog" aria-labelledby="settings-title" hidden>
+      <div class="m-top"><h2 id="settings-title">Settings</h2><button id="settings-close" type="button" class="m-link">Back to the map</button></div>
+      <!-- Your voice, the first officer's (src/ui.js foVoiceChoice): Random or one of the cleared first
+           officer voices (cast.json's parts), each with a sample. The same saved choice as the crew panel's
+           first officer on the briefing. Hidden while no voice clips are made. -->
+      <div id="fo-voice" class="fo-voice" hidden>
+        <div id="fo-voice-choice" class="choice-row fo-voice-choice" role="radiogroup" aria-labelledby="fo-voice-title">
+          <span id="fo-voice-title" class="k">Your voice</span>
+        </div>
+        <p class="note">The first officer's voice: yours, heard when you let the crew fly. Random picks one each flight. Remembered on this computer.</p>
+      </div>
+      <div class="settings">
+        <span class="k">Sound</span>
+        <div class="volumes">
+          <label>Ambience <input id="vol-ambience" type="range" min="0" max="1" step="0.05"></label>
+          <label>Voices <input id="vol-voices" type="range" min="0" max="1" step="0.05"></label>
+          <label>Music <input id="vol-music" type="range" min="0" max="1" step="0.05"></label>
+        </div>
+        <!-- The window's shape (src/windscreen-art.js COCKPIT_FRAMES), remembered on this computer. -->
+        <div class="window-choice" role="radiogroup" aria-labelledby="window-title">
+          <span id="window-title" class="k">Window</span>
+          <label><input type="radio" name="window" value="slanted"> Slanted</label>
+          <label><input type="radio" name="window" value="straight"> Straight</label>
+        </div>
+        <!-- Moment music (src/music.js): Off (none), Ask (a play button at a moment with a song), Auto (it starts by itself, softly). Remembered on this computer. -->
+        <div class="window-choice" role="radiogroup" aria-labelledby="music-title">
+          <span id="music-title" class="k">Music</span>
+          <label><input type="radio" name="music" value="off"> Off</label>
+          <label><input type="radio" name="music" value="ask"> Ask</label>
+          <label><input type="radio" name="music" value="auto"> Auto</label>
+        </div>
+        <!-- The cruise playlist (src/playlist.js, src/playlist-store.js): the player's own music files for this
+             flight, played from this computer at cruise (never uploaded). The Music setting above rules it. -->
+        <div id="playlist" class="window-choice playlist">
+          <span id="playlist-title" class="k">Your music at cruise <em id="playlist-flight"></em></span>
+          <button id="playlist-files" type="button" class="link">Choose tracks</button>
+          <button id="playlist-folder" type="button" class="link">a folder</button>
+          <button id="playlist-allow" type="button" class="link" hidden>Allow</button>
+          <button id="playlist-clear" type="button" class="link" hidden>Clear</button>
+          <span id="playlist-state" class="note" aria-live="polite"></span>
+          <input id="playlist-input" type="file" multiple accept="audio/*" hidden>
+          <input id="playlist-folder-input" type="file" webkitdirectory multiple hidden>
+        </div>
+        <button id="allow-notify" type="button" class="link">Notify me when the captain needs me</button>
+      </div>
+      <!-- Today's chapter starts (src/ui.js) of the flight picked, for Remy and for testing: the tools start a chapter here
+           (tools/lib/chrome.mjs OPEN_CHAPTERS). -->
+      <div class="jump">
+        <span class="k" id="chapter-list-title">Jump to a chapter of <em id="chapter-list-flight"></em></span>
+        <div id="chapter-list" class="chapters" role="group" aria-labelledby="chapter-list-title"></div>
+      </div>
+      <p class="keys">Space: say it, or hold to talk on the radio · Arrows: tune the radio · H: hints · T: tablet · Esc: pause · Headphones recommended</p>
+      <!-- "Start over" (src/map-page.js, src/progress.js): the journey forgotten after a yes asked here on the page;
+           the settings stay. The question names the road's start (filled in by src/map-page.js). -->
+      <div class="start-over">
+        <button id="start-over-ask" type="button" class="link">Start over</button>
+        <div id="start-over-confirm" class="confirm" role="group" aria-labelledby="start-over-q" hidden>
+          <p id="start-over-q"></p>
+          <div class="confirm-buttons"><button id="start-over-yes" type="button">Yes, start over</button><button id="start-over-no" type="button">Keep my journey</button></div>
+        </div>
+      </div>
+      <button id="show-credits" type="button" class="link">Credits</button>
+    </div>
+  </div>
+</section>
+
+<section id="briefing" class="screen" hidden>
+  <h2>Briefing</h2>
+  <!-- Which flight this is (src/ui.js showFlight), said once and always in sight: the day's figures are folded, below.
+       A screen reader, whose focus starts on a seat button, hears it with the seat choice (aria-describedby). -->
+  <p id="briefing-flight" class="sub"></p>
+  <!-- Your seat today (Remy, 16 Dec: "a choice at boarding: let the crew fly, or help as first officer"): either
+       button starts the flight. It sets "Let the crew fly", the same switch as the cockpit's (still there to change
+       it), remembered on this computer; the one chosen last time is the one lit and focused. Words: drafts for Remy. -->
+  <div id="seat-choice" class="seat-choice" role="group" aria-labelledby="seat-title" aria-describedby="briefing-flight">
+    <h3 id="seat-title">How would you like to fly?</h3>
+    <p class="note">The captain flies. Help, and you answer the radio, read the checklists and make the callouts; or sit back and let the crew do it.</p>
+    <div class="seat-buttons">
+      <button id="briefing-crew-fly" type="button">Let the crew fly</button>
+      <button id="briefing-ready" type="button" class="primary">Help as first officer</button>
+    </div>
+    <p class="note">Either button starts the flight. You can switch in the cockpit at any time.</p>
+  </div>
+  <!-- The day's figures (the weather, the take-off, the speeds), folded: to two strangers they were "homework" before
+       anything beautiful had been seen (docs/2026-12-23-first-flight-eyes/, point 2). A native fold: Tab reaches it,
+       Enter or Space opens it, a screen reader says whether it is open; closed at every visit. Draft for Remy. -->
+  <details id="briefing-figures" class="briefing-more">
+    <summary>The captain's briefing</summary>
+  <dl id="briefing-body"></dl>
+  <!-- Which airline flies today (scene1/airlines.json): shown only when more than one is enabled, with
+       the flight it changes. -->
+  <div id="airline-choice" hidden>
+    <div class="choice-row">
+      <span id="airline-title">Airline</span>
+      <select id="airline-pick" aria-labelledby="airline-title"></select>
+      <span id="airline-today" class="today"></span>
+    </div>
+    <p class="note">Random picks an airline for each flight. Remembered on this computer.</p>
+  </div>
+  </details>
+  <!-- The rest of the briefing, folded away until asked for: the crew's voices, the welcome, the traffic. -->
+  <details id="briefing-more" class="briefing-more">
+    <summary>Crew voices, welcome and traffic</summary>
+  <h3>Crew voices</h3>
+  <div id="crew" class="crew"></div>
+  <p id="dropped-voices" class="note" hidden><span id="dropped-count"></span> · <button id="reset-ratings" type="button" class="link">Reset ratings</button></p>
+  <p class="note">Random picks a different voice for each role every flight. Your choices are remembered on this computer.</p>
+  <p class="note">In this scene the captain hands you some actions the captain would normally do, so you get the switches.</p>
+  <!-- Who welcomes the passengers before pushback: the captain, or the player reading the script aloud. -->
+  <div class="choice-row" role="radiogroup" aria-labelledby="welcome-by-title">
+    <span id="welcome-by-title">Welcome announcement</span>
+    <label><input type="radio" name="welcome-by" value="captain"> Captain</label>
+    <label><input type="radio" name="welcome-by" value="me"> Me</label>
+  </div>
+  <p class="note">Me: you read the welcome to the passengers aloud yourself. Remembered on this computer.</p>
+  <!-- How lively the flight is: how often other traffic talks, ATC calls you, the air gets bumpy. -->
+  <div class="choice-row" role="radiogroup" aria-labelledby="traffic-title">
+    <span id="traffic-title">Traffic</span>
+    <label><input type="radio" name="traffic" value="calm"> Calm</label>
+    <label><input type="radio" name="traffic" value="normal"> Normal</label>
+    <label><input type="radio" name="traffic" value="busy"> Busy</label>
+  </div>
+  <p class="note">How lively the radio and the cockpit are. Calm: fewer calls, ATC leaves you alone, smoother air. Busy: twice as much. You can change it on the pause screen (Esc). Remembered on this computer.</p>
+  </details>
+</section>
+
+<section id="cockpit" class="screen" hidden>
+  <!-- The stage: the cockpit drawn at 1440 x 900, scaled to fit the window (main.js sets --fit). -->
+  <div id="stage" class="stage">
+  <div class="panels">
+    <!-- Overhead panel: ui.js fills it with the ELEC, FUEL, APU, SIGNS and EXT LT groups. -->
+    <div id="overhead" class="panel overhead"></div>
+    <div class="windscreen-wrap">
+      <div id="windscreen" class="windscreen"></div>
+      <!-- Time control, always in view (the cruise view too): the flight's speed, the timeline, the crew
+           switch and the silent button, and a skip in the long quiet stretches. Calm until the pointer comes near. Wide layout: the stage's top-right corner, on the ceiling above the side
+           window (style.css); stacked layout: over the windscreen's top-right corner. -->
+      <div id="time-control" class="time-control" role="group" aria-label="Flight time">
+        <span class="tc-label" aria-hidden="true">TIME</span>
+        <div class="tc-speeds">
+          <button type="button" data-speed="1" aria-pressed="true" aria-label="Normal speed">×1</button>
+          <button type="button" data-speed="2" aria-pressed="false" aria-label="Twice as fast">×2</button>
+          <button type="button" data-speed="4" aria-pressed="false" aria-label="Four times as fast">×4</button>
+        </div>
+        <!-- The flight's timeline: a thin line from gate to gate, one soft dot for where you are (src/timeline.js).
+             No marks, no names: what's ahead stays a surprise. In this corner with the other things you play with. -->
+        <div id="timeline" class="timeline" role="progressbar" aria-label="The flight, gate to gate" aria-valuemin="0" aria-valuemax="100" tabindex="0" hidden>
+          <div class="tl-line"></div>
+          <div class="tl-dot"></div>
+          <!-- Hovering the line (or focusing it): the next phase in small words, "Descent in about 20 min". -->
+          <div id="tl-next" class="tl-next" aria-hidden="true"></div>
+        </div>
+        <!-- Let the crew fly (the captain does your tasks; any control, Space or this switch takes your seat
+             back; remembered) and the silent button (M: every sound off, the flight carrying on). main.js, ui.js. -->
+        <div class="tc-crew">
+          <button id="crew-fly" type="button" class="tc-switch" aria-pressed="false" title="Let the crew fly: another first officer takes your seat and does your tasks. Touch any control to take your seat back."><span class="tc-track" aria-hidden="true"></span><span id="crew-fly-text">Let the crew fly</span></button>
+          <!-- The moment's music playing: a small control to stop it (src/music.js). -->
+          <button id="music-stop" type="button" class="tc-silent tc-music" hidden aria-label="Stop the music" title="Stop the music">
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path class="tc-note" d="M6 12V3.5l7-1.5v8"/><circle class="tc-note-head" cx="4.4" cy="12" r="1.7"/><circle class="tc-note-head" cx="11.4" cy="10" r="1.7"/></svg>
+            <span>Stop</span>
+          </button>
+          <button id="silent" type="button" class="tc-silent" aria-pressed="false" aria-label="Silent (M)" title="Silent (M)">
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path class="tc-speaker" d="M2 6h3l4-3v10l-4-3H2z"/><path class="tc-waves" d="M11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.5a6 6 0 0 1 0 9"/><path class="tc-cross" d="M11 6l4 4M15 6l-4 4"/></svg>
+          </button>
+        </div>
+        <button id="skip" type="button" class="tc-skip" hidden></button>
+      </div>
+      <!-- The play button at a moment with a song (src/music.js): it fades in gently, never says what is
+           coming, and fades away if not pressed. Over the picture, so the cruise view shows it too. -->
+      <button id="music-play" type="button" class="music-play" tabindex="-1" aria-hidden="true" aria-label="Play music">
+        <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M5 3.2v9.6L12.6 8z"/></svg>
+        <span>Play music</span>
+      </button>
+      <!-- A small line over the window, each said once (src/once-lines.js): how to come back when the cockpit folds away,
+           and that you have your seat back. A live region always here, empty when nothing is said; nothing to click. -->
+      <div id="once-line" class="once-line" role="status"></div>
+    </div>
+    <!-- Glareshield: the knobs (integral light, display brightness, baro), the autopilot (FCU) windows,
+         the autopilot push-buttons. -->
+    <div id="glareshield" class="panel glareshield">
+      <div id="gs-knobs" class="gs-knobs"></div>
+      <div class="fcu" aria-label="Autopilot targets">
+        <div class="fcu-win"><div class="fcu-label">SPD</div><div id="fcu-spd" class="lcd"></div></div>
+        <div class="fcu-win"><div class="fcu-label">HDG</div><div id="fcu-hdg" class="lcd"></div></div>
+        <div class="fcu-win"><div class="fcu-label">ALT</div><div id="fcu-alt" class="lcd"></div></div>
+        <div class="fcu-win"><div class="fcu-label">V/S</div><div id="fcu-vs" class="lcd"></div></div>
+      </div>
+      <div id="gs-ap" class="gs-ap"></div>
+    </div>
+    <!-- The four screens, left to right as in the aircraft: PFD, ND, E/WD (upper ECAM), SD (lower ECAM). -->
+    <div class="displays">
+      <!-- Each screen is an SVG drawn by src/displays/pfd.js, nd.js, ewd.js and sd.js. -->
+      <div id="pfd" class="display glass-screen"></div>
+      <div id="nd" class="display glass-screen"></div>
+      <div id="ewd" class="display glass-screen"></div>
+      <div id="sd" class="display glass-screen"></div>
+    </div>
+    <div class="lower-row">
+      <!-- Pedestal: ui.js fills it with the RADIO, XPDR and ENG groups, the levers (speed brake,
+           thrust levers, flaps), the flood light knob and the parking brake. -->
+      <div id="pedestal" class="panel pedestal"></div>
+      <!-- Main panel, right side: the clock and chrono, the three gear-down lights and the gear lever. -->
+      <div id="main" class="panel main">
+        <div id="main-clock" class="main-clock"></div>
+        <div id="main-gear" class="main-gear">
+          <div id="gear-lights" class="gear-lights" role="img" aria-label="Gear lights"><i></i><i></i><i></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- The right-hand side of the cockpit from the first officer's seat (wide layout): the side window
+       with the outside carrying on past the windscreen, the wall and the side console below it (drawn
+       by windscreen.js into #side-window, nothing to click), and the tablet (EFB) clamped to the
+       wall below the window, which holds the crew panel. The stacked layout shows only the tablet's
+       content, as a plain panel. -->
+  <aside class="crew">
+    <div id="side-window" class="side-window" aria-hidden="true"></div>
+    <button id="efb-show" type="button" class="efb-show" aria-label="Show the tablet (T)" title="Show the tablet (T)">Tablet</button>
+    <div class="efb">
+      <!-- Tuck the tablet away (T); the "Tablet" tab just above brings it back (main.js, src/tablet.js). -->
+      <button id="efb-hide" type="button" class="efb-hide" aria-label="Hide the tablet (T)" title="Hide the tablet (T)">–</button>
+      <div class="efb-screen">
+        <div id="chapter-title" class="chapter"></div>
+        <div id="crew-state" class="crew-state" hidden>The crew is flying · touch any control to take your seat back</div>
+        <!-- When the browser held the flight (time the flight's clock threw away): one quiet line once you are back, in
+             the crew line's look, gone after half a minute. Its words come from src/slept.js (main.js, ui.js slept). Never
+             hidden: a live region screen readers hear, empty when not shown (style.css #slept:empty). -->
+        <div id="slept" class="crew-state" role="status"></div>
+        <div class="subtitle"><div id="speaker" class="speaker"></div><div id="line" class="line"></div><div id="line-rate" class="line-rate" hidden></div></div>
+        <div id="action" class="card action" hidden><div class="card-title">Your action</div><div id="action-text" class="action-text"></div><div id="action-first" class="first-line" hidden></div></div>
+        <div id="checklist" class="card" hidden><div id="checklist-title" class="card-title"></div><ol id="checklist-items"></ol></div>
+        <div id="radio" class="card"><div id="prompt" hidden><div id="prompt-kind" class="card-title"></div><div id="prompt-text" class="prompt-text"></div><div id="prompt-first" class="first-line" hidden></div></div></div>
+        <div id="hint-state" class="keys">Hints on · H to hide</div>
+      </div>
+    </div>
+  </aside>
+  </div>
+  <div id="pause" class="pause" hidden>
+    <div>Paused · Esc to resume</div>
+    <label>Ambience <input id="vol-ambience-2" type="range" min="0" max="1" step="0.05"></label>
+    <label>Voices <input id="vol-voices-2" type="range" min="0" max="1" step="0.05"></label>
+    <label>Music <input id="vol-music-2" type="range" min="0" max="1" step="0.05"></label>
+    <div class="choice-row" role="radiogroup" aria-labelledby="traffic-title-pause">
+      <span id="traffic-title-pause">Traffic</span>
+      <label><input type="radio" name="traffic-pause" value="calm"> Calm</label>
+      <label><input type="radio" name="traffic-pause" value="normal"> Normal</label>
+      <label><input type="radio" name="traffic-pause" value="busy"> Busy</label>
+    </div>
+    <div class="choice-row" role="radiogroup" aria-labelledby="window-title-pause">
+      <span id="window-title-pause">Window</span>
+      <label><input type="radio" name="window-pause" value="slanted"> Slanted</label>
+      <label><input type="radio" name="window-pause" value="straight"> Straight</label>
+    </div>
+    <div class="choice-row" role="radiogroup" aria-labelledby="music-title-pause">
+      <span id="music-title-pause">Music</span>
+      <label><input type="radio" name="music-pause" value="off"> Off</label>
+      <label><input type="radio" name="music-pause" value="ask"> Ask</label>
+      <label><input type="radio" name="music-pause" value="auto"> Auto</label>
+    </div>
+    <button id="back-to-map" type="button" class="back-to-map">Back to the map</button>
+  </div>
+</section>
+
+<section id="debrief" class="screen" hidden>
+  <h2>Debrief</h2>
+  <!-- The public trial's feedback form, first (Remy, 16 Dec: "top of the after-landing screen"), above the report. -->
+  <p class="note feedback feedback-top" id="debrief-feedback" hidden>How was your flight? <a class="feedback-link" href="#" target="_blank" rel="noopener">Tell us in two minutes</a> (the trial's feedback form, no name or e-mail asked).</p>
+  <div id="debrief-body"></div>
+  <!-- A landing the browser would not save (main.js noteLanding, src/progress.js unsavedWords): said here, calmly. -->
+  <p class="note" id="debrief-unsaved" role="status" hidden></p>
+  <button id="replay" type="button" class="primary">Back to the map</button>
+</section>
+
+<section id="credits" class="screen" hidden>
+  <h2>Credits</h2>
+  <ul id="credits-list"></ul>
+  <p class="note" id="credits-voices">Voices: made with <a href="https://github.com/OHF-Voice/piper1-gpl" target="_blank" rel="noopener">Piper</a>, an open-source voice engine, by voice models trained on these recordings (the game's voices are new speech made by those models, not the recordings themselves): <a href="https://www.openslr.org/60/" target="_blank" rel="noopener">LibriTTS</a> (Zen et al. 2019, read by LibriVox volunteers), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>; the <a href="https://datashare.ed.ac.uk/handle/10283/3270" target="_blank" rel="noopener">Alba speech corpus</a>, University of Edinburgh CSTR, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>; <a href="https://www.openslr.org/109/" target="_blank" rel="noopener">Hi-Fi TTS</a>, NVIDIA, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>; the voice <a href="https://github.com/dioco-group/jenny-tts-dataset" target="_blank" rel="noopener">Jenny (Dioco)</a>; Cori and LJ Speech, from public-domain LibriVox recordings; Mike and Joe, from the OHF-Voice voice datasets, CC0; and Bryce, with thanks to Bryce Beattie.</p>
+  <!-- Every voice the game may use, by its working name (src/credits.js voicesCredit, from cast.json; it was on the
+       debrief, today's crew only, until the four strangers' flights: docs/2026-12-23-trial-strangers/). Draft for Remy. -->
+  <p class="note" id="credits-voice-names"></p>
+  <p class="note">Cockpit panels and synthesised sounds (chimes, hydraulic pump, fans, tug, engines, rumble, runway thumps) are original to this project.</p>
+  <p class="note">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL): the coastline round Nice airport, the rivers, lakes and islands round Montréal, the coast, rivers and lakes round New York, the coasts round Keflavík and Ilulissat, and Bermuda's islands, sounds, harbours, reefs and the edge of its reef platform, its buildings and trees (the villages' houses and the trees seen as dots), the airport's outline, its apron and its taxiways, simplified for the windscreen.</p>
+  <p class="note">Coastlines: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a>, public domain (the start page's map, simplified, and far from the airport the coasts of Iceland and Greenland in the windscreen, leaving Keflavík and Ilulissat).</p>
+  <p class="note feedback" id="credits-feedback" hidden>Flying the trial? Tell us how it went: <a class="feedback-link" href="#" target="_blank" rel="noopener">the feedback form</a>, two minutes, no name or e-mail asked.</p>
+  <button id="credits-back" type="button">Back</button>
+</section>
+
+<script type="module" src="main.js" onerror="window.onerror()"></script>
+</body>
+</html>

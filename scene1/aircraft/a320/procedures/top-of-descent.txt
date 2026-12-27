@@ -1,0 +1,56 @@
+# Top of descent. The captain calls you back, and the flight holds where it is until you answer:
+# a gentle circle (holding), so the distance to go stays at todToGo however long you're away and
+# the map shows the aircraft going round. Then the descent comes
+# first and the preparation (the Orly weather, the briefing, the approach checklist) on the way
+# down: from FL360 the flight model needs about 105 NM to reach 3,000 ft, so preparing at the
+# cruise level first would leave us high. Paris first gives a rate: the captain dials V/S minus
+# two thousand (the FCU's V/S window and the FMA's V/S), then, through FL330, the further descent
+# to FL100, back to managed. The speedbrake, out from there to FL100 (on a flight that keeps it to slow down, out at 11,500 ft only: descent.txt), brings us down to 3,000 ft
+# a little over 20 NM out, with room to slow down before the glide slope. The captain's readback of the arrival level carries the route's remark (MOMENT speedbrake-remark, in its moments file), or comes alone (ELSE).
+CHAPTER tod Top of descent
+# Where a jump or a skip starts this chapter: the flight's jumps.json (tools/make-jumps.mjs).
+CALLBACK
+SET holding=true
+CAPTAIN: Right. Let's get ready for the descent.
+REMIND 300 Ready for the descent when you are.
+YOU: Ready for the descent.
+CAPTAIN: Good. Ask {centre2.short} for the descent first; we'll do the weather on the way down. | Good. Get us the descent, and we'll do the weather on the way down.
+COVER 60
+RADIO: {centre2.name}, {callsign}, request descent.
+CENTRE2: {callsign}, descend {descentLevel}, rate two thousand feet per minute or greater. | {callsign}, descend {descentLevel}, two thousand feet a minute or more.
+COVER 60
+RADIO: Descend {descentLevel}, two thousand or greater, {callsign}.
+SET targetAltitude={descentLevelFeet}
+SET selectedVs=-2000
+SET holding=false
+SET thrust=idle
+CAPTAIN: Vertical speed, minus two thousand. | V/S minus two thousand, set.
+WAITSYS altitude<=@descentLevelFeet+12000
+# An American controller (arrival.country US: New York) says "descend and maintain" (Remy, 26 Nov).
+CENTRE2: WHEN arrival.country!=US {callsign}, descend {arrivalLevel}. | WHEN arrival.country=US {callsign}, descend and maintain {arrivalLevel}.
+COVER 60
+WHEN arrival.country!=US RADIO: Descend {arrivalLevel}, {callsign}.
+WHEN arrival.country=US RADIO: Descend and maintain {arrivalLevel}, {callsign}.
+SET targetAltitude={arrivalLevelFeet}
+SET selectedVs=off
+MOMENT speedbrake-remark
+ELSE CAPTAIN: {^arrivalLevel}, set. | {^arrivalLevelShort}, set.
+# The speedbrake out from here to 10,000 ft; where the flight keeps it to slow down (arrival.speedbrake slowing:
+# New York to Bermuda, on its descent path), it comes out passing 11,500 ft instead (descent.txt).
+WHEN arrival.speedbrake!=slowing SOUND speedbrake
+WHEN arrival.speedbrake!=slowing SET speedbrake=true
+CAPTAIN: {arrival.spoken} weather, please. | Let's have the {arrival.spoken} weather.
+WHEN arrival.pressureUnit!=inHg ATIS: {destination} information {arrival.atisLetter}, recorded at {arrival.atisTime}. Landing runway {arrival.runwaySpoken}, ILS approach. Transition level {arrival.transitionLevelSpoken}. Wind {arrival.wind}. {arrival.atisWeather} QNH {qnh}. Advise {arrival.approachName} on first contact that you have information {arrival.atisLetter}.
+WHEN arrival.pressureUnit=inHg ATIS: {arrival.atisName} information {arrival.atisLetter}, recorded at {arrival.atisTime}. Landing runway {arrival.runwaySpoken}, ILS approach. Wind {arrival.wind}. {arrival.atisWeather} Altimeter {arrival.altimeter}. Advise {arrival.approachName} on first contact that you have information {arrival.atisLetter}.
+COVER 75
+REMIND 45 The {arrival.spoken} weather, when you have it.
+WHEN arrival.pressureUnit!=inHg YOU: Information {arrival.atisLetter}. Runway {arrival.runwaySpoken}, QNH {qnh}.
+WHEN arrival.pressureUnit=inHg YOU: Information {arrival.atisLetter}. Runway {arrival.runwaySpoken}, altimeter {arrival.altimeter}.
+CAPTAIN: {arrival.atisLetter}. Approach briefing, then. ILS runway {arrival.runwaySpoken}, in via {arrival.intermediate.name}, {arrival.faf.altitudeSpoken} feet at {arrival.faf.name}. | Thanks. Quick briefing: it's the ILS for {arrival.runwaySpoken}, via {arrival.intermediate.name}, and {arrival.faf.altitudeSpoken} feet at {arrival.faf.name}.
+CAPTAIN: Minimum {arrival.decisionAltitude} feet on the baro. Flaps full, autobrake medium. | Baro minimum {arrival.decisionAltitude}. Flaps full, and autobrake medium.
+CAPTAIN: Going around, it's straight ahead, {arrival.goAround.turn} turn passing {arrival.goAround.turnAt} feet, up to {arrival.goAround.climbTo}. | If we go around: straight ahead, then {arrival.goAround.turn} passing {arrival.goAround.turnAt} feet, and {arrival.goAround.climbTo} feet.
+# At an American airport, a gate (Remy, 26 Nov: "Yes, 'gate' in both").
+CAPTAIN: WHEN arrival.country!=US After landing, off at {arrival.exitSpoken} if we can, and in to stand {arrival.standSpoken}. Any questions? | WHEN arrival.country=US After landing, off at {arrival.exitSpoken} if we can, and in to gate {arrival.standSpoken}. Any questions? | Then off at {arrival.exitSpoken}, with luck, and on to {arrival.standSpoken}. Anything to add?
+COVER 30
+YOU: No questions.
+

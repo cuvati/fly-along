@@ -1,0 +1,377 @@
+{
+  "about": "A scenery family (engine data, read by src/scenery.js through the flight's scenery file): ice and aurora, the far north from an arctic daylight through twilight into night (docs/archive/2026-11-09-ice-aurora-build-plan.md; the look Remy approved in tools/aurora-proto.js). **The sets are a list and every flight points at them by position, so adding one anywhere but the end means renumbering the light.clock, light.bends and light.phases of every flight and preview that uses this family — and node tools/check-flight.mjs will not tell you: it only checks the numbers sit inside the range, and it never looks at light.bends at all. tests/make-light.test.mjs is what catches it, so move sunScale with them (docs/archive/2026-11-18-ice-daylight/, 18 November, when the low sun went in at the front).** Six colour sets: five in order, day first: the low sun (Remy's picture 1 of 18 November, docs/archive/2026-11-18-ilulissat-light/ and docs/archive/2026-11-18-ice-daylight/: amber and gold in the lowest band, rose above it, deep blue overhead, the snow and the cloud tops lit warm, the sun's disc 8 px up — about 1.3°, where it sits all day at 69°N in November. The family's first daylight: it had only ever been a night), the blue hour (deep blue overhead, a muted rose band low in the west), the polar night (ink-blue sky, a moonlit sea of clouds, pale blue snow), the aurora night (the same with a faint green at the horizon, in the clouds and on the snow) and the aurora photo (Remy's playtest of 10 Nov: the aurora as the long-exposure photographs show it, its light.auroraPhoto 1: the ribbons in shapes.aurora.photo's colours, a saturated green core under a magenta-pink fringe, a little brighter; the horizon, the clouds and the snow a touch greener). sunScale, for tools/make-light.mjs's draft of a flight's light timeline from the real sun: [the sun's degrees above the horizon seen from the aircraft, where between the sets]: the low sun with the sun at the horizon or above, the blue hour with it 6° down, the night from 14° down; the aurora sets are never the sun's, a flight bends its timeline into them (its scenery file's light.bends). The sixth, appended at the end so no flight's numbering moved (25 Nov 2026, Ilulissat → Montréal stage 2, docs/archive/2026-11-24-ilulissat-montreal-build-plan.md): full daylight (an October afternoon in Greenland, the sun about 12° up: a deep blue sky, white snow and cloud, the sun's disc 60 px up); no flight's sunScale reaches it, a flight bends its light into it (light.bends). Each set's light: how much of the stars and the sun show, the sun's height (px above the horizon), the windows' and the beacon's glow, the cockpit's daylight (0 night to 1 day), the aurora's strength, the far contrail's, and the word for it; between two sets each is mixed in proportion. Its shapes: the arrival's ground, a snowfield (Remy, 9 Nov, stage C: snow almost everywhere on the landing, calmer and lighter to draw): patches on few of the slots (cover 0.14: dark lava rocks and a few dimmer drifts showing through), a few thin dark cracks (cracks 0.06), no stream, no houses (riverRow, villages false; their colours kept for the checker), the base the colour of each set's grass (baseFrom: the airfield's snow, moonlit blue, faintly green under the aurora), said \"the snowfields\" and the aurora (its ribbons, bands and rays; see src/windscreen-art.js auroraArt and src/windscreen.js auroraRibbons).",
+  "id": "ice-aurora",
+  "sunScale": [[-14, 2], [-6, 1], [0, 0]],
+  "sets": [
+    {
+      "id": "low-sun",
+      "colours": {
+        "sky0": "#16224E",
+        "sky1": "#2F447E",
+        "sky2": "#A4718F",
+        "sky3": "#F0AA64",
+        "far": "#B9A0A4",
+        "snow": "#FFF2DC",
+        "hills": "#8D95BD",
+        "ground": "#B9B2BE",
+        "grass": "#F2E7DC",
+        "sea": "#3E3140",
+        "land": "#9E93AE",
+        "runway": "#6E6878",
+        "terminal": "#8F7C83",
+        "bridge": "#B99EA0",
+        "cloud": "#F6DDBC",
+        "cloudShade": "#8E8CB0"
+      },
+      "light": {
+        "stars": 0,
+        "sun": 1,
+        "sunElevation": 8,
+        "windowGlow": 0.35,
+        "lightGlow": 0.45,
+        "daylight": 0.4,
+        "contrail": 0.9,
+        "aurora": 0,
+        "word": "low sun"
+      }
+    },
+    {
+      "id": "blue-hour",
+      "colours": {
+        "sky0": "#1B2452",
+        "sky1": "#2C3C78",
+        "sky2": "#575E96",
+        "sky3": "#BF8E92",
+        "far": "#3B4170",
+        "snow": "#A9B1D4",
+        "hills": "#2C315E",
+        "ground": "#383C50",
+        "grass": "#38425A",
+        "sea": "#283A64",
+        "land": "#2D3150",
+        "runway": "#2A2E3A",
+        "terminal": "#434868",
+        "bridge": "#5C6280",
+        "cloud": "#9AA2CA",
+        "cloudShade": "#666C96"
+      },
+      "light": {
+        "stars": 0.35,
+        "sun": 0,
+        "sunElevation": -24,
+        "windowGlow": 1,
+        "lightGlow": 1,
+        "daylight": 0.1,
+        "contrail": 0.6,
+        "aurora": 0,
+        "word": "blue hour"
+      }
+    },
+    {
+      "id": "polar-night",
+      "colours": {
+        "sky0": "#060B20",
+        "sky1": "#0B1534",
+        "sky2": "#122248",
+        "sky3": "#1A2F55",
+        "far": "#18203E",
+        "snow": "#8B9BC0",
+        "hills": "#121831",
+        "ground": "#20242D",
+        "grass": "#7C8BAA",
+        "sea": "#0E1A34",
+        "land": "#191E2C",
+        "runway": "#20242D",
+        "terminal": "#283046",
+        "bridge": "#383E56",
+        "cloud": "#38486C",
+        "cloudShade": "#25304E"
+      },
+      "light": {
+        "stars": 1,
+        "sun": 0,
+        "sunElevation": -24,
+        "windowGlow": 1,
+        "lightGlow": 1,
+        "daylight": 0,
+        "contrail": 0.3,
+        "aurora": 0,
+        "word": "night"
+      }
+    },
+    {
+      "id": "aurora-night",
+      "colours": {
+        "sky0": "#060B20",
+        "sky1": "#0A1834",
+        "sky2": "#0F2A46",
+        "sky3": "#14384A",
+        "far": "#152A3C",
+        "snow": "#86A6BC",
+        "hills": "#10202F",
+        "ground": "#1E252B",
+        "grass": "#7A93A6",
+        "sea": "#0C1E32",
+        "land": "#17202A",
+        "runway": "#1E2229",
+        "terminal": "#263246",
+        "bridge": "#364258",
+        "cloud": "#3A566A",
+        "cloudShade": "#24364A"
+      },
+      "light": {
+        "stars": 1,
+        "sun": 0,
+        "sunElevation": -24,
+        "windowGlow": 1,
+        "lightGlow": 1,
+        "daylight": 0,
+        "contrail": 0.3,
+        "aurora": 1,
+        "word": "night under the northern lights"
+      }
+    },
+    {
+      "id": "aurora-photo",
+      "colours": {
+        "sky0": "#060B20",
+        "sky1": "#0A1834",
+        "sky2": "#0F2E48",
+        "sky3": "#12444C",
+        "far": "#143040",
+        "snow": "#84AABC",
+        "hills": "#10202F",
+        "ground": "#1E252B",
+        "grass": "#7899A8",
+        "sea": "#0C1E32",
+        "land": "#17202A",
+        "runway": "#1E2229",
+        "terminal": "#263246",
+        "bridge": "#364258",
+        "cloud": "#3A5E6C",
+        "cloudShade": "#24364A"
+      },
+      "light": {
+        "stars": 1,
+        "sun": 0,
+        "sunElevation": -24,
+        "windowGlow": 1,
+        "lightGlow": 1,
+        "daylight": 0,
+        "contrail": 0.3,
+        "aurora": 1,
+        "word": "night under bright northern lights",
+        "auroraPhoto": 1
+      }
+    },
+    {
+      "id": "day",
+      "colours": {
+        "sky0": "#3060A4",
+        "sky1": "#5888C6",
+        "sky2": "#8DB0DA",
+        "sky3": "#D8E4EE",
+        "far": "#94A2BA",
+        "snow": "#F6F8FA",
+        "hills": "#7E8CA8",
+        "ground": "#A0A6B2",
+        "grass": "#EAEEF2",
+        "sea": "#2E5274",
+        "land": "#6E7486",
+        "runway": "#5A5E66",
+        "terminal": "#7A808E",
+        "bridge": "#9AA2B2",
+        "cloud": "#FFFFFF",
+        "cloudShade": "#C8D2E2"
+      },
+      "light": {
+        "stars": 0,
+        "sun": 1,
+        "sunElevation": 60,
+        "windowGlow": 0.3,
+        "lightGlow": 0.3,
+        "daylight": 1,
+        "contrail": 1,
+        "aurora": 0,
+        "word": "day"
+      }
+    }
+  ],
+  "colours": {
+    "windows": "#F6C28B",
+    "sun": "#FCE3A1",
+    "shore": "#9FB0C8",
+    "sage0": "#3A404C",
+    "sage1": "#30333D",
+    "woods": "#1A1D24"
+  },
+  "deepSky": {},
+  "shapes": {
+    "ground": {
+      "kind": "patches",
+      "fields": [
+        "#23272F",
+        "#6A8094",
+        "#2B3038",
+        "#1F2229",
+        "#5C7084",
+        "#323944"
+      ],
+      "base": "#2A2D35",
+      "hedge": "#1A1D24",
+      "river": "#4E6A8C",
+      "walls": "#D3D9E4",
+      "roofs": "#8E3B3B",
+      "hillWalls": "#D3D9E4",
+      "hillRoofs": "#8E3B3B",
+      "baseFrom": "grass",
+      "cover": 0.14,
+      "cracks": 0.06,
+      "riverRow": false,
+      "villages": false,
+      "said": "the snowfields"
+    },
+    "aurora": {
+      "bands": [
+        [
+          1,
+          "#7E72D6",
+          0.16
+        ],
+        [
+          0.72,
+          "#3FC6A0",
+          0.22
+        ],
+        [
+          0.42,
+          "#5FE6A6",
+          0.3
+        ],
+        [
+          0.12,
+          "#C4FFDC",
+          0.55
+        ]
+      ],
+      "rays": {
+        "colour": "#C4FFDC",
+        "opacity": 0.13
+      },
+      "ribbons": [
+        {
+          "y": 232,
+          "x0": -60,
+          "x1": 1720,
+          "waves": [
+            [
+              16,
+              900,
+              0.4
+            ],
+            [
+              6,
+              260,
+              1.1
+            ]
+          ],
+          "tall": [
+            92,
+            36,
+            700
+          ],
+          "strength": 1,
+          "seed": 1,
+          "drift": 2.5,
+          "travel": 700,
+          "phase": 0.45,
+          "breathe": 0.1,
+          "breatheS": 34,
+          "glow": 0.1,
+          "glowS": 47
+        },
+        {
+          "y": 158,
+          "x0": 420,
+          "x1": 1560,
+          "waves": [
+            [
+              20,
+              700,
+              2.1
+            ],
+            [
+              5,
+              210,
+              0.2
+            ]
+          ],
+          "tall": [
+            70,
+            30,
+            520
+          ],
+          "strength": 0.55,
+          "seed": 2,
+          "drift": 3,
+          "travel": 600,
+          "phase": 0.1,
+          "breathe": 0.1,
+          "breatheS": 26,
+          "glow": 0.12,
+          "glowS": 38
+        },
+        {
+          "y": 200,
+          "x0": -120,
+          "x1": 470,
+          "waves": [
+            [
+              12,
+              420,
+              1.7
+            ]
+          ],
+          "tall": [
+            52,
+            18,
+            300
+          ],
+          "strength": 0.4,
+          "seed": 3,
+          "drift": 2,
+          "travel": 500,
+          "phase": 0.75,
+          "breathe": 0.08,
+          "breatheS": 22,
+          "glow": 0.12,
+          "glowS": 33
+        }
+      ],
+      "photo": {
+        "bands": [
+          [
+            "#FF5FC4",
+            0.5
+          ],
+          [
+            "#1FE07E",
+            0.5
+          ],
+          [
+            "#3BFF8E",
+            0.62
+          ],
+          [
+            "#8DFFB8",
+            0.8
+          ]
+        ],
+        "rays": {
+          "colour": "#B0FFD0",
+          "opacity": 0.24
+        }
+      }
+    }
+  }
+}

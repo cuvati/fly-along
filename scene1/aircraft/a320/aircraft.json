@@ -1,0 +1,55 @@
+{
+  "about": "The aircraft the flight is flown on: what belongs to the aircraft rather than to the route or the game. A flight names it (flight.json: aircraft); src/aircraft.js reads it. The names a player sees come from here and nowhere else, so renaming the aircraft is this one file (Remy, 10 Nov: players can rename it in writing; the voices keep the spoken name). name is the written name, maker the fictional manufacturer, type the short designator the docking board at the stand shows (the only name a player sees today; name and maker are here ready for the tablet, the start page and the logbook). Solenne 32, by Solenne, decided by Remy at the desk on 10 Nov (docs/launch/store-page.md): a fictional maker, so nothing public carries a real trademark (AGENTS.md). The folder, the id a320 and the file names stay as they are: internal, never shown.",
+  "id": "a320",
+  "type": "SL32",
+  "name": "Solenne 32",
+  "maker": "Solenne",
+  "engines": {
+    "about": "Steady engine values for each thrust setting: N1 and N2 in %, EGT in °C, fuel flow in kg/h per engine. idle is also where a start ends. stab: about 50 % N1 while the engines stabilise; flex: take-off; toga: the go-around's full thrust (a special flight's, src/systems.js startGoAround; its N1 the E/WD's TOGA limit below); climb and cruise; speed: the approach, auto-thrust holding the target speed (with speedHold below, src/athr.js works out the N1 and reads N2, EGT and fuel flow between the idle, speed and climb rows; without it, 45 to 55 % N1 with the speed error); rev: full reverse after touchdown; revidle: reverse at idle, from 70 kt. The start: fuel and light-up at lightUpN2 (% N2) with lightUpFlow (kg/h), the EGT heading for peakEgt (°C, before the flight's variation) until peakUntilN2, then for idle's EGT.",
+    "thrust": {
+      "idle": { "n1": 19.5, "n2": 59.5, "egt": 420, "ff": 300 },
+      "stab": { "n1": 50, "n2": 75, "egt": 560, "ff": 1000 },
+      "flex": { "n1": 86, "n2": 92, "egt": 700, "ff": 2400 },
+      "climb": { "n1": 89, "n2": 95, "egt": 640, "ff": 1900 },
+      "cruise": { "n1": 81, "n2": 90, "egt": 560, "ff": 1250 },
+      "speed": { "n1": 50, "n2": 80, "egt": 520, "ff": 800 },
+      "rev": { "n1": 70, "n2": 86, "egt": 620, "ff": 1700 },
+      "revidle": { "n1": 24, "n2": 62, "egt": 440, "ff": 350 },
+      "toga": { "n1": 92, "n2": 97, "egt": 760, "ff": 2900 }
+    },
+    "start": { "lightUpN2": 22, "lightUpFlow": 300, "peakEgt": 650, "peakUntilN2": 45 },
+    "limits": {
+      "about": "The thrust limit the E/WD shows, N1 %: FLX until climb thrust is set after take-off, CLB in the air, TOGA in a go-around and after landing (approximate).",
+      "flx": 86, "clb": 89, "toga": 92
+    }
+  },
+  "speedHold": {
+    "about": "The auto-thrust holding a speed (A/THR in SPEED mode, src/athr.js): a small balance of thrust against drag and the slope, each as the speed it gains or loses in a second (kt/s; 19 kt/s is one g). drag: each flaps lever position's drag at its own reference speed, [kt/s, kt]; gearDrag and speedbrakeDrag add theirs. idleThrust and climbThrust: the push at idle and at climb N1 at sea level, in between with N1 to the power thrustCurve; lapsePer10000ft: the share of it lost every 10,000 ft. Tuned so that at idle the aircraft slows about 1 kt/s level and clean, about 15 to 30 kt a mile level with flaps and gear, about 10 kt a mile on the glide with gear down and flaps full, and holds the speed at about 60 % N1 level and clean at 250 kt, about 50 % on the glide (docs/flight-facts.md).",
+    "drag": { "0": [1.30, 250], "1": [1.05, 210], "2": [1.25, 185], "3": [1.35, 165], "full": [1.55, 145] },
+    "gearDrag": 0.3,
+    "speedbrakeDrag": 0.45,
+    "idleThrust": 0.3,
+    "climbThrust": 4.0,
+    "thrustCurve": 2.5,
+    "lapsePer10000ft": 0.17
+  },
+  "apu": { "about": "The APU's speed when it shows AVAIL, %.", "availN": 95 },
+  "fuel": {
+    "about": "kg/h for both engines, kg on board. jumpFlow: the flow assumed for a chapter jump when the engines show none yet. holdFlow: the flow in a hold. finalReserve: the fuel a hold never goes below, however long.",
+    "jumpFlow": 2500, "holdFlow": 1100, "finalReserve": 1500
+  },
+  "flaps": {
+    "about": "The flaps lever's positions, in order from up to full (the controls' ids). shown: what the E/WD writes for each and how far the slats and flaps run (track positions); onGround: a position shown as another on the ground (lever 1 is CONF 1+F for take-off). vlsOverVapp: VLS (the top of the amber strip on the PFD) minus VAPP, kt, for each position: VAPP is VLS plus 5 kt in the landing configuration.",
+    "positions": ["0", "1", "2", "3", "full"],
+    "shown": {
+      "0": { "label": "", "slats": 0, "flaps": 0 },
+      "1": { "label": "1", "slats": 1, "flaps": 0 },
+      "1+F": { "label": "1+F", "slats": 1, "flaps": 1 },
+      "2": { "label": "2", "slats": 2, "flaps": 2 },
+      "3": { "label": "3", "slats": 2, "flaps": 3 },
+      "full": { "label": "FULL", "slats": 3, "flaps": 4 }
+    },
+    "onGround": { "1": "1+F" },
+    "vlsOverVapp": { "0": 50, "1": 20, "2": 6, "3": -1, "full": -5 }
+  }
+}

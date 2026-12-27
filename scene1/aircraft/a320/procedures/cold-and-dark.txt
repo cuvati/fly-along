@@ -1,0 +1,52 @@
+# Scene 1: cold and dark at Nice, runway 04R, to the landing on runway 25 at Paris Orly and stand F18.
+# Format: see docs/archive/2026-11-06-scene-1-build-plan.md, Task 4.
+# Spoken lines: SPEAKER: text | alternative. {name} values come from flight.json.
+
+CHAPTER gate Cold and dark
+# The airport's life outside (its kit's gateSounds: sound pass 1) until both engines run.
+LOOP departure-ambience on
+PAUSE 3
+CAPTAIN: {^dayPart}. Dome light on, please. | {^dayPart}. Dome light, please. | WHEN gateLight!=day {^dayPart}. Dark in here. Dome light on, please. | {^dayPart}. Let's have some light. Dome on.
+WAIT dome=brt
+CAPTAIN: Batteries on, please. | Batteries on. | Better. Batteries on, please. | That's more like it. Batteries on.
+WAIT bat1=on
+WAIT bat2=on
+# The ground power unit humming outside, until the APU takes over.
+LOOP gpu on
+CAPTAIN: Nav and logo lights on.
+WAIT navlogo=on
+LOOP fans on
+CAPTAIN: Annunciator light test.
+WAIT annlt=test
+CAPTAIN: All lit. Lights normal.
+WAIT annlt=brt
+CAPTAIN: Panel lighting on.
+WAIT integlt=brt
+CAPTAIN: Lovely. APU, please.
+WAIT apumaster=on
+WAIT apustart=on
+# Cabin announcements (scene1/announcements.txt) play in the background; nothing waits for them.
+# The welcome starts while the APU spins up, so it is usually over before the doors close.
+ANNOUNCE welcome-boarding
+WAITSYS apu.avail
+CAPTAIN: APU's available. APU bleed on.
+WAIT apubleed=on
+LOOP gpu off
+LOOP boarding on
+CAPTAIN: Fuel pumps on.
+WAIT fuelpumps=on
+LOOP fuel-pumps on
+CAPTAIN: Flight directors on. | Both flight directors on.
+SET controls.fd=on
+CAPTAIN: Seatbelts on, please.
+WAIT seatbelts=on
+CAPTAIN: No smoking to auto, exit lights armed.
+WAIT nosmoking=auto
+WAIT emerexit=arm
+PAUSE 6
+SOUND hilo-chime
+CABIN: Flight deck, cabin. Boarding complete, cabin ready, doors closed.
+SET doors=closed
+ANNOUNCE doors
+CAPTAIN: Thanks. Before start checklist, down to the line.
+

@@ -1,0 +1,54 @@
+# Nice–Orly's own moments: the lines only this route says. The aircraft's procedures and the cruise
+# life pools are shared by every flight; where one of them has a line MOMENT <name>, the moment of
+# that name from here is said in its place, as written below (a route without it says nothing
+# there, or the lines under the mark's ELSE). flight.json names this file (moments). The lines are
+# written as in the screenplay (docs/ARCHITECTURE.md, "The screenplay format"); each block is
+# MOMENT <name>, its lines, END. Blank lines and # comments between the blocks are ignored.
+
+# The cruise, after the cruise checks (aircraft/a320/procedures/cruise.txt): the cabin asks about the
+# view, between the PAUSE 150 and the PAUSE 30 before Marseille's direct-to.
+MOMENT cruise-sights
+SOUND cabin-call
+CABIN: Flight deck, cabin. A passenger is asking if those are the Alps on the right. | Flight deck, cabin. Row twelve wants to know if those are the Alps on the right.
+CAPTAIN: They are. Mont Blanc too, if they look closely. | They are. The big one's Mont Blanc, if anyone's keeping score.
+END
+
+# The top of descent (aircraft/a320/procedures/top-of-descent.txt): the captain's readback of the
+# arrival level, with his remark about Orly, before the speedbrake. Without this moment he says only
+# the readback (the mark's ELSE line).
+MOMENT speedbrake-remark
+CAPTAIN: {^arrivalLevel}, set. Orly likes us low and early, so a bit of speedbrake. | {^arrivalLevelShort}, set. We'll want to be down early for Orly. A touch of speedbrake.
+END
+
+# The cruise life pools (life/cruise.txt). Each moment below is an entry of its pool, or a line of
+# one, in its place there, so each pool keeps its entries in the same order.
+
+# Pool cruise: the captain's remarks, the third entry and the last.
+MOMENT cruise-landmark
+  CAPTAIN: Lyon's off to the left somewhere, under all that cloud. | Somewhere off to the left, under that lot, is Lyon.
+END
+
+# Only once the clouds have opened over France (scenery.json's weather, about 220 to 165 NM to go).
+MOMENT cruise-countryside
+  NEEDS groundSeen
+  CAPTAIN: France always looks very well organised from up here. | Every field in neat little squares. Very tidy, France, from up here.
+END
+
+# Pool break: the visitor's line in the longer break. Without it, only the second variant (ELSE).
+MOMENT break-visitor-plans
+  VISITOR: Paris tonight, then Nice again tomorrow morning. Glamorous life. | Don't mind me. I'll just sit here and look important.
+END
+
+# Pool radio (Marseille's frequency): traffic sent direct to a waypoint of this route.
+MOMENT centre-traffic-direct
+  CENTRE: Bluefin six two four, proceed direct DIJOO. | Bluefin six two four, cleared direct DIJOO.
+  TRAFFIC: Direct DIJOO, Bluefin six two four.
+END
+
+# Pool radio2 (Paris's frequency): traffic asking for a waypoint of this route.
+MOMENT centre2-traffic-direct
+  TRAFFIC: Paris, Larkspur five five, any shortcut available? | Paris, Larkspur five five, request direct SENSO.
+  PAUSE 2
+  CENTRE2: Larkspur five five, proceed direct SENSO.
+  TRAFFIC: Direct SENSO, Larkspur five five.
+END

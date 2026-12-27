@@ -1,0 +1,75 @@
+{
+  "about": "Orly to Keflavík's scenery (the fields as in scene1/scenery.json): the ice-and-aurora family, Remy's prettiest (9 Nov 2026). Its light by the minute from the gate (light.clock, src/light-clock.js), drafted from the real sun by node tools/make-light.mjs (flight.json's departs: 18:00 off the gate on 13 November): the blue hour at the Orly gate (set 1), darker on the climb-out, the last of the sunset's light again at the top of the climb (seen from up high), the night (set 2) by about 77 minutes, flying west into a long dusk. Then bent for the aurora (light.bends, kept by the tool): it comes in from 84 minutes over 26 minutes (set 3), well in by the captain's line (about 114 minutes, 560 NM to go), and from a minute after the top of descent (173.5 minutes) the aurora as a long-exposure photograph shows it (set 4, Remy's playtest of 10 Nov: deepening over a few minutes, through the top of descent and the descent) through the arrival and the taxi in. (The numbers are places in the family's list of colour sets. The family gained a daylight set at its front on 18 November, so each of these is one higher than it was and the flight's picture is unchanged: docs/archive/2026-11-18-ice-daylight/.) No headings of its own: each phase's picture is drawn for the route's own track. A low overcast over Paris (clouds.departure.overcast: base 2,300 ft, about 2,000 ft above Orly, tops 5,200 ft), climbed through soon after the take-off; a thin deck over Iceland at 5,000-5,700 ft and no ceiling under it (a clear night for the aurora). The aurora stands to the north (aurora.bearing 10: ahead on the approach to runway 01, ahead and right of the nose in the cruise). Snæfellsjökull, the glacier volcano across the bay (peaks: a far peak), at its bearing and distance from Keflavík (328.5 true, 107 km), 1,446 m high and about 16 km across its foot, the snow on its top half, drawn four times taller than it looks from there (rise). No far-off Alps. below: what lies far below from the air (src/far-ground.js), by the distance to go: France, the Channel and Britain's land to the Hebrides (about 640 NM to go), the Atlantic, then Iceland's south coast (about 160 NM to go, near Ingólfshöfði).",
+  "family": "ice-aurora",
+  "light": {
+    "clock": [
+      [0, 1.18],
+      [10, 1.37],
+      [16, 1.23],
+      [25, 1.18],
+      [40, 1.36],
+      [63, 1.8],
+      [77, 2],
+      [84, 2],
+      [110, 3],
+      [174.5, 3],
+      [180, 4],
+      [210, 4]
+    ],
+    "bends": [
+      [84, 2],
+      [110, 3],
+      [174.5, 3],
+      [180, 4],
+      [210, 4]
+    ]
+  },
+  "clouds": {
+    "departure": {
+      "base": 2300,
+      "tops": 5200,
+      "overcast": true
+    },
+    "arrival": {
+      "base": 5000,
+      "tops": 5700,
+      "ceiling": false
+    }
+  },
+  "alps": false,
+  "aurora": {
+    "bearing": 10
+  },
+  "peaks": [
+    {
+      "name": "Snæfellsjökull",
+      "bearing": 328.5,
+      "km": 107,
+      "heightM": 1446,
+      "widthKm": 16,
+      "snowLine": 0.5,
+      "rise": 4
+    }
+  ],
+  "below": [
+    {"kind": "land"},
+    {"kind": "sea", "toGo": 640},
+    {"kind": "land", "toGo": 160}
+  ],
+  "weather": {
+    "about": "The weather journey (src/weather.js; Remy, 2 Dec: \"B · Rug, opening\" and \"C · Clear for the aurora\", and 6 Dec, his picks for docs/2026-12-04-keflavik-weather-build-plan.md: one journey, B opening into C's clear hour and closing again; stage 1, the open rug, and stage 3, the clear hour): the old rug (the tag old-cloud-deck's small lumps, dense) from the top of the climb, over France and Britain at dusk and into the night; past the Hebrides (the sea from 640 NM to go) its gaps open as the aurora comes in (from 630 NM to go, open by 600) and the dark Atlantic shows between the lumps, as France does on Nice → Orly; then the last lumps go (from 590, gone by 560, as the captain sees the aurora): a clear night over the ocean for about 35 minutes, the aurora above and its light on the water (the night sea, src/far-ground.js); the lumps come back a run at a time (from 300, open rug again by 270) and the rug closes before Iceland's coast (from 220, whole by 190; the coast at 160, the top of descent at about 120), so the descent meets the closed rug and then Keflavík's own thin deck as before. The lumps stay small the whole way: only the cover moves, each change over 30 NM. card: the start page's line for it (Remy's kept draft for stage 3, 6 Dec).",
+    "tops": "small",
+    "card": "Dense cloud over Britain, a clear night over the ocean",
+    "journey": [
+      {"state": "dense"},
+      {"state": "broad", "toGo": 600},
+      {"state": "clear", "toGo": 560},
+      {"state": "broad", "toGo": 270},
+      {"state": "dense", "toGo": 190}
+    ]
+  },
+  "boats": {
+    "about": "The boats' lights on the clear night sea (src/far-ground.js boatsDrawn): five fishing boats at fixed places on the Atlantic between the Hebrides and Iceland, a few kilometres either side of the route (worked out from flight.json's route at about 545, 470, 400, 320 and 240 NM to go: west of Orkney, west of Shetland, north-west of the Faroes and off Iceland's south-east coast), so one passes every ten minutes or so. Each comes in out of the haze about 180 km ahead and passes under the glass at the true ground speed.",
+    "places": [[59.233, -7.478], [60.174, -9.134], [61.236, -10.186], [62.193, -12.187], [63.346, -13.656]]
+  }
+}
