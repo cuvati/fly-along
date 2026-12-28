@@ -1,0 +1,75 @@
+CHAPTER climb Climb
+# Where a jump or a skip starts this chapter: the flight's jumps.json (tools/make-jumps.mjs).
+LOOP boarding off
+WAITSYS radioAlt>=1500
+CAPTAIN: Climb thrust.
+SET thrust=climb
+WAITSYS speed>=195
+CAPTAIN: Flaps zero.
+WAIT flaps=0
+CAPTAIN: Disarm spoilers.
+WAIT spoilers=retracted
+CAPTAIN: Taxi and turn-off lights off.
+WAIT taxilight=off
+WAIT rwyturnoff=off
+SET targetSpeed=250
+DEPTOWER: {callsign}, contact {departureName} {departureFreq}, goodbye.
+RADIO: {departureFreq}, {callsign}, goodbye.
+WAIT freq={departureFreq}
+RADIO: {departureName}, {callsign}, climbing {initialAltitudeSpoken}.
+DEPARTURE: {callsign}, {departureName}, radar contact, climb {firstLevel}.
+RADIO: Climb {firstLevel}, {callsign}.
+SET targetAltitude={firstLevelFeet}
+CAPTAIN: Cleared {firstLevel}, set.
+# A vector off the route (departureVector; Nice: track 298 to SISTE after D04R, a left turn onto 270 from there or from
+# the runway heading), with the captain pulling HDG: the FCU's HDG window and the FMA's HDG.
+PAUSE 15
+DEPARTURE: {callsign}, turn {departureVector.turn} heading {departureVector.spoken}. | {callsign}, {departureVector.turn} heading {departureVector.spoken}.
+RADIO: {^departureVector.turn} heading {departureVector.spoken}, {callsign}.
+SET selectedHeading={departureVector.heading}
+SET selectedTurn={departureVector.turn}
+CAPTAIN: Heading {departureVector.spoken}, pulled. | Heading selected, {departureVector.spoken}.
+# The transition altitude, where it is low (5,000 to 7,000 ft: Europe, Iceland, Greenland, St Maarten). Where it is 18,000 ft
+# (Montreal, New York, Bermuda) it comes after 10,000 ft and Centre, at the end of this chapter, so it holds nothing back.
+WHEN transitionAltitude<=10000
+WAITSYS altitude>=@transitionAltitude
+CAPTAIN: Transition. Standard, please.
+WAIT baro=std
+CAPTAIN: Standard set, crosschecked. After take-off checklist.
+CHECK after-takeoff
+YOU: After take-off checklist complete.
+END WHEN
+# Back to the route: direct departureDirect (Nice: GRESI, the waypoint after SISTE), cutting that corner (NAV again).
+WAITSYS altitude>=8000
+DEPARTURE: {callsign}, resume own navigation, direct {departureDirect}. | {callsign}, proceed direct {departureDirect}, resume own navigation.
+RADIO: Direct {departureDirect}, own navigation, {callsign}.
+SET direct={departureDirect}
+SET selectedHeading=nav
+CAPTAIN: Direct {departureDirect}. NAV. | NAV, direct {departureDirect}.
+WAITSYS altitude>=10000
+CAPTAIN: Landing lights off, please.
+WAIT land=off
+SET targetSpeed=290
+DEPARTURE: {callsign}, contact {centre.name} {centre.freq}.
+RADIO: {centre.freq}, {callsign}.
+WAIT freq={centre.freq}
+RADIO: {centre.name}, {callsign}, climbing {firstLevel}.
+CENTRE: {callsign}, {centre.name}, identified, climb {cruiseLevel}.
+RADIO: Climb {cruiseLevel}, {callsign}.
+SET targetAltitude={cruiseFeet}
+CAPTAIN: Cleared {cruiseLevel}, set.
+# The same words as above, where the transition is above 10,000 ft (18,000 ft).
+WHEN transitionAltitude>10000
+WAITSYS altitude>=@transitionAltitude
+CAPTAIN: Transition. Standard, please.
+WAIT baro=std
+CAPTAIN: Standard set, crosschecked. After take-off checklist.
+CHECK after-takeoff
+YOU: After take-off checklist complete.
+END WHEN
+WAITSYS altitude>=@cruiseFeet-12000
+# (Not said once we are level: someone slow at x4 can still be on the checklist by then.)
+UNLESS altitude>=@cruiseFeet-500 CAPTAINPA: Ladies and gentlemen, we're climbing to our cruising altitude. The seatbelt signs will go off shortly. Sit back and enjoy the flight.
+SET targetSpeed=260
+WAITSYS altitude>=@cruiseFeet-500
+

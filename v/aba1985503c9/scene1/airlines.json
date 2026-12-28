@@ -1,0 +1,54 @@
+{
+  "about": "Fictional airlines the flight can be flown for. Only enabled ones get voice clips and are offered on the briefing. How to add one, and the real-name check: docs/catalogue/airlines.md.",
+  "airlines": [
+    {
+      "id": "corniche",
+      "name": "Corniche Air",
+      "telephony": "Corniche",
+      "code": "CNQ",
+      "flightNumbers": ["412"],
+      "colours": { "primary": "#1f4e79", "accent": "#e8c27a" },
+      "enabled": true
+    },
+    {
+      "id": "verdon",
+      "name": "Verdon Air",
+      "telephony": "Verdon",
+      "code": "VDX",
+      "flightNumbers": ["236"],
+      "say": { "Verdon 236": "Verdon two three six" },
+      "colours": { "primary": "#2e7d6b", "accent": "#f2efe6" },
+      "enabled": false
+    },
+    {
+      "id": "mimosa",
+      "name": "Mimosa Air",
+      "telephony": "Mimosa",
+      "code": "MQZ",
+      "flightNumbers": ["571"],
+      "say": { "Mimosa 571": "Mimosa five seven one" },
+      "colours": { "primary": "#f2c230", "accent": "#3b5f3a" },
+      "enabled": false
+    },
+    {
+      "id": "lavande",
+      "name": "Lavande Air",
+      "telephony": "Lavande",
+      "code": "LVQ",
+      "flightNumbers": ["318"],
+      "say": { "Lavande 318": "Lavande three one eight" },
+      "colours": { "primary": "#7a6fb0", "accent": "#f4f1fa" },
+      "enabled": false
+    },
+    {
+      "id": "garrigue",
+      "name": "Garrigue Air",
+      "telephony": "Garrigue",
+      "code": "GQR",
+      "flightNumbers": ["154"],
+      "say": { "Garrigue 154": "Garrigue one five four" },
+      "colours": { "primary": "#8a7a4f", "accent": "#d9cfb4" },
+      "enabled": false
+    }
+  ]
+}

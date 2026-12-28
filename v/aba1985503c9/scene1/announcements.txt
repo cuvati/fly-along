@@ -1,0 +1,251 @@
+# Cabin announcements, heard from the flight deck through the door (muffled). Remy's lines.
+# ANNOUNCEMENT <id> <variant>  … lines …  END
+# Each line: SPEAKER: sentence | alternative sentence (one is picked at random).
+# {airline} {destination} {flightNumber} {flightTimeWords} {destinationTemp} come from flight.json and the airline in airlines.json,
+# and so do the time of day's words: {dayPart} ("morning", "evening"), {dayRest} ("day": the rest of it after landing),
+# {cabinHello} ("bonjour", "bonsoir"; {^cabinHello} with a capital, to start a sentence) and {timeChange} (a sentence on the clocks).
+#
+# Expected forms, so the lines read well aloud: {airline} a fictional name ("Corniche Air"),
+# {destination} "Paris Orly", {flightNumber} in words ("four one two"),
+# {flightTimeWords} "one hour and fifteen minutes", {destinationTemp} with its unit ("sixteen degrees").
+#
+# Speakers: CABINPA is the purser on the cabin PA. CABINPA2 is a second cabin crew member
+# (only in safety-demo 4). CAPTAINPA is the captain on the PA; a real captain speaks from the
+# flight deck, so the builder may want those lines clear rather than muffled.
+# Blank lines and lines starting with # are ignored.
+#
+# When each set plays on a real short-haul flight:
+#   welcome-boarding  at the gate while passengers board and stow their bags
+#   doors             once boarding is done and the doors close, just before pushback
+#   safety-demo       during pushback or the taxi out, before the runway
+#   takeoff-seats     near the runway, when the flight deck tells the crew to sit down
+#   after-takeoff     in the climb or early cruise, once the seatbelt signs go off
+#   descent           around the top of descent: seats up, tables away, toilets closing soon
+#   landing           on the approach, when the flight deck asks the crew to prepare for landing
+#   after-landing     after the runway is vacated, during the taxi in to the stand
+#   disembarkation    on the stand, engines off, seatbelt signs off, doors about to open
+#   aurora            the captain points out the northern lights (only a flight that announces it:
+#                     Orly–Keflavík's own moment, scene1/flights/orly-keflavik/moments.txt)
+
+ANNOUNCEMENT welcome-boarding 1
+CABINPA: Good {dayPart}, ladies and gentlemen, and welcome aboard {airline} flight {flightNumber} to {destination}. | Good {dayPart}, everyone, and welcome on board this {airline} flight to {destination}.
+CABINPA: As you find your seat, please step out of the aisle so the people behind you can get through. | Please keep the aisle clear as you find your seat, so everyone behind you can get by.
+CABINPA: Bags go in the overhead lockers, wheels or handles first, and smaller things under the seat in front of you.
+CABINPA: If the locker above you is full, just let one of us know and we'll find you some space.
+CABINPA: Thank you, and once again, welcome aboard.
+END
+
+ANNOUNCEMENT welcome-boarding 2
+CABINPA: Hello and {cabinHello}, ladies and gentlemen, and welcome on board. | Hello, everyone, and welcome on board.
+CABINPA: This is flight {flightNumber} to {destination}. If that isn't where you're heading today, now would be a very good time to tell us.
+CABINPA: It's a busy flight this {dayPart}, so please take your seat as soon as you can. | We're nearly full today, so please find your seat as quickly as you can.
+CABINPA: Coats can go on top of your bags in the lockers. And please keep the exit rows completely clear.
+CABINPA: Our flight time today is around {flightTimeWords}. Make yourselves comfortable.
+END
+
+ANNOUNCEMENT welcome-boarding 3
+CABINPA: Ladies and gentlemen, welcome aboard {airline}. | Welcome on board, everyone.
+CABINPA: If you're sitting in an emergency exit row, one of the crew will come and have a quick word with you before we close the doors.
+CABINPA: Please fasten your seatbelt as soon as you sit down, and switch your phone to flight mode by the time the doors are closed.
+CABINPA: Thank you. We'll be on our way to {destination} very shortly. | Thank you. We'll be on our way shortly.
+END
+
+ANNOUNCEMENT doors 1
+CABINPA: Cabin crew, doors to automatic and cross-check, please. | Cabin crew, arm the doors and cross-check.
+END
+
+ANNOUNCEMENT doors 2
+CABINPA: Ladies and gentlemen, boarding is complete and the doors are now closed. | Ladies and gentlemen, the doors are now closed.
+CABINPA: Cabin crew, arm the doors and cross-check.
+END
+
+ANNOUNCEMENT doors 3
+CABINPA: Cabin crew, slides armed and cross-check, please. | Cabin crew, please arm your doors and cross-check.
+END
+
+ANNOUNCEMENT safety-demo 1
+CABINPA: Ladies and gentlemen, may we have your attention for a few minutes for the safety demonstration, even if you fly with us often.
+CABINPA: Your seatbelt fastens by sliding the metal tip into the buckle. Pull the loose end to tighten it, and lift the buckle flap to open it.
+CABINPA: Please keep it fastened whenever you're in your seat, low and snug across your hips.
+CABINPA: This aircraft has eight emergency exits: two doors at the front, four exits over the wings, and two doors at the rear. | Our emergency exits are at the front, over the wings, and at the rear.
+CABINPA: Take a moment now to find the one nearest you. It may be behind you.
+CABINPA: If the cabin fills with smoke, lights along the floor will lead you to an exit. White lights lead to red ones at the exit.
+CABINPA: Should the cabin lose pressure, oxygen masks will drop down from above you. Pull one firmly towards you, cover your nose and mouth, and breathe normally.
+CABINPA: Fit your own mask before helping anyone else.
+CABINPA: Your life jacket is under your seat. Only inflate it once you're outside the aircraft.
+CABINPA: Smoking, including electronic cigarettes, is not allowed anywhere on board.
+CABINPA: Please take a look at the safety card in your seat pocket. Thank you, and enjoy the flight.
+END
+
+ANNOUNCEMENT safety-demo 2
+CABINPA: Ladies and gentlemen, before we take off, the cabin crew will show you the safety features of this aircraft. | Ladies and gentlemen, the crew will now take you through the safety features of this aircraft.
+CABINPA: Please give us your full attention, and follow along with the safety card in the seat pocket in front of you.
+CABINPA: To fasten your seatbelt, push the metal end into the buckle until it clicks. Adjust the strap so it's tight, and lift the top of the buckle to undo it.
+CABINPA: There are eight emergency exits on this aircraft. Two at the front, four over the wings, and two at the rear. Each one is marked with an exit sign.
+CABINPA: Please find your nearest exit now. It may be behind you.
+CABINPA: In an emergency, lights along the floor will guide you towards the exits.
+CABINPA: If we lose cabin pressure, the panels above your seat will open and oxygen masks will drop.
+CABINPA: Pull a mask down towards you, place it over your nose and mouth, slip the elastic band over your head, and breathe normally.
+CABINPA: The bag may not inflate, but oxygen is flowing. Please put on your own mask before helping children or anyone else.
+CABINPA: Your life jacket is in a pouch under your seat. Pull it over your head, then bring the straps round your waist and fasten them at the front.
+CABINPA: Inflate it by pulling the red tabs, but only as you leave the aircraft. If it needs more air, blow into the tubes.
+CABINPA: It has a light that switches on in water, and a whistle to attract attention.
+CABINPA: Smoking is not allowed on this flight, and that includes electronic cigarettes. The toilets are fitted with smoke detectors, and tampering with them is against the law.
+CABINPA: Please make sure your phones are in flight mode, and that laptops and other large devices are stowed for take-off.
+CABINPA: Thank you for your attention. Sit back and enjoy your flight with {airline}.
+END
+
+ANNOUNCEMENT safety-demo 3
+CABINPA: {^cabinHello}, ladies and gentlemen. It's time for our safety briefing. Even if you've heard it many times, every aircraft is a little different.
+CABINPA: First, phones and tablets. Please switch them to flight mode now, and leave them that way until we land.
+CABINPA: Laptops and other large devices go in the overhead lockers or under the seat for take-off.
+CABINPA: Your seatbelt works like a car's, only simpler. Metal tip into the buckle, pull the strap to tighten, and lift the buckle to release it. | Your seatbelt: metal tip into the buckle, pull the strap to tighten, and lift the buckle to release it.
+CABINPA: Please keep it fastened while you're seated.
+CABINPA: Have a look around for your nearest exit now. There are exits at the front, at the rear, and over the wings on both sides.
+CABINPA: If we ever need to leave in a hurry, leave everything behind. Your bags will only slow you down.
+CABINPA: Lighting in the floor will show you the way out.
+CABINPA: If the oxygen masks drop, pull one down, put it over your nose and mouth, and breathe as you normally would. Look after yourself first, then help others.
+CABINPA: Life jackets are under your seats. Inflate yours only once you're out of the aircraft, never inside.
+CABINPA: And of course, this is a no smoking flight, electronic cigarettes too. The toilets have smoke detectors.
+CABINPA: The safety card in your seat pocket shows all of this in pictures. Thank you, and merci. | The safety card in your seat pocket shows all of this in pictures. Thank you very much.
+END
+
+ANNOUNCEMENT safety-demo 4
+CABINPA: Ladies and gentlemen, please give your attention to the cabin crew in the aisle. My colleague will now read our safety briefing.
+CABINPA2: Thank you. Please follow along with the safety card in your seat pocket.
+CABINPA2: Seatbelts. Slide the metal tip into the buckle, and pull on the strap to tighten it. To release, lift the buckle.
+CABINPA2: We'd ask you to keep your belt on whenever you're seated.
+CABINPA2: Exits. This aircraft has eight. Two doors at the front, two at the rear, and two exits over each wing.
+CABINPA2: The nearest one may be behind you, so please take a look now.
+CABINPA2: If you're sitting next to an exit over the wing, please read the card that shows how it opens.
+CABINPA2: If it's hard to see, lighting along the floor will guide you to the exits.
+CABINPA2: Oxygen. If the cabin pressure drops, masks will fall from the panel above you. Pull the mask down, fit it over your nose and mouth, and tighten the band.
+CABINPA2: Make sure your own mask is on before you help anyone else, including children.
+CABINPA2: Life jackets. Yours is under your seat. Put it over your head, fasten the straps around your waist, and pull the red toggles to inflate it once you're outside the aircraft.
+CABINPA2: Babies have their own life jackets, which the crew will hand out if they're needed.
+CABINPA2: Smoking and electronic cigarettes are not allowed anywhere on board, and the toilets are fitted with smoke detectors.
+CABINPA2: Thank you for your attention, and enjoy your flight.
+CABINPA: Cabin crew, please secure the cabin for departure.
+END
+
+ANNOUNCEMENT safety-demo 5
+CABINPA: Ladies and gentlemen, a few minutes for safety, please. | Ladies and gentlemen, your attention please for our short safety briefing.
+CABINPA: Fasten your seatbelt by clicking the two halves together, and pull the strap until it's snug. Lift the buckle to open it.
+CABINPA: Exits are at the front, over the wings, and at the rear. Lights in the floor will lead you there.
+CABINPA: If they're needed, oxygen masks will drop down by themselves. Pull one towards you, put it over your nose and mouth, and fit your own before helping others.
+CABINPA: Life jackets are under your seat. Don't inflate yours until you're out of the aircraft.
+CABINPA: The brace position is shown on the safety card in your seat pocket. Please have a look before we take off.
+CABINPA: There's no smoking anywhere on board, and no electronic cigarettes either.
+CABINPA: Phones in flight mode, please, and bags pushed fully under the seat in front.
+CABINPA: Thank you. We'll be on our way very shortly.
+END
+
+ANNOUNCEMENT takeoff-seats 1
+CAPTAINPA: Cabin crew, seats for take-off. | Cabin crew, please take your seats for take-off.
+END
+
+ANNOUNCEMENT takeoff-seats 2
+CAPTAINPA: Cabin crew, seats for departure, thank you.
+END
+
+ANNOUNCEMENT takeoff-seats 3
+CAPTAINPA: Ladies and gentlemen, we're next in line for take-off. | Ladies and gentlemen, we'll be on our way in just a moment.
+CAPTAINPA: Cabin crew, seats, please.
+END
+
+ANNOUNCEMENT after-takeoff 1
+CABINPA: Ladies and gentlemen, the captain has switched off the seatbelt signs, so you're free to move around the cabin. | Ladies and gentlemen, the seatbelt signs are now off.
+CABINPA: While you're seated, please keep your belt loosely fastened, just in case we meet some bumps along the way.
+CABINPA: In a few minutes we'll be coming through the cabin with drinks and snacks.
+END
+
+ANNOUNCEMENT after-takeoff 2
+CABINPA: Ladies and gentlemen, we'll shortly begin our service on board. You'll find the menu in your seat pocket.
+CABINPA: The toilets are at the front and at the rear of the cabin.
+CABINPA: The seatbelt signs are off, but if you're in your seat, we'd still like your belt fastened. Thank you.
+END
+
+ANNOUNCEMENT after-takeoff 3
+CAPTAINPA: Hello again from the flight deck. We've switched off the seatbelt signs, so feel free to stretch your legs. | Hello again from the flight deck. The seatbelt signs are off, so do feel free to move about.
+CAPTAINPA: Our flight time to {destination} is around {flightTimeWords}, and it looks smooth all the way. | Our flight time to {destination} is around {flightTimeWords}.
+CABINPA: The cabin crew will be with you shortly with the trolley.
+END
+
+ANNOUNCEMENT descent 1
+CAPTAINPA: Ladies and gentlemen, we've started our descent into {destination}. The weather there is fine, around {destinationTemp}.
+CABINPA: Please return to your seats, put your seat backs upright, and fold away your tray tables.
+CABINPA: The toilets will close in about five minutes. | The toilets will be closing in a few minutes.
+END
+
+ANNOUNCEMENT descent 2
+CABINPA: Ladies and gentlemen, we've begun our descent. This is your last chance to use the toilets before we land.
+CABINPA: We'll be coming through the cabin to collect any last rubbish.
+CABINPA: Please make sure your seat back is upright, your tray table is stowed, and your window blind is open.
+CABINPA: Laptops and other large devices need to be put away now. Thank you.
+END
+
+ANNOUNCEMENT descent 3
+CABINPA: Ladies and gentlemen, we'll be landing in {destination} in around twenty minutes. | Ladies and gentlemen, we'll be landing in {destination} shortly.
+CABINPA: The seatbelt signs will come on soon and the toilets will close, so if you're up and about, please make your way back to your seat.
+CABINPA: Thank you.
+END
+
+ANNOUNCEMENT landing 1
+CAPTAINPA: Cabin crew, prepare for landing. | Cabin crew, please prepare the cabin for landing.
+CABINPA: Ladies and gentlemen, we're on our final approach. Please check your seatbelt is fastened and your bags are stowed.
+END
+
+ANNOUNCEMENT landing 2
+CABINPA: Ladies and gentlemen, the seatbelt signs are on. Please return to your seats and fasten your belts.
+CABINPA: Seat backs upright, tray tables up, and window blinds open, please.
+CAPTAINPA: Cabin crew, prepare for landing, please.
+END
+
+ANNOUNCEMENT landing 3
+CAPTAINPA: Ladies and gentlemen, we're about twenty minutes from landing. Cabin crew, prepare the cabin for landing, please.
+CABINPA: All phones should be in flight mode, and larger devices stowed away. Thank you.
+END
+
+ANNOUNCEMENT after-landing 1
+CABINPA: Ladies and gentlemen, welcome to {destination}, where the temperature is {destinationTemp}.
+CABINPA: Please stay seated with your seatbelt fastened until we've reached the gate and the seatbelt signs are off.
+CABINPA: You can switch your phones out of flight mode now.
+CABINPA: {timeChange}
+END
+
+ANNOUNCEMENT after-landing 2
+CABINPA: Welcome to {destination}, ladies and gentlemen. | Ladies and gentlemen, welcome to {destination}.
+CABINPA: Please remain in your seat until the aircraft has come to a complete stop and the seatbelt signs have gone off.
+CABINPA: Take care when opening the overhead lockers, as things may have moved during the flight.
+END
+
+ANNOUNCEMENT after-landing 3
+CABINPA: {^cabinHello}, and welcome to {destination}. It's {destinationTemp} outside.
+CABINPA: We're taxiing to our stand now, so please stay seated with your belt on until the seatbelt signs go off.
+CABINPA: If you're connecting to another flight, our ground staff will be there to help you.
+END
+
+ANNOUNCEMENT disembarkation 1
+CABINPA: Ladies and gentlemen, the seatbelt signs are off and the doors will open shortly.
+CABINPA: Please check around your seat and in the seat pocket for anything you might have left behind.
+CABINPA: Thank you for flying {airline}. We hope to see you again soon. | Thank you for flying {airline}. Have a lovely {dayRest} in {destination}.
+END
+
+ANNOUNCEMENT disembarkation 2
+CAPTAINPA: Ladies and gentlemen, from all of us on the flight deck, thank you for flying with {airline} today.
+CABINPA: Please take all your belongings with you, and mind your step on the way out. Goodbye, and merci.
+END
+
+ANNOUNCEMENT disembarkation 3
+CABINPA: Thank you for your patience, everyone. We're opening the front door now. | Thank you for your patience, everyone. We'll be using the front door today.
+CABINPA: Please let the rows in front of you leave first, and keep the aisle clear until it's your turn.
+CABINPA: Thank you for choosing {airline}, and enjoy the rest of your {dayRest}.
+END
+
+ANNOUNCEMENT aurora 1
+CAPTAINPA: Ladies and gentlemen, from the flight deck. If you look out to the right, the northern lights are with us tonight. Enjoy them.
+END
+
+ANNOUNCEMENT aurora 2
+CAPTAINPA: Ladies and gentlemen, a quick word from the flight deck. The northern lights are out on the right-hand side tonight. Dim your reading light and have a look; it's well worth it.
+END

@@ -1,0 +1,903 @@
+:root {
+  --bg: #0d1117; --panel: #1b2027; --edge: #2c333d; --text: #d7dde5; --muted: #8b95a3;
+  --amber: #f0a830; --green: #3ddc84; --cyan: #4fc3f7; --white: #f5f7fa; --lit: #ffd27a;
+  /* Airbus panels: grey-blue paint, white lettering, blue ON legends, amber-orange FCU digits. */
+  --ovh: #3b4652; --ovh-edge: #56626f; --ovh-line: rgba(226, 232, 238, 0.55); --legend-blue: #4fa3ff; --fcu: #ff9b2f;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 -apple-system, "Helvetica Neue", sans-serif; }
+.screen { min-height: 100vh; padding: 32px; }
+#briefing, #debrief, #credits { max-width: 720px; margin: 0 auto; }
+h1 { font-size: 40px; font-weight: 500; margin: 48px 0 4px; }
+h2 { font-weight: 500; }
+.sub, .note, .keys { color: var(--muted); }
+.keys { font-size: 13px; }
+button { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--edge); border-radius: 6px; padding: 8px 14px; cursor: pointer; }
+button.primary { background: #24415e; border-color: #3a6a96; font-size: 17px; padding: 10px 20px; }
+button.link { background: none; border: none; color: var(--cyan); padding: 0; }
+.chapters { display: flex; flex-wrap: wrap; gap: 8px; }
+dl { display: grid; grid-template-columns: 120px 1fr; gap: 6px 16px; }
+dt { color: var(--muted); }
+
+/* The cockpit is drawn at a fixed 1440 x 900 (the stage) and scaled to fit the window like a game:
+   main.js sets --fit to min(width / 1440, height / 900), the dark page around it is the letterbox.
+   #cockpit is an ordinary box the size of the scaled stage, centred, in the page's normal flow: nothing
+   is fixed or clipped, so if it is ever taller than the window (no --fit yet, an odd browser), the page
+   simply scrolls. Phones and very small windows get the stacked layout instead (end of this file). */
+#cockpit { position: relative; width: calc(1440px * var(--fit, 1)); height: calc(900px * var(--fit, 1)); min-height: 0; padding: 0;
+  margin: max(0px, (100dvh - 900px * var(--fit, 1)) / 2) auto 0; }
+.stage { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; transform: scale(var(--fit, 1)); transform-origin: 0 0;
+  display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: minmax(0, 1fr); gap: 12px; padding: 10px 12px; }
+.panels { display: grid; gap: 6px; align-content: start; min-width: 0; }
+.windscreen { height: 234px; border-radius: 8px; overflow: hidden; border: 1px solid var(--edge); background: #11131a; }
+.windscreen svg { width: 100%; height: 100%; }
+.panel { background: var(--panel); border: 1px solid var(--edge); border-radius: 8px; padding: 12px; display: flex; flex-wrap: wrap; gap: 12px; }
+.control { position: relative; display: grid; gap: 3px; justify-items: center; align-content: start; padding: 3px; border-radius: 5px; border: 2px solid transparent; }
+/* The hint outline is drawn above the panel's night shade, so it shows even in the dark. */
+.control.hint::after { content: ""; position: absolute; inset: -2px; z-index: 5; border: 2px solid var(--cyan); border-radius: 5px; box-shadow: 0 0 10px rgba(79, 195, 247, 0.55); pointer-events: none; }
+.control .label { font-size: 10px; line-height: 1.15; letter-spacing: 0.05em; color: var(--white); text-align: center; }
+.control button { font-size: 11px; letter-spacing: 0.05em; padding: 0; }
+
+/* Overhead and pedestal: grey-blue Airbus panels, controls in outlined groups with a white title on the line. */
+.overhead, .pedestal, .main { background: var(--ovh); border: 1px solid var(--ovh-edge); border-radius: 6px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06); }
+.overhead { justify-content: center; gap: 4px; padding: 12px 6px 6px; } /* one row at 1440 wide; wraps on narrower screens */
+.ovh-group, .ped-group { position: relative; display: flex; gap: 2px; border: 1px solid var(--ovh-line); border-radius: 4px; padding: 10px 4px 3px; }
+.ovh-group { gap: 1px; padding: 9px 3px 2px; }
+.ovh-title, .ped-title { position: absolute; top: -7px; left: 50%; transform: translateX(-50%); background: var(--ovh); padding: 0 5px; color: var(--white); font-size: 10px; line-height: 12px; letter-spacing: 0.1em; white-space: nowrap; }
+.ovh-group .control { width: 50px; padding: 2px 0; } /* 18 controls on one row at 1440 wide */
+.ovh-group .label { min-height: 2.3em; display: flex; align-items: flex-end; justify-content: center; font-size: 9px; letter-spacing: -0.01em; }
+
+/* Push-button: a square black face; ON lights blue in the lower half, AVAIL green in the upper. */
+.control.push button { width: 42px; height: 30px; display: grid; grid-template-rows: 1fr 1fr; background: #0a0c0f; border: 2px solid #1b2128; border-radius: 3px; box-shadow: inset 0 0 0 1px #2c343d, 0 1px 2px rgba(0, 0, 0, 0.5); font-weight: 600; font-size: 10px; letter-spacing: 0.08em; }
+.control.push .legend { display: flex; align-items: center; justify-content: center; }
+.control.push .upper { color: var(--green); text-shadow: 0 0 6px rgba(61, 220, 132, 0.6); }
+.control.push .lower { color: var(--legend-blue); text-shadow: 0 0 6px rgba(79, 163, 255, 0.7); }
+
+/* Toggle: a small dark switch, the lever on a track with a notch per position, the position written below. */
+.control.toggle button { min-width: 42px; height: 30px; padding: 4px 5px 3px; display: grid; gap: 3px; align-content: center; background: #1a1f25; border: 1px solid #12161a; border-radius: 4px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5); }
+.control.toggle .track { position: relative; height: 6px; margin: 0 2px; border-radius: 3px; background: #07090b; }
+.control.toggle .lever { position: absolute; top: -2px; width: 12px; height: 10px; border-radius: 2px; background: #c9d1da; left: calc((100% - 12px) * var(--at, 0) / max(1, var(--positions) - 1)); transition: left 0.12s; }
+.control.toggle .pos { color: var(--white); font-size: 9.5px; line-height: 1; text-align: center; white-space: nowrap; }
+/* Switches with three positions or more: on hover or focus their positions stand beside the switch,
+   top to bottom as printed on the panel, the current one lit; a click on one sets it. */
+.toggle-body { position: relative; display: grid; }
+.control.toggle .picker { display: none; position: absolute; left: 100%; top: 50%; transform: translateY(-50%); z-index: 6; padding-left: 3px; flex-direction: column; gap: 1px; }
+.toggle-body:hover .picker, .toggle-body:focus-within .picker { display: flex; }
+.control.toggle .picker .pick { min-width: 0; height: auto; display: block; padding: 2px 5px; background: rgba(10, 13, 17, 0.92); border: 1px solid #3a434d; border-radius: 3px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+  color: #b4bdc7; font-size: 9.5px; line-height: 1.1; letter-spacing: 0.04em; white-space: nowrap; text-align: left; }
+.control.toggle .picker .pick.active { color: var(--white); font-weight: 700; border-color: #8b95a3; }
+.control.toggle .picker .pick.target { border-color: var(--cyan); }
+.control.toggle .picker .pick:hover, .control.toggle .picker .pick:focus-visible { color: var(--cyan); border-color: var(--cyan); outline: none; }
+
+
+/* Glareshield: a dark strip under the window, baro on the left, the FCU windows, the autopilot buttons. */
+.glareshield { background: linear-gradient(#20252b, #15191d); border-color: #2a3037; border-radius: 6px; padding: 3px 10px; align-items: center; justify-content: space-between; gap: 10px; }
+.gs-knobs { display: flex; gap: 4px; align-items: flex-start; }
+.fcu { display: flex; gap: 10px; }
+.fcu-win { display: grid; gap: 3px; justify-items: center; }
+.fcu-label { color: var(--white); font-size: 10px; letter-spacing: 0.1em; }
+.lcd { min-width: 64px; padding: 3px 8px; background: #000; border: 1px solid #333a42; border-radius: 3px; box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.9); color: var(--fcu); font: 18px/1.15 ui-monospace, Menlo, monospace; letter-spacing: 0.12em; text-align: center; text-shadow: 0 0 6px rgba(255, 155, 47, 0.45); white-space: pre; }
+.lcd.dark { color: transparent; text-shadow: none; }
+.baro-window { font-size: 13px; min-width: 84px; padding: 2px 6px; }
+.gs-ap { display: flex; gap: 3px; flex-wrap: wrap; }
+/* FCU push-button: dark, the name on it, a green bar that lights when engaged. */
+.control.ap button { width: 50px; height: 38px; display: grid; justify-items: center; align-content: center; gap: 4px; background: #2a3037; border: 1px solid #0f1215; border-radius: 3px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 2px rgba(0, 0, 0, 0.6); }
+.control.ap .bar { width: 26px; height: 4px; border-radius: 2px; background: #18251d; }
+.control.ap .name { color: var(--white); font-size: 11px; }
+.control.ap button.on .bar { background: var(--green); box-shadow: 0 0 6px rgba(61, 220, 132, 0.8); }
+
+/* The four screens: black glass in a dark bezel. */
+.displays { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.display { height: 189px; overflow: hidden; background: #000; border: 5px solid #22272d; outline: 1px solid #3a414a; border-radius: 6px; padding: 8px; font-family: ui-monospace, Menlo, monospace; font-size: 13px; color: var(--green); }
+.display.dark > * { visibility: hidden; }
+/* Each screen: an SVG fills the glass edge to edge (black around it if the box isn't 4:3). */
+.display.glass-screen { padding: 0; border-width: 4px; } /* not a grid: a grid's child is never laid out alone, so each new number in it had the whole page laid out again, ten times a second */
+.display.glass-screen svg { width: 100%; height: 100%; display: block; }
+
+/* Pedestal: radio and transponder on the left, the engine panel and the flood light knob, the levers
+   on their quadrant, the parking brake. The main panel: the clock, then the gear lights and lever. */
+.lower-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; container-type: inline-size; }
+.pedestal { gap: 9px 6px; padding: 12px 6px 6px; align-items: flex-start; }
+.ped-aft { display: flex; align-items: flex-start; gap: 18px; }
+/* With room, two rows: radio and engines above the aft row, the lever quadrant down the right. */
+@container (min-width: 1040px) {
+  .pedestal { display: grid; grid-template-columns: auto auto auto; grid-template-areas: "radio eng levers" "aft aft levers"; justify-content: space-between; align-items: start; }
+  .ped-radio { grid-area: radio; }
+  .ped-eng { grid-area: eng; }
+  .ped-levers { grid-area: levers; align-self: stretch; }
+  .ped-aft { grid-area: aft; }
+}
+.control[data-id=master1] .label, .control[data-id=master2] .label { white-space: nowrap; }
+.ped-group { align-items: flex-start; }
+.control[data-id=engmode] { order: 3; } /* masters first, then the mode selector, as on the pedestal */
+.main { flex-direction: row; align-items: center; justify-content: center; gap: 10px; padding: 8px 10px; }
+.main-gear { display: grid; justify-items: center; gap: 4px; }
+.gear-lights { display: flex; gap: 10px; }
+/* Three triangles pointing down: green when the gear is down and locked. */
+.gear-lights i { width: 0; height: 0; border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 13px solid #1b2026; }
+.gear-lights.down i { border-top-color: var(--green); filter: drop-shadow(0 0 4px rgba(61, 220, 132, 0.7)); }
+
+/* ---- Drawn controls (src/widgets.js). Printed positions are the real buttons: white paint on the
+   panel, the current one brighter; the drawings over them answer clicks and drags too. ---- */
+.control .stop { position: absolute; padding: 1px 3px; background: none; border: 1px solid transparent; border-radius: 3px; color: color-mix(in srgb, #b4bdc7, rgb(var(--mood-glow)) calc(75% * min(1, 4 * var(--lt-labels)) * (1 - var(--b, 1)))); font-size: 9.5px; line-height: 1.1; letter-spacing: 0.04em; white-space: nowrap; }
+.control .stop:hover { color: var(--white); border-color: rgba(255, 255, 255, 0.25); }
+.control .stop:focus-visible { outline: 2px solid var(--cyan); outline-offset: 1px; }
+.control .stop.active { color: var(--white); font-weight: 700; }
+
+/* Rotary selector: a black knob with a grey skirt and a white pointer line, ticks and labels around it. */
+.knob-body { position: relative; width: 88px; height: 53px; }
+.knob-body .stop { transform: translate(-50%, -50%); }
+.knob-tick { position: absolute; left: 50%; top: 35px; width: 0; height: 0; }
+.knob-tick::before { content: ""; position: absolute; left: -0.75px; top: -20px; width: 1.5px; height: 4px; background: var(--ovh-line); }
+.knob-face { position: absolute; left: 50%; top: 35px; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 38% 30%, #4b545e, #171b20 62%); border: 2px solid #0b0d10;
+  box-shadow: 0 0 0 3px #2a3139, 0 3px 4px 2px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.18); transition: transform 0.15s ease-out; }
+.knob-pointer { position: absolute; left: 50%; top: 1px; width: 2.5px; height: 11px; margin-left: -1.25px; border-radius: 1px; background: var(--white); box-shadow: 0 0 2px rgba(255, 255, 255, 0.5); }
+.gs-knobs .control { gap: 0; }
+.gs-knobs .knob-body { width: 74px; }
+.ped-xpdr .control > .label { display: none; } /* the group's title already says XPDR */
+.gs-knobs .control[data-id=baro] .baro-window { margin-top: 0; }
+
+/* Toggle switch (ENG MASTER): a bat handle on a hex nut, guard bars either side, ON up and OFF down. */
+.switch-body { display: grid; justify-items: center; gap: 2px; }
+.switch-body .stop { position: relative; }
+.switch-plate { position: relative; width: 44px; height: 40px; cursor: pointer; }
+.switch-guard { position: absolute; top: 3px; bottom: 3px; width: 5px; border-radius: 2px; background: linear-gradient(90deg, #6b7783, #a7b1bb 45%, #56616d); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5); }
+.switch-guard.left { left: 4px; }
+.switch-guard.right { right: 4px; }
+.switch-nut { position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #8d97a2, #3a424b 70%); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+.switch-bat { position: absolute; left: 50%; top: 50%; width: 8px; height: 20px; margin-left: -4px; border-radius: 2px 2px 4px 4px; transform-origin: 50% 0; transform: rotate(0deg); transition: transform 0.1s;
+  background: linear-gradient(90deg, #8f99a4, #eef1f4 45%, #9aa4ae); box-shadow: 0 2px 3px rgba(0, 0, 0, 0.55); }
+.switch-plate.up .switch-bat { transform: rotate(180deg); }
+
+/* Levers: a black slot in the panel, the handle sliding along it; position buttons beside each stop. */
+.lever-body { --pad: 16px; display: grid; grid-template-columns: 40px auto; height: calc(var(--travel) + 2 * var(--pad)); }
+.lever-track { position: relative; }
+.lever-slot { position: absolute; left: 50%; top: calc(var(--pad) - 6px); bottom: calc(var(--pad) - 6px); width: 8px; margin-left: -4px; border-radius: 4px; background: #07090b; box-shadow: inset 0 1px 3px #000, 0 0 0 1px #56626f; }
+.lever-tick { position: absolute; left: 4px; width: 9px; height: 1.5px; margin-top: -0.75px; background: var(--white); }
+.lever-stops { position: relative; font-size: 9.5px; }
+.lever-stops .stop { left: 0; transform: translateY(-50%); }
+.lever-handle { --y: var(--pad); position: absolute; left: 50%; top: var(--y); width: 0; height: 0; cursor: grab; touch-action: none; transition: top 0.25s ease-in-out; }
+.lever-handle.dragging { transition: none; cursor: grabbing; }
+/* A chapter's first picture (src/ui.js place): everything already where it is, nothing sliding there. */
+#cockpit.placing *, #cockpit.placing *::before, #cockpit.placing *::after { transition: none !important; }
+.lever-handle > span { position: absolute; }
+/* Gear: a short shaft and the wheel-shaped knob, light grey with a dark tyre rim. */
+.look-wheel .lever-shaft { left: -3px; top: -2px; width: 6px; height: 14px; border-radius: 2px; background: linear-gradient(90deg, #6d7781, #c5ccd3, #6d7781); }
+.look-wheel .lever-wheel { left: -18px; top: -18px; width: 36px; height: 36px; border-radius: 50%;
+  background: radial-gradient(circle at 45% 40%, #f2f4f6 0 2.5px, #8e979f 3px 4px, #dfe3e7 4.5px 9.5px, #a9b1b9 10px 11px, transparent 11.5px),
+    repeating-conic-gradient(#464e57 0 9deg, #5e6770 9deg 18deg);
+  border: 1.5px solid #22282e; box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.35), 0 3px 5px rgba(0, 0, 0, 0.6); }
+/* Flaps: a flat T-shaped grip on a short stem, white detent ticks on the quadrant. */
+.look-tee .lever-stem { left: -3px; top: 0; width: 6px; height: 12px; background: linear-gradient(90deg, #4d5660, #9aa4ae, #4d5660); }
+.look-tee .lever-grip, .look-spdbrk .lever-grip { left: -19px; top: -6px; width: 38px; height: 12px; border-radius: 3px; background: linear-gradient(#e6eaee, #a6afb8 55%, #78828c); border: 1px solid #2c333b; box-shadow: 0 3px 4px rgba(0, 0, 0, 0.55); }
+/* Speed brake: RET at the bottom; ARMED is the handle pulled up, lighter and taller, a white bar across its top. */
+.look-spdbrk .lever-grip { left: -16px; width: 32px; background: linear-gradient(#cfd5db, #8d97a1 55%, #636d77); transition: height 0.2s, background 0.2s, box-shadow 0.2s; }
+.look-spdbrk .lever-handle.armed .lever-grip { height: 16px; top: -8px; background: linear-gradient(#fff 0 3px, #f2f4f6 3px, #c9d0d6 60%, #a3acb5); box-shadow: 0 5px 6px rgba(0, 0, 0, 0.6); }
+
+/* The pedestal's lever quadrant: a recessed housing for the speed brake, thrust levers and flaps. */
+.ped-levers { display: flex; align-items: flex-start; gap: 6px; padding: 8px 8px 6px; border: none; background: #313a44; box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.45); }
+.ped-levers .control[data-id=spoilers] { order: 1; }
+.ped-levers .control.thrust { order: 2; }
+.ped-levers .control[data-id=flaps] { order: 3; }
+.ped-levers .control[data-id=spoilers] .label { width: 48px; }
+
+/* Thrust levers (display only): two grips side by side on the quadrant, TOGA at the top, IDLE at the bottom. */
+.thr-body { --travel: 104px; position: relative; width: 108px; height: calc(var(--travel) + 28px); }
+.thr-mark { position: absolute; left: 0; right: 0; top: calc(14px + var(--travel) * var(--at)); height: 0; border-top: 1px solid var(--ovh-line); margin-left: 40px; }
+.thr-text { position: absolute; right: calc(100% + 4px); top: -6px; color: var(--white); font-size: 9px; line-height: 1; letter-spacing: 0.04em; white-space: nowrap; }
+.thr-slot { position: absolute; top: 8px; bottom: 8px; width: 7px; border-radius: 3px; background: #07090b; box-shadow: inset 0 1px 3px #000; }
+.thr-slot.left { left: 57px; }
+.thr-slot.right { left: 87px; }
+.thr-handle { --at: 1; position: absolute; top: calc(14px + var(--travel) * var(--at)); width: 28px; height: 18px; margin: -9px 0 0 -14px; border-radius: 6px;
+  background: linear-gradient(#a9b2bb, #6f7a85 55%, #4a535d); border: 1px solid #22282e; box-shadow: 0 3px 5px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.35); transition: top 1.4s ease-in-out; }
+.thr-handle.left { left: 60.5px; }
+.thr-handle.right { left: 90.5px; }
+/* The red instinctive-disconnect button on each grip's outer side. */
+.thr-disc { position: absolute; top: 5px; width: 7px; height: 7px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #ff6a5c, #a3160e); }
+.thr-handle.left .thr-disc { left: 2px; }
+.thr-handle.right .thr-disc { right: 2px; }
+
+/* Parking brake (display only): a round handle, its bar pointing to OFF, turned a quarter to ON. */
+.pb-body { position: relative; width: 58px; height: 52px; }
+.pb-off, .pb-on { position: absolute; color: #b4bdc7; font-size: 9px; letter-spacing: 0.04em; }
+.pb-off { left: 50%; top: 0; transform: translateX(-50%); }
+.pb-on { right: 0; top: 26px; }
+.pb-body:not(.on) .pb-off, .pb-body.on .pb-on { color: var(--white); font-weight: 700; }
+.pb-handle { position: absolute; left: 6px; top: 14px; width: 32px; height: 32px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #4b545e, #171b20 65%); border: 2px solid #0b0d10; box-shadow: 0 0 0 2px #2a3139, 0 2px 4px rgba(0, 0, 0, 0.5); transition: transform 0.4s ease-in-out; }
+.pb-bar { position: absolute; left: 50%; top: 2px; bottom: 2px; width: 9px; margin-left: -4.5px; border-radius: 4px; background: linear-gradient(90deg, #8f99a4, #e3e7eb 45%, #8f99a4); }
+.pb-body.on .pb-handle { transform: rotate(90deg); }
+
+/* Clock: a round black face with amber LCDs (UTC, chrono below), the CHR push-button under it. */
+.control.clock { gap: 5px; }
+.clock-face { width: 92px; height: 92px; border-radius: 50%; display: grid; align-content: center; justify-items: center; gap: 1px; background: #050607; border: 5px solid #2a3139; box-shadow: 0 0 0 1px #56626f, inset 0 0 8px #000; }
+.clock-cap { color: var(--white); font-size: 8px; letter-spacing: 0.12em; line-height: 1; }
+.clock-lcd { min-width: 52px; height: 18px; padding: 0 4px; background: #0d0f0c; border-radius: 2px; color: var(--fcu); font: 15px/18px ui-monospace, Menlo, monospace; letter-spacing: 0.06em; text-align: center; text-shadow: 0 0 5px rgba(255, 155, 47, 0.45); }
+.clock-lcd.chr { font-size: 13px; }
+.control.clock .chr-button { width: 40px; height: 26px; padding: 0; background: #0a0c0f; border: 2px solid #1b2128; border-radius: 3px; box-shadow: inset 0 0 0 1px #2c343d, 0 1px 2px rgba(0, 0, 0, 0.5); }
+.chr-name { color: var(--white); font-size: 10px; font-weight: 600; letter-spacing: 0.08em; }
+.control.clock .chr-button.on .chr-name { color: var(--legend-blue); text-shadow: 0 0 6px rgba(79, 163, 255, 0.7); }
+.crew { display: grid; gap: 12px; align-content: start; }
+/* The side column never grows past the stage; a long checklist scrolls inside it (the tablet's screen, wide layout). */
+aside.crew { min-height: 0; overflow-y: auto; }
+.efb-screen { display: grid; gap: 12px; align-content: start; }
+.chapter { color: var(--muted); font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; }
+.subtitle { background: #142233; border-radius: 8px; padding: 12px; min-height: 84px; }
+.speaker { color: var(--cyan); font-size: 13px; }
+.line { color: var(--white); font-size: 17px; }
+.card { background: var(--panel); border: 1px solid var(--edge); border-radius: 8px; padding: 12px; }
+.card-title { color: var(--muted); font-size: 13px; margin-bottom: 6px; }
+#checklist-items { margin: 0; padding-left: 20px; }
+#checklist-items li { color: var(--muted); }
+#checklist-items li.current { color: var(--white); }
+#checklist-items li.done { color: var(--green); }
+.prompt-text { color: var(--amber); font-size: 18px; }
+#radio.tx { border-color: var(--amber); }
+/* A line of yours on the card: pressing it answers, held it transmits (src/answer.js), so the browser does nothing else
+   with the finger. Always: no double-tap zoom, the second tap often lands as the card empties. */
+#radio { touch-action: manipulation; }
+#radio.asks { cursor: pointer; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+/* A first flight's quiet line under the first radio call and the first tuning (src/first-flight.js), as the hints line. */
+.first-line { margin-top: 6px; font-size: 13px; line-height: 1.4; color: var(--muted); }
+.pause { position: fixed; inset: 0; z-index: 10; background: rgba(0, 0, 0, 0.7); font-size: 24px; }
+#debrief-body .big { font-size: 22px; }
+/* The trial's feedback form at the top of the debrief: a quiet card above the report, in the page's own text colour. */
+#debrief .feedback-top { color: var(--text); background: #142233; border: 1px solid var(--edge); border-radius: 8px; padding: 10px 14px; margin: 0 0 8px; }
+#debrief .feedback-top a { color: var(--cyan); }
+/* The briefing's seat choice: the two ways to fly side by side, the one chosen last time lit (button.primary). */
+.seat-choice { margin: 20px 0 8px; }
+.seat-choice h3 { margin: 0 0 4px; }
+.seat-choice .note { margin: 4px 0; }
+.seat-buttons { display: flex; flex-wrap: wrap; gap: 10px 14px; margin: 12px 0 8px; }
+.seat-buttons button { font-size: 17px; padding: 10px 20px; }
+/* The rest of the briefing, folded: its line a quiet link-like summary. */
+.briefing-more { margin-top: 18px; border-top: 1px solid var(--edge); padding-top: 12px; }
+.briefing-more > summary { cursor: pointer; color: var(--muted); }
+.briefing-more[open] > summary { margin-bottom: 4px; }
+#debrief-body li.on-time { color: var(--green); }
+#debrief-body li.early, #debrief-body li.late { color: var(--amber); }
+#debrief-body li.missed { color: #ff6b6b; }
+#credits-list a { color: var(--cyan); }
+/* The briefing's voice pickers (#crew), not the cockpit's crew aside. */
+#crew { display: grid; grid-template-columns: auto 1fr auto auto; gap: 8px 12px; align-items: center; margin-bottom: 8px; }
+#crew select { font: inherit; padding: 4px 6px; background: #111; color: inherit; border: 1px solid #444; border-radius: 4px; min-width: 0; }
+#crew .today { opacity: 0.7; font-size: 0.9em; }
+#airline-pick { font: inherit; padding: 4px 6px; background: #111; color: inherit; border: 1px solid #444; border-radius: 4px; min-width: 0; }
+#airline-choice .choice-row > .today { min-width: 0; opacity: 0.7; font-size: 0.9em; color: inherit; }
+#crew button { padding: 4px 10px; }
+.crew-shuffle { margin-bottom: 8px; }
+/* The briefing's choice of who makes the welcome announcement. */
+.choice-row { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin-top: 20px; }
+.choice-row > span { min-width: 180px; color: var(--muted); }
+.choice-row label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+.prompt-text.long { font-size: 16px; line-height: 1.45; }
+@media (max-width: 560px) { #crew { grid-template-columns: 1fr auto; } #crew .today { grid-column: 1; } }
+.settings { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; margin: 16px 0; color: var(--muted); }
+.settings input[type=range], .pause input[type=range] { vertical-align: middle; width: 140px; }
+/* The start page's Window choice: its two radio buttons beside the sliders. */
+.window-choice { display: flex; gap: 12px; align-items: center; }
+.window-choice label { display: flex; gap: 6px; align-items: center; cursor: pointer; color: var(--text); }
+/* The cruise playlist's row under the Music choice: a line of its own, small links, the count in muted text. */
+.playlist { flex-basis: 100%; flex-wrap: wrap; gap: 6px 12px; }
+.playlist button.link { font: inherit; cursor: pointer; }
+#playlist-state { flex: 1 1 200px; min-width: 0; }
+.pause { flex-direction: column; gap: 14px; display: flex; align-items: center; justify-content: center; }
+.pause label { font-size: 16px; color: var(--muted); }
+/* The pause screen's traffic row: the briefing's row, centred under the volume sliders. */
+.pause .choice-row { margin-top: 0; justify-content: center; }
+.pause .choice-row > span { min-width: 0; font-size: 16px; }
+.pause .choice-row label { color: var(--text); }
+/* The pause screen's way back to the map: a quiet button under the choices, lit cyan when hovered or focused. */
+.pause .back-to-map { margin-top: 6px; font-size: 16px; padding: 6px 16px; color: var(--muted); }
+.pause .back-to-map:hover, .pause .back-to-map:focus { color: var(--text); border-color: var(--cyan); outline: none; }
+/* Time control: a small dark bar, always in view (wide layout: the stage's top-right corner). Speed
+   ×1 / ×2 / ×4 (the one flying lit cyan, like a pressed rating button) and, in the quiet stretches,
+   the skip, naming where it goes. */
+.windscreen-wrap { position: relative; }
+.time-control { position: absolute; top: 10px; right: 10px; z-index: 6; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 6px 8px;
+  max-width: calc(100% - 20px); padding: 5px 6px 5px 10px; border-radius: 8px; background: rgb(13 17 23 / 0.9); border: 1px solid var(--edge);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.45); /* a plain dark backing: no blur (performance rule) */
+  opacity: 0.7; transition: opacity 0.4s ease; }
+/* Calm until the pointer comes near (Remy, 11 Nov: the corner holds everything you play with, quiet to the
+   eye). */
+.time-control:hover, .time-control:focus-within { opacity: 1; }
+/* The cruise view (the picture, the postcard) shows the picture alone: the corner out of sight until the
+   pointer comes to it (Remy, 12 Nov: "hide the time overlay, let us enjoy the postcard"); its keys still work. */
+body.cruise-view .time-control { opacity: 0; }
+body.cruise-view .time-control:hover, body.cruise-view .time-control:focus-within { opacity: 1; }
+/* A touch screen has no pointer to bring near: there the hidden corner lets taps through to the picture
+   (a tap leaves the cruise view, and the corner is back in the cockpit), so no unseen button is pressed. */
+@media (hover: none) { body.cruise-view .time-control { pointer-events: none; } }
+.tc-label { font-size: 10px; letter-spacing: 0.12em; color: var(--muted); }
+.tc-speeds { display: flex; border: 1px solid var(--edge); border-radius: 6px; overflow: hidden; }
+.tc-speeds button { border: none; border-radius: 0; padding: 3px 10px; font-size: 13px; font-variant-numeric: tabular-nums; background: transparent; color: var(--muted); }
+.tc-speeds button + button { border-left: 1px solid var(--edge); }
+.tc-speeds button:hover { color: var(--text); }
+.tc-speeds button[aria-pressed=true] { background: #1c3047; color: var(--cyan); }
+.tc-skip { padding: 4px 12px; font-size: 13px; background: #24415e; border-color: #3a6a96; color: var(--white); }
+.tc-skip::after { content: " »"; color: var(--cyan); }
+.tc-skip:hover { background: #2c5073; }
+/* Let the crew fly and the silent button: a row of their own under the speeds (so the skip, when it
+   comes, never moves them). Quiet while off; on, the switch's knob slides over and lights green, like
+   the cockpit's own ON lights, and its words say who has the job. */
+.tc-crew { flex-basis: 100%; display: flex; justify-content: flex-end; gap: 6px; }
+.tc-switch, .tc-silent { display: flex; align-items: center; gap: 7px; padding: 3px 9px; font-size: 12px; background: transparent; color: var(--muted); }
+.tc-switch:hover, .tc-silent:hover { color: var(--text); }
+.tc-track { position: relative; width: 22px; height: 12px; border-radius: 6px; background: #252c36; border: 1px solid var(--edge); }
+.tc-track::after { content: ""; position: absolute; top: 1px; left: 1px; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); transition: left 0.2s ease; }
+.tc-switch[aria-pressed=true] { color: #9fcfb2; }
+.tc-switch[aria-pressed=true] .tc-track { background: #1a2e23; border-color: #2c4a39; }
+.tc-switch[aria-pressed=true] .tc-track::after { left: 11px; background: #6fc795; }
+.tc-silent svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.tc-silent .tc-speaker { fill: currentColor; }
+.tc-silent .tc-cross { opacity: 0; }
+.tc-silent[aria-pressed=true] { color: #d9b06a; }
+.tc-silent[aria-pressed=true] .tc-waves { opacity: 0; }
+.tc-silent[aria-pressed=true] .tc-cross { opacity: 1; }
+/* The moment's music playing: a quiet note and "Stop", like the silent button beside it. */
+.tc-music .tc-note-head { fill: currentColor; stroke: none; }
+.tc-music span { font-size: 12px; }
+/* The play button at a moment with a song (src/music.js): low on the picture, small and soft, fading in
+   over a few seconds (--music-fade, from mix.json's music.button) and away again; never a flash. */
+.music-play { position: absolute; left: 50%; bottom: 26px; z-index: 6; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 8px; padding: 6px 16px 6px 13px; border-radius: 18px; font-size: 13px; letter-spacing: 0.02em;
+  background: rgb(13 17 23 / 0.62); border: 1px solid rgb(159 207 178 / 0.35); color: #cfe6d7;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.4); /* a plain dark backing: no blur (performance rule) */
+  opacity: 0; pointer-events: none; transition: opacity var(--music-fade, 3s) ease-in-out; }
+.music-play svg { display: block; fill: #9fcfb2; }
+.music-play.shown { opacity: 1; pointer-events: auto; }
+.music-play.shown:hover { background: rgb(20 32 26 / 0.8); border-color: rgb(159 207 178 / 0.6); color: var(--white); }
+/* The small lines said once over the window (src/once-lines.js), in the play button's look and just above its place:
+   they fade in and out, and let every click through. */
+.once-line { position: absolute; left: 50%; bottom: 68px; z-index: 6; transform: translateX(-50%); padding: 6px 16px; border-radius: 18px;
+  font-size: 14px; letter-spacing: 0.02em; white-space: nowrap; background: rgb(13 17 23 / 0.62); color: #cfe6d7;
+  opacity: 0; pointer-events: none; transition: opacity 0.8s ease-in-out; }
+.once-line.shown { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .once-line { transition: none; } }
+/* On the tablet, under the chapter: who has the job while the crew flies. */
+.crew-state { margin: 2px 0 6px; font-size: 13px; color: #9fcfb2; }
+/* The sleeping-browser line (#slept, a live region always in the page so screen readers hear it): empty, out of the
+   flow, so it takes no space and adds no gap; filled, exactly the crew line above. */
+#slept:empty { position: absolute; }
+/* The flight's timeline (src/timeline.js): a thin line in the corner box, under the speeds, gate to gate,
+   one soft dot for where you are; nothing else. Moved a few times a minute (--progress, 0 to 1), never per frame. */
+.timeline { position: relative; flex-basis: 100%; height: 12px; margin: 0 4px; }
+.tl-line { position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgb(255 255 255 / 0.22); }
+.tl-dot { position: absolute; top: 50%; left: calc(var(--progress, 0) * 100%); width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%;
+  background: rgb(255 255 255 / 0.8); box-shadow: 0 0 6px 1px rgb(255 255 255 / 0.35); }
+/* Hovering the line (or focusing it): the next phase in small words just under it, over the row below,
+   on the corner's own dark backing. Written only when the words change (about once a minute). */
+.timeline:focus { outline: none; }
+.timeline:focus-visible .tl-line { background: rgb(255 255 255 / 0.45); }
+.tl-next { position: absolute; top: 100%; right: 0; z-index: 1; margin-top: 2px; padding: 2px 8px; border-radius: 6px;
+  background: rgb(13 17 23 / 0.95); border: 1px solid var(--edge); font-size: 12px; white-space: nowrap; color: var(--text);
+  opacity: 0; pointer-events: none; transition: opacity 0.25s ease; }
+.tl-next:empty { display: none; }
+.timeline:hover .tl-next, .timeline:focus-visible .tl-next { opacity: 1; }
+/* The smoothness monitor (F, or ?perf): a small dark box over the windscreen's top-left corner, the
+   time control's twin. Each measure green, amber or red (src/perf.js); a dot for the worst of them. */
+.perf { position: absolute; top: 10px; left: 10px; z-index: 6; display: grid; gap: 4px; padding: 6px 8px; border-radius: 8px;
+  background: rgb(13 17 23 / 0.9); border: 1px solid var(--edge); box-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+  font: 11px/1.3 ui-monospace, Menlo, monospace; font-variant-numeric: tabular-nums; color: var(--text); } /* no blur (performance rule) */
+.perf-head { display: flex; align-items: center; gap: 6px; }
+.perf-title { font-size: 10px; letter-spacing: 0.12em; color: var(--muted); }
+.perf-note { margin-left: auto; font-size: 10px; color: var(--muted); }
+.perf-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--edge); }
+.perf-rows { display: grid; grid-template-columns: auto auto; gap: 0 12px; }
+.perf-label { font-size: 10px; letter-spacing: 0.08em; color: var(--muted); }
+.perf-value { text-align: right; }
+.perf [data-grade=green] { color: var(--green); }
+.perf [data-grade=amber] { color: var(--amber); }
+.perf [data-grade=red] { color: #ff6b5e; }
+.perf-dot[data-grade=green] { background: var(--green); }
+.perf-dot[data-grade=amber] { background: var(--amber); }
+.perf-dot[data-grade=red] { background: #ff6b5e; }
+.perf-spark { display: block; background: #07090b; border-radius: 3px; }
+.perf-guide { stroke: var(--edge); stroke-width: 1; }
+.perf-guide.stutter { stroke: #5a3a30; stroke-dasharray: 3 3; }
+.perf-line { fill: none; stroke: var(--cyan); stroke-width: 1.2; }
+.perf-more { justify-self: start; padding: 1px 8px; font-size: 10px; letter-spacing: 0.06em; }
+.perf-table { margin: 0; font: inherit; font-size: 10px; white-space: pre; color: var(--text); }
+.action { border-color: var(--cyan); }
+.action-text { color: var(--cyan); font-family: ui-monospace, Menlo, monospace; font-size: 20px; letter-spacing: 0.04em; }
+.control.radio .freqs { display: flex; gap: 8px; font-family: ui-monospace, Menlo, monospace; font-size: 17px; color: var(--green); }
+.control.radio .freqs span { min-width: 76px; text-align: center; background: #000; padding: 2px 6px; border-radius: 3px; box-shadow: inset 0 0 0 1px #333a42; }
+.control.radio .freqs .stby { color: var(--amber); }
+.control.radio .freqs.dark span { color: transparent; }
+.control.radio .knobs { display: flex; gap: 3px; margin-top: 2px; justify-content: center; }
+.control.radio .knobs button { padding: 3px 4px; font-size: 10.5px; white-space: nowrap; background: #1a1f25; border: 1px solid #12161a; color: var(--white); border-radius: 3px; }
+/* Cruise view: the windscreen fills the screen; panels fold away; the subtitles stay. */
+body.cruise-view .panels > :not(.windscreen-wrap) { display: none; }
+body.cruise-view .windscreen { height: 880px; } /* the whole stage, less its padding */
+body.cruise-view .crew .card:not(#action), body.cruise-view #hint-state { display: none; }
+/* The tablet's hide button and the tab that brings it back: wide layout only (below). */
+.efb-hide, .efb-show { display: none; }
+/* Voice ratings: small 👍 / 👎 under the subtitle and in the debrief, a brief "Saved" after a press. */
+.line-rate { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
+.rate-button { padding: 1px 7px; font-size: 13px; line-height: 1.4; background: transparent; border-color: #2a3a4d; opacity: 0.75; }
+.rate-button:hover { opacity: 1; }
+.rate-button[aria-pressed=true] { opacity: 1; border-color: var(--cyan); background: #1c3047; }
+.rate-saved { color: var(--green); font-size: 12px; }
+.rate-crew { display: grid; gap: 6px; }
+.rate-row { display: grid; grid-template-columns: 150px 1fr auto auto auto; gap: 8px; align-items: center; }
+.rate-label { color: var(--muted); }
+.rate-row .rate-saved { min-width: 40px; }
+@media (max-width: 560px) { .rate-row { grid-template-columns: 1fr auto auto auto; } .rate-row .rate-label { grid-column: 1; grid-row: 2; } }
+
+/* ---- Cockpit light (set from the frame loop by ui.light). Each panel is shaded by a dark veil,
+   0.15 + 0.85 × its light level bright, so at night with no lights on it is nearly black and the
+   window is the main light. What lights itself (legends, LCDs, the AP bars, the gear lights) sits
+   above the veil; so do the printed labels, at the panel's brightness or, with INTEG LT on, their
+   own backlighting, with a soft glow in the dark. The windscreen is the outside: never shaded.
+   The mood (src/lighting.js cockpitMood) brings the scene outside in: the veil takes the colour of
+   the outside's light, very dark (--mood-shade: navy at night, teal under the aurora; by day the veil
+   is clear, so nothing changes), that light spills on the glareshield in the dark (--mood-cast,
+   --lt-spill), and backlit lettering glows amber at night (--mood-glow). Colours are 'r g b'. ---- */
+#cockpit { --lt-overhead: 1; --lt-glare: 1; --lt-lower: 1; --lt-labels: 0; --lt-screens: 1; --lt-flood: 0; --lt-sun: 0;
+  --lt-spill: 0; --mood-cast: 0 0 0; --mood-shade: 0 0 0; --mood-glow: 255 238 210; }
+.overhead { --b: calc(0.15 + 0.85 * var(--lt-overhead)); }
+.glareshield { --b: calc(0.15 + 0.85 * var(--lt-glare)); }
+.pedestal, .main, .displays { --b: calc(0.15 + 0.85 * var(--lt-lower)); }
+/* --lf: how bright a printed label is, the panel's light or its own backlighting. */
+.panel { --lf: max(var(--b), calc(0.95 * var(--lt-labels))); }
+.panel { position: relative; isolation: isolate; }
+.panel::after { content: ""; position: absolute; inset: -1px; z-index: 1; border-radius: inherit; pointer-events: none; background: rgb(var(--mood-shade) / calc(1 - var(--b))); transition: background-color 0.3s; }
+/* Printed labels: lit by the cockpit, or backlit by the integral lighting. */
+.control .label, .control .stop, .ovh-title, .ped-title, .fcu-label, .thr-text, .clock-cap, .control.toggle .pos, .control.ap .name, .chr-name, .pb-off, .pb-on {
+  z-index: 3;
+  opacity: var(--lf); /* cheaper than a brightness filter on every label: labels are light on a dark panel */
+  /* Backlit in the dark, white lettering takes the backlight's colour (amber at night) at any
+     INTEG LT setting (the knob sets how bright, not what colour); in daylight it stays white. */
+  --white: color-mix(in srgb, #f5f7fa, rgb(var(--mood-glow)) calc(90% * min(1, 4 * var(--lt-labels)) * (1 - var(--b))));
+  text-shadow: 0 0 4px rgb(var(--mood-glow) / calc(0.8 * var(--lt-labels) * (1 - var(--b))));
+  transition: opacity 0.3s;
+}
+.control .label, .fcu-label, .clock-cap, .control.toggle .pos, .control.ap .name, .chr-name { position: relative; } /* the others are placed already */
+/* A group title hides the group's line behind its own patch of panel: shade that patch like the panel. */
+.ovh-title, .ped-title { background: color-mix(in srgb, var(--ovh) calc(100% * var(--b) / var(--lf)), rgb(var(--mood-shade))); }
+/* Self-lit: annunciator legends, LCD windows, the AP bars, the gear lights. */
+.control.push .legend, .lcd, .clock-lcd, .control.radio .freqs, .control.ap .bar, .gear-lights { position: relative; z-index: 3; }
+.control.clock .chr-button.on .chr-name { opacity: 1; }
+/* Flood light: warm light pooling on the main panel and pedestal, over the veil and the labels (it lights them all). */
+.pedestal::before, .main::before { content: ""; position: absolute; inset: 0; z-index: 4; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(ellipse 75% 95% at 50% 0%, rgb(255 186 112 / 0.26), rgb(255 160 90 / 0.12) 55%, transparent 85%); opacity: var(--lt-flood); transition: opacity 0.3s; }
+/* Low sun: a warm wash across the top of the glareshield and the screens, from the sun's side. In the
+   dark, the outside's own light (the dusk, the aurora, a city) along the glareshield's top edge. */
+.glareshield::before { content: ""; position: absolute; inset: 0; z-index: 4; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(ellipse 75% 150% at 70% 0%, rgb(255 200 132 / calc(0.3 * var(--lt-sun))), rgb(255 172 104 / calc(0.1 * var(--lt-sun))) 55%, transparent 85%),
+    linear-gradient(to bottom, rgb(var(--mood-cast) / calc(0.55 * var(--lt-spill))), rgb(var(--mood-cast) / calc(0.14 * var(--lt-spill))) 40%, transparent 80%); }
+.displays { position: relative; }
+.displays::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 40%; pointer-events: none; z-index: 2;
+  background: radial-gradient(ellipse 60% 120% at 70% 0%, rgb(255 196 128 / calc(0.1 * var(--lt-sun))), transparent 80%),
+    linear-gradient(to bottom, rgb(var(--mood-cast) / calc(0.16 * var(--lt-spill))), transparent 70%); }
+/* Screens: their own light, at the DISPLAYS brightness; the bezels are shaded like the panel. */
+.display.glass-screen { position: relative; }
+/* The sun glint (src/sky-details.js sunGlint): a small streak of light sliding along a screen's top bezel. */
+.sun-glint-track { position: absolute; height: 7px; margin-top: -1px; z-index: 3; pointer-events: none; overflow: hidden; border-radius: 6px 6px 0 0; }
+.sun-glint { width: 26%; height: 100%; border-radius: 2px; background: linear-gradient(90deg, transparent, rgb(255 250 232 / 0.95) 50%, transparent); opacity: 0; }
+.display.glass-screen::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1; background: rgb(0 0 0 / calc(1 - var(--lt-screens))); }
+.display { border-color: color-mix(in srgb, #22272d calc(100% * var(--b)), rgb(var(--mood-shade))); outline-color: color-mix(in srgb, #3a414a calc(100% * var(--b)), rgb(var(--mood-shade))); }
+/* ANN LT: TEST lights every annunciator; DIM dims them for the night. */
+#cockpit.ann-test .control.push .upper:empty::after { content: "FAULT"; color: var(--amber); text-shadow: 0 0 6px rgba(240, 168, 48, 0.6); }
+#cockpit.ann-test .control[data-id=apustart] .upper:empty::after, #cockpit.ann-test .control[data-id=extpwr] .upper:empty::after { content: "AVAIL"; color: var(--green); text-shadow: 0 0 6px rgba(61, 220, 132, 0.6); }
+#cockpit.ann-test .control.push .lower:empty::after { content: "ON"; }
+#cockpit.ann-test .control.ap .bar { background: var(--green); box-shadow: 0 0 6px rgba(61, 220, 132, 0.8); }
+#cockpit.ann-test .gear-lights i { border-top-color: var(--green); filter: drop-shadow(0 0 4px rgba(61, 220, 132, 0.7)); }
+#cockpit.ann-dim .control.push .legend, #cockpit.ann-dim .control.ap .bar, #cockpit.ann-dim .gear-lights { opacity: 0.6; }
+
+/* ---- The right column, wide layout: the cockpit's right side from the first officer's seat. The
+   side window and the wall are one flat drawing (src/windscreen-art.js, buildSideArt) filling the
+   column, the window on the windscreen's top and bottom lines; the outside in it is the windscreen's
+   own world. The tablet (EFB) holds the crew panel and floats above the whole cockpit: it starts low
+   in the right column, over the wall below the window, and the player can move it anywhere on the
+   stage by its bezel or its title strip (src/efb-drag.js; a double-click there puts it back). The
+   cockpit's night veil darkens the wall but not the tablet's screen, which keeps its own steady,
+   modest brightness. ---- */
+@media (min-width: 700px) and (min-height: 420px) {
+  .panels { position: relative; z-index: 1; } /* a switch's positions, shown beside it, stay above the side wall */
+  aside.crew { position: relative; display: block; overflow: visible; } /* the tablet may leave the column */
+  .side-window { position: absolute; inset: 0; overflow: hidden; }
+  /* The windscreen's right edge in the frame's own dark: its corner pillar, the gap and the side
+     window's front frame read as one post. */
+  .windscreen { border-right-color: #11131a; }
+  .side-art { display: block; width: 100%; height: 100%; overflow: visible; } /* nudged to the windscreen's lines, it bleeds past its box; the column clips it */
+  .side-veil, .side-veil * { fill: rgb(var(--mood-shade)); }
+  .side-veil { opacity: calc(0.85 - 0.85 * var(--lt-lower)); transition: opacity 0.3s; }
+  /* The tablet: a dark bezel and the camera dot, above the panels and the side wall (the pause screen,
+     outside the stage, stays above it). Where the player moved it: an offset set by efb-drag.js. */
+  .efb { position: absolute; left: 22px; top: 384px; width: 296px; height: 496px; padding: 12px 9px; border-radius: 22px;
+    z-index: 2; transform: translate(var(--efb-x, 0px), var(--efb-y, 0px)); cursor: grab; touch-action: none;
+    background: #0b0d11; box-shadow: inset 0 0 0 1.5px #2b3139, 0 10px 22px rgb(0 0 0 / 0.5); }
+  /* The time control on the grey ceiling above the side window, the stage's top-right corner, off the
+     scenery. Fixed resolves against .stage (its transform makes it the containing block), so it leaves
+     the windscreen corner without moving in the page; narrow enough that the skip wraps under it,
+     still over the ceiling. */
+  .time-control { position: fixed; top: 22px; right: 26px; max-width: 300px; }
+  .efb.dragging, .efb.dragging .chapter { cursor: grabbing; }
+  .efb .efb-screen { cursor: auto; }
+  .efb .chapter { cursor: grab; touch-action: none; user-select: none; }
+  .efb::before { content: ""; position: absolute; left: 50%; top: 4.5px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: #222c38; }
+  /* Its screen: the crew panel, a little more compact than the stacked layout's. What asks something
+     of you always stays in view, whole: "Your action" and the radio prompt, then the checklist, the
+     hints line at the foot. When it all doesn't fit, the checklist's list shrinks first, down to the
+     current item (ui.js keeps it in view), then the line being spoken (the ATIS is long), which then
+     scrolls in its own box. */
+  .efb-screen { height: 100%; display: flex; flex-direction: column; gap: 7px; padding: 9px 10px 7px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+    border-radius: 12px; background: #0f1621; box-shadow: inset 0 0 0 1px #1c2531; }
+  .efb-screen > * { flex: none; }
+  .efb #action { order: 1; }
+  .efb #radio { order: 2; }
+  .efb .subtitle { flex: 0 1 auto; overflow-y: auto; scrollbar-width: thin; }
+  .efb #checklist { order: 3; flex: 0 40 auto; min-height: 88px; display: flex; flex-direction: column; }
+  .efb #checklist-items { flex: 1 1 auto; min-height: 0; overflow-y: auto; position: relative; scrollbar-width: thin; }
+  .efb #hint-state { order: 4; }
+  .efb .chapter { padding: 0 2px 6px; border-bottom: 1px solid #1f2935; font-size: 11.5px; }
+  .efb .subtitle { min-height: 68px; padding: 9px 10px; }
+  .efb .line { font-size: 16px; line-height: 1.4; }
+  .efb .card { padding: 9px 10px; background: #18202b; border-color: #263140; }
+  .efb .action { border-color: var(--cyan); }
+  .efb .card-title { font-size: 12px; margin-bottom: 4px; }
+  .efb .action-text { font-size: 18px; }
+  .efb #checklist-items { padding-left: 18px; font-size: 14px; line-height: 1.45; }
+  .efb .prompt-text { font-size: 16px; }
+  .efb .prompt-text.long { font-size: 14.5px; }
+  .efb #hint-state { margin-top: auto; padding: 2px 2px 0; font-size: 12px; }
+  /* The full view (the cruise view, wide layout): the windscreen over the whole stage, the side
+     window and the tablet folded away with the panels. The picture keeps its proportions (it is
+     cropped to the box, never stretched); the side window isn't drawn while hidden. */
+  body.cruise-view .stage { grid-template-columns: minmax(0, 1fr); }
+  body.cruise-view aside.crew { display: none; }
+  /* The tablet tucked away (T, or its small hide button at the end of its title strip; src/tablet.js):
+     a small tab in the stage's bottom-right corner brings it back. While the captain waits for the
+     player it comes back on its own, and its hide button steps aside until that is done. */
+  .efb .chapter { padding-right: 30px; }
+  .efb-hide { display: block; position: absolute; top: 18px; right: 17px; z-index: 1; width: 24px; height: 18px; padding: 0;
+    font-size: 15px; line-height: 15px; border-radius: 5px; background: transparent; border: 1px solid #263140; color: var(--muted); cursor: pointer; }
+  .efb-hide:hover, .efb-hide:focus-visible { color: var(--text); border-color: #3a4a5e; }
+  body.efb-kept .efb-hide { visibility: hidden; }
+  body.efb-hidden .efb { display: none; }
+  body.efb-hidden .efb-show { display: block; position: fixed; right: 26px; bottom: 18px; z-index: 6; padding: 5px 14px; font-size: 12px;
+    letter-spacing: 0.1em; text-transform: uppercase; border-radius: 8px; background: rgb(13 17 23 / 0.9); border: 1px solid var(--edge);
+    color: var(--muted); box-shadow: 0 2px 12px rgba(0, 0, 0, 0.45); } /* the time control's look; no blur (performance rule) */
+  body.efb-hidden .efb-show:hover, body.efb-hidden .efb-show:focus-visible { color: var(--cyan); }
+}
+
+/* Phones and very small windows (under 700 wide or 420 tall): no scaling, one column, the page
+   scrolls. The crew card comes first and the screens go two by two. */
+@media (max-width: 699.98px), (max-height: 419.98px) {
+  #cockpit { width: auto; height: auto; min-height: 100vh; margin: 0; }
+  .stage { position: static; width: auto; height: auto; transform: none; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; padding: 8px; }
+  .crew { order: -1; }
+  aside.crew { overflow: visible; }
+  .side-window { display: none; } /* no side window: the tablet's content is the panel it was */
+  .windscreen { height: clamp(180px, 36vw, 320px); }
+  body.cruise-view .windscreen { height: 72vh; }
+  .displays { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .display { height: 180px; }
+  .glareshield { justify-content: center; }
+  .fcu { flex-wrap: wrap; justify-content: center; }
+  .lower-row { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Developer mode's playtest note (src/playtest-notes.js): created only with ?dev on this Mac's own server. */
+.dev-note-button { position: fixed; left: 10px; bottom: 10px; z-index: 900; padding: 4px 10px; font-size: 13px; opacity: 0.55; background: #3a2a12; border-color: var(--amber); color: var(--amber); }
+.dev-note-button:hover, .dev-note-button:focus-visible { opacity: 1; }
+/* on the map (src/map-page.js sets body.on-map until a flight begins), bottom right: clear of the panels */
+body.on-map .dev-note-button { left: auto; right: 10px; }
+.dev-note-shade { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.45); padding: 16px; }
+.dev-note-shade[hidden] { display: none; }
+.dev-note { width: min(460px, 100%); background: var(--panel); border: 1px solid var(--amber); border-radius: 8px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6); }
+.dev-note-title { font-weight: 600; }
+.dev-note-when { color: var(--muted); font-weight: 400; }
+.dev-note textarea { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--edge); border-radius: 6px; padding: 8px; resize: vertical; }
+.dev-note-shot { color: var(--muted); font-size: 14px; }
+.dev-note-status { min-height: 1.2em; color: var(--amber); font-size: 13px; }
+.dev-note-status:empty { display: none; }
+.dev-note-buttons { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* Your voice in the start page's settings (src/ui.js foVoiceChoice): a row of radio buttons, each voice
+   with a small play button for its sample. */
+#start .fo-voice-choice { margin: 0; gap: 6px 16px; }
+#start .fo-voice .note { margin: 4px 0 0; }
+.fo-voice-choice label .today { opacity: 0.75; }
+.fo-voice-choice .fo-listen { display: inline-flex; align-items: center; justify-content: center; height: 24px; padding: 0 8px; font-size: max(14px, var(--floor, 0px)); line-height: 1; }
+
+/* ---- The start page: the map (src/map-page.js; docs/archive/2026-11-30-map-build-plan.md, stage 1b). The look Remy
+   approved on the stage 1a stills (docs/archive/2026-11-30-map-stage1/): A's poster chart (cream land, the white ice cap,
+   the teal sea and its pale shelf), D's flight tickets on a paper panel. Drawn on the 1440 x 900 stage and
+   scaled to the window like the cockpit (--fit, main.js). Every text is 14 px or more on the stage and never
+   under 11 real pixels: --floor (11 px divided by the stage's scale) raises any size below it, so in a small
+   window the text grows (tools/shoot-map.mjs checks it). Nothing on it moves. In a narrow window it stacks (end). */
+#start { position: relative; width: calc(1440px * var(--fit, 1)); height: calc(900px * var(--fit, 1)); min-height: 0; padding: 0;
+  margin: max(0px, (100dvh - 900px * var(--fit, 1)) / 2) auto 0; }
+.map-stage { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; overflow: hidden; transform: scale(var(--fit, 1)); transform-origin: 0 0;
+  --floor: calc(11px / var(--fit, 1));
+  color-scheme: light; color: #1f2a3a; background: #86b7c8; font: 15px/1.45 -apple-system, "Helvetica Neue", sans-serif; font-size: max(15px, var(--floor)); }
+.map-chart { position: absolute; left: 0; top: 0; }
+.map-chart .ocean { fill: #86b7c8; }
+.map-chart .grat { fill: none; stroke: #fff; stroke-opacity: 0.22; stroke-width: 0.8; }
+.map-chart .shelf { fill: none; stroke: #a6cfda; stroke-width: 14; stroke-linejoin: round; }
+.map-chart .land { fill: #efe2c4; }
+.map-chart .ice { fill: #f7f6f1; stroke: #e2d5b6; stroke-width: 2.2; }
+.map-chart .lake { fill: #86b7c8; }
+.map-chart .rt { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.map-chart .rt.pick { stroke: #1f3a5a; stroke-width: 5.5; }
+.map-chart .rt.onward { stroke: #1f3a5a; stroke-width: 2.8; stroke-dasharray: 8 7; opacity: 0.9; }
+.map-chart .rt.other { stroke: #4f6d7c; stroke-width: 1.8; stroke-dasharray: 2 7; opacity: 0.75; }
+.map-chart .rt.flown { stroke: #4f6d7c; stroke-width: 2; opacity: 0.75; }
+/* the road ahead (stage 2): not yet open, the quietest */
+.map-chart .rt.ahead { stroke: #4f6d7c; stroke-width: 1.8; stroke-dasharray: 2 7; opacity: 0.6; }
+.map-chart .pl text { paint-order: stroke; stroke-linejoin: round; stroke: #f6efdc; stroke-width: 4; }
+.map-chart .pl .dot { fill: #1f3a5a; stroke: #fbf6ea; stroke-width: 2.5; }
+.map-chart .pl.here .dot { fill: #c8553d; }
+.map-chart .pl.here .ring { fill: none; stroke: #c8553d; stroke-width: 2; }
+.map-chart .pl.here .halo { fill: #c8553d; opacity: 0.14; }
+.map-chart .pl .nm { fill: #1f2a3a; font-size: max(15px, var(--floor)); font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; }
+.map-chart .pl .code { fill: #34414d; font-size: max(14px, var(--floor)); font-weight: 500; letter-spacing: 0.06em; }
+.map-chart .pl.unvisited .dot { fill: #8796a3; }
+.map-chart .pl.unvisited .nm { fill: #4a5563; }
+.map-chart .pl .nv { fill: #4a5563; font-size: max(14px, var(--floor)); font-style: italic; letter-spacing: 0.02em; }
+.map-chart .pl .you { fill: #c8553d; font-size: max(14px, var(--floor)); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+/* The settings open over the chart: the chart quieter behind them, its names and routes away (none cut at the
+   panel's edge). */
+.map-stage.settings-open .map-chart .routes, .map-stage.settings-open .map-chart .places, .map-stage.settings-open .map-key,
+.map-stage.settings-open .map-chart .marks, .map-stage.settings-open .map-chart .pickroute, .map-stage.settings-open .map-chart .leaders, .map-stage.settings-open .map-cards { visibility: hidden; }
+.map-stage.settings-open .map-chart { opacity: 0.6; }
+
+/* Stage 3, the ways in on the chart (1a's look): the stretch skipped when you joined partway, dotted; a short bar
+   across the route where you joined (red) and where the pick's way in would join (navy), each with its words. */
+/* the stretch you did not fly (yours, or the pick's): a soft red band, clear over the sea and the cream land alike,
+   unlike the fine grey dots of "not yet open" */
+.map-chart .rt.skipped { stroke: #c8553d; stroke-width: 7; stroke-opacity: 0.38; }
+.map-chart .mark path { fill: none; stroke-linecap: round; }
+.map-chart .mark .halo { stroke: #fbf6ea; stroke-width: 7; }
+.map-chart .mark.jn .mk { stroke: #c8553d; stroke-width: 3; }
+.map-chart .mark.tk .mk { stroke: #1f3a5a; stroke-width: 3.5; }
+.map-chart .mark text { font-size: max(14px, var(--floor)); font-weight: 600; paint-order: stroke; stroke-linejoin: round; stroke-width: 4; }
+.map-chart .mark.jn text { fill: #8a3a28; stroke: #f6efdc; }
+.map-chart .mark.tk text { fill: #1f3a5a; stroke: #f6efdc; }
+/* where a flight carries on (stage 4): a navy dot ringed in paper, its words navy */
+.map-chart .mark.cy .halo { fill: #fbf6ea; stroke: none; }
+.map-chart .mark.cy .mk { fill: #1f3a5a; stroke: none; }
+.map-chart .mark.cy text { fill: #1f3a5a; stroke: #f6efdc; }
+/* the thin quiet line from a postcard to its place, under the routes and the names */
+.map-chart .ld { fill: none; stroke: #7d6b4f; stroke-width: 1.3; stroke-opacity: 0.7; }
+
+/* The postcards (stage 3; 1a's look): paper, a pin, a slight tilt; the picture the game's own windscreen; the name
+   and the stamp on the paper, never on the picture; where you are, a navy edge. Drawn once: nothing moves. */
+.map-cards { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 2; pointer-events: none; }
+.mcard { position: absolute; margin: 0; box-sizing: border-box; width: 204px; padding: 8px 8px 6px; background: #fffdf6; box-shadow: 0 6px 14px rgba(31, 42, 58, 0.35); transform: rotate(var(--tilt, 0deg)); }
+.mcard[hidden] { display: none; }
+/* seven postcards or more on the chart (map-page.js drawCards): the same card, a little smaller, so they all find room;
+   eight, smaller again (Bermuda → St Maarten's eighth place, 19 Dec 2026) */
+.map-cards.many .mcard { width: 168px; padding: 7px 7px 5px; }
+.map-cards.many .mcard .pic, .map-cards.many .mcard img { width: 154px; height: 87px; }
+.map-cards.many .mcard .pin { left: 77px; }
+.map-cards.many.most .mcard { width: 152px; }
+.map-cards.many.most .mcard .pic, .map-cards.many.most .mcard img { width: 138px; height: 78px; }
+.map-cards.many.most .mcard .pin { left: 69px; }
+/* (a stamped card's caption a little taller, the postmark as big, below the place's name, not over it) */
+.map-cards.many .mcard.stamped figcaption { min-height: calc(112em / 14); }
+.map-cards.many .mcard .stamp { right: 6px; bottom: 6px; }
+.map-cards.many.most .mcard.stamped figcaption { min-height: calc(118em / 14); }
+.mcard .pic { width: 188px; height: 106px; overflow: hidden; background: #2a3550; }
+.mcard img { display: block; width: 188px; height: 106px; }
+.mcard figcaption { display: flex; justify-content: space-between; align-items: center; gap: 6px; min-height: 26px; margin-top: 5px; }
+.mcard .cn { font-size: max(15px, var(--floor)); font-weight: 600; color: #1f2a3a; white-space: nowrap; }
+.mcard.herecard { box-shadow: 0 0 0 3px #1f3a5a, 0 6px 14px rgba(31, 42, 58, 0.35); }
+.mcard .pin { position: absolute; left: 95px; top: -6px; width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #f3e3b0, #b8923c 60%, #6e5420); box-shadow: 1px 2px 2px rgba(0, 0, 0, 0.35); }
+/* the stamp: a round postmark (Remy, 1 Dec) on the card's paper beside the name, in quiet blue-black ink, tilted a
+   little; its letters 14 px like the rest, and the whole mark sized from them, so it grows with the floor */
+.mcard.stamped figcaption { align-items: flex-start; font-size: max(14px, var(--floor)); min-height: calc(92em / 14); }
+.mcard .stamp { position: absolute; right: 12px; bottom: 9px; font-size: max(14px, var(--floor)); }
+.mcard .postmark { display: block; width: calc(90em / 14); height: calc(90em / 14); transform: rotate(-9deg); opacity: 0.85; mix-blend-mode: multiply; overflow: visible; }
+.mcard .postmark .ring { fill: none; stroke: #34405a; stroke-width: 2; }
+.mcard .postmark .ring.in { stroke-width: 1.2; }
+.mcard .postmark .plane { fill: #34405a; }
+.mcard .postmark text { fill: #34405a; font-size: 14px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; text-anchor: middle; }
+/* along the bottom the letters stand inward and their tops close up: a little more room between them */
+.mcard .postmark text.lo { font-weight: 600; letter-spacing: 1.4px; }
+
+.map-title { position: absolute; right: 44px; top: 24px; text-align: right; color: #1f2a3a; }
+.map-title span { display: block; font-size: max(14px, var(--floor)); letter-spacing: 0.3em; text-transform: uppercase; color: #8a3a28; }
+.map-title b { font-weight: 300; font-size: max(30px, var(--floor)); letter-spacing: 0.2em; text-transform: uppercase; }
+/* Under the region's name: the note for a phone or a tablet, and the trial's feedback link, quiet (index.html). */
+.map-title p { margin: 8px 0 0; font-size: max(14px, var(--floor)); color: #4a5361; }
+.map-title .map-device-note { display: none; font-style: italic; }
+.map-title .map-feedback a { color: #1f3a5a; text-decoration: underline; text-decoration-color: #c9bb9b; text-underline-offset: 3px; }
+.map-title .map-feedback a:focus-visible { outline: 2px solid #c8553d; outline-offset: 2px; }
+/* ... the note only where touch is the way in (a phone, a tablet): the game asks for keys (Space, Esc, T). */
+@media (hover: none) and (pointer: coarse) { .map-title .map-device-note { display: block; } }
+
+/* the key: a paper slip on the chart */
+.map-key { position: absolute; left: 772px; max-width: 560px; bottom: 26px; background: #fbf6ea; padding: 9px 16px 10px; border-radius: 4px; box-shadow: 0 4px 10px rgba(31, 42, 58, 0.25); color: #3a4350; z-index: 3; }
+.map-key:empty { display: none; }
+.map-key p { margin: 0; font-size: max(14px, var(--floor)); }
+.map-key .legend { display: flex; align-items: center; gap: 4px 14px; flex-wrap: wrap; }
+/* each line or bar with its word, never apart */
+.map-key .lgi { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.map-key .lg { display: inline-block; width: 24px; height: 0; border-top: 5px solid #1f3a5a; }
+.map-key .lg.onward { border-top-style: dashed; border-top-width: 2px; }
+.map-key .lg.other { border-color: #4f6d7c; border-top-style: dotted; border-top-width: 2px; }
+.map-key .lg.flown { border-color: #4f6d7c; border-top-width: 2px; }
+.map-key .lg.ahead { border-color: #4f6d7c; border-top-style: dotted; border-top-width: 2px; }
+.map-key .lg.skipped { border-color: rgba(200, 85, 61, 0.38); border-top-width: 7px; }
+.map-key .lg.joined, .map-key .lg.joinhere { width: 0; height: 14px; border-top: 0; border-left: 3px solid #c8553d; margin-right: 2px; }
+.map-key .lg.joinhere { border-left-color: #1f3a5a; }
+.map-key .lg.carryhere { width: 11px; height: 11px; border: 0; border-radius: 50%; background: #1f3a5a; margin-right: 2px; }
+.map-key .tocome { margin-top: 3px; font-style: italic; color: #5a5040; }
+
+/* the panel: where you are, the time you have, the tickets; and the settings, on the same paper. It scrolls if
+   it is ever taller than the stage, so Board is always in reach. */
+.map-panel { position: absolute; left: 28px; top: 24px; max-height: 852px; overflow-y: auto; width: 444px; padding: 16px 22px 14px; border-radius: 12px; background: #f3ead6; box-shadow: 0 10px 30px rgba(31, 42, 58, 0.25); display: flex; flex-direction: column; gap: 10px; z-index: 4;
+  font-size: max(15px, var(--floor)); }
+/* (a panel taller than the stage scrolls; its parts never squeeze: "Start somewhere else", clipped on its left for its
+   dots, would otherwise lose its last line. Stage 4: New York with a flight to carry on.) */
+.map-panel > * { flex-shrink: 0; }
+/* The page's code on its way, or not come (index.html): shown after a second, so a quick load never flashes it. */
+.page-loading { margin: 0; color: #4a5361; animation: page-loading 0.3s 1s both; }
+@keyframes page-loading { from { opacity: 0; } to { opacity: 1; } }
+/* ... and while there is more below, a soft fade at its foot says so (map-page.js moreBelow) */
+.map-panel.more { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 44px), rgba(0, 0, 0, 0.18) 100%); mask-image: linear-gradient(to bottom, #000 calc(100% - 44px), rgba(0, 0, 0, 0.18) 100%); }
+/* ... unless drawing its tickets a little closer is enough for all of it to show (map-page.js fitPanel: six flights) */
+.map-panel.snug { gap: 7px; }
+.map-panel.snug .m-group { gap: 4px; }
+.map-panel.snug .t-main { padding-top: 3px; padding-bottom: 5px; }
+.map-panel.snug .t-stub { padding-top: 5px; padding-bottom: 5px; gap: 6px; }
+/* ... and closer still when that is not enough (seven flights to fly again or ahead, the autumn valley's stage 5): the
+   same tickets, the same words and sizes, only less paper between their lines (map-page.js fitPanel) */
+.map-panel.snug.snugger { gap: 5px; }
+.map-panel.snugger .m-group { gap: 3px; }
+.map-panel.snugger .t-main { padding-top: 1px; padding-bottom: 3px; }
+.map-panel.snugger .t-line, .map-panel.snugger .t-note { line-height: 1.25; }
+.map-panel.snugger .bar { margin-top: 4px; }
+.map-panel.snugger .t-stub { padding-top: 3px; padding-bottom: 3px; gap: 4px; }
+/* ... and a third step for eight flights (Bermuda → St Maarten ahead or to fly again, beside the seven) */
+.map-panel.snug.snugger.snuggest { gap: 4px; }
+.map-panel.snuggest .m-group { gap: 2px; }
+.map-panel.snuggest .t-main { padding-top: 0; padding-bottom: 2px; }
+.map-panel.snuggest .t-line, .map-panel.snuggest .t-note { line-height: 1.2; }
+.map-panel.snuggest .bar { margin-top: 3px; }
+.map-panel.snuggest .t-stub { padding-top: 2px; padding-bottom: 2px; gap: 3px; }
+/* ... and a last step for ten flights (St Maarten → Panama City on the map, 22 Dec 2026: in Panama City every flight
+   flown is ten tickets): the tickets not picked leave out their second line (the way in and the departure: their bar
+   still shows the way in), the picked one and the one to carry on keep it (map-page.js fitPanel) */
+.map-panel.briefest .ticket:not(.sel):not(.carry) .t-line { display: none; }
+.map-stage .k { display: block; font-size: max(14px, var(--floor)); letter-spacing: 0.14em; text-transform: uppercase; color: #8a3a28; margin-bottom: 6px; }
+.map-stage .k em { font-style: normal; text-transform: none; letter-spacing: 0; color: #4a5361; }
+.map-panel .m-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.map-panel .m-top h1, .map-panel .m-top h2 { margin: 0; font-size: max(36px, var(--floor)); font-weight: 500; line-height: 1.05; }
+.map-panel .m-top .sub { margin: 5px 0 0; font-size: max(14px, var(--floor)); color: #4a5361; }
+.map-stage button { font: inherit; color: #1f2a3a; background: #fbf6ea; border: 1px solid #d3c4a4; border-radius: 6px; padding: 5px 12px; cursor: pointer; }
+.map-stage button.m-link, .map-stage button.link { background: none; border: 0; padding: 0; border-radius: 0; font-size: max(14px, var(--floor)); color: #4a5361; text-decoration: underline; text-decoration-color: #c9bb9b; text-underline-offset: 3px; }
+.map-stage button.m-link { margin-top: 1px; white-space: nowrap; }
+.map-stage button:focus-visible { outline: 2px solid #c8553d; outline-offset: 2px; }
+/* a ticket's focus is on its radio, its main part (map-page.js ticketHtml: it reads in parts), the ring round the whole
+   ticket as before (a rule of its own: a browser without :has() keeps the radio's own ring instead) */
+.map-stage .ticket:has(> .t-main:focus-visible) { outline: 2px solid #c8553d; outline-offset: 2px; }
+@supports selector(:has(*)) { .map-stage .ticket > .t-main:focus-visible { outline: none; } }
+.map-panel .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.map-panel .chip { font-size: max(14px, var(--floor)); padding: 5px 11px; border-radius: 999px; border: 1px solid #d3c4a4; color: #4b5563; background: #fbf6ea; }
+.map-panel .chip.on { background: #1f3a5a; border-color: #1f3a5a; color: #fbf6ea; }
+.map-panel .m-none { margin: 8px 0 0; font-size: max(14px, var(--floor)); font-style: italic; color: #4a5361; }
+.map-panel .m-group { display: grid; gap: 6px; }
+.map-panel .m-group > .k { margin-bottom: -2px; }
+/* "you stay in …", once under "Fly again" (Remy, 1 Dec) */
+.map-panel .m-stay { margin: -2px 0 2px; font-size: max(14px, var(--floor)); font-style: italic; color: #6b5e4a; }
+.map-panel .ticket { display: flex; background: #fffdf7; border-radius: 6px; box-shadow: 0 2px 6px rgba(60, 35, 10, 0.18); color: #1f2a3a; cursor: pointer; }
+.map-panel .ticket.sel { box-shadow: 0 0 0 2.5px #1f3a5a, 0 3px 8px rgba(60, 35, 10, 0.2); cursor: default; }
+.map-panel .t-main { flex: 1; min-width: 0; padding: 6px 12px 8px 14px; }
+.map-panel .t-route { display: block; font-size: max(18px, var(--floor)); font-weight: 600; }
+.map-panel .t-line, .map-panel .t-wx, .map-panel .t-note { display: block; font-size: max(14px, var(--floor)); color: #424b58; line-height: 1.35; }
+/* "a little over your time" and "longer than your time": one family, on a line of their own. */
+.map-panel .t-note { font-style: italic; color: #6b5e4a; white-space: nowrap; }
+.map-panel .t-wx { color: #1f3a5a; margin-top: 3px; }
+.map-panel .t-stub { width: 96px; flex: none; border-left: 2px dashed #e0d3b6; display: grid; align-content: center; justify-items: center; gap: 8px; padding: 8px 6px; }
+.map-panel .t-stub b { font-size: max(19px, var(--floor)); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.map-panel .go { font-size: max(15px, var(--floor)); font-weight: 600; padding: 7px 16px; border: 0; background: #1f3a5a; color: #fbf6ea; }
+/* Board while the flight loads, and once pressed until it shows (src/map-page.js boardLook): quieter, the words say
+   why, nothing happens when pressed; and what went wrong, when anything did, on the picked ticket. */
+.map-panel .go.waits { background: #6b7a8a; padding-left: 6px; padding-right: 6px; cursor: progress; white-space: nowrap; }
+.map-panel .t-board { display: block; margin-top: 4px; font-size: max(14px, var(--floor)); line-height: 1.35; color: #8a3a28; }
+/* The same words for a screen reader, an alert beside the ticket's radio (src/map-page.js drawBoard): never drawn. */
+.map-panel .t-board-said { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+/* The bar: the pick's only, navy (the key's "your pick"; it will carry the ways in, stage 3). */
+/* the bar (stage 3, 1a's look): the whole flight quiet, the part its way in covers strong, marks where the cruise
+   and the arrival begin */
+.map-panel .bar { position: relative; height: 5px; border-radius: 3px; margin-top: 7px; background: #e3d7bc; }
+.map-panel .bar i { position: absolute; top: 0; bottom: 0; right: 0; border-radius: 3px; background: #1f3a5a; }
+.map-panel .bar b { position: absolute; top: -2px; width: 2px; height: 9px; margin-left: -1px; border-radius: 1px; background: #8a7b5c; }
+.map-panel .nofit .bar i { background: #6b7a8a; }
+/* the picked ticket's ways in, a row of three across its foot, each its words over its time: the chosen one navy */
+.map-panel .ticket.sel { flex-wrap: wrap; }
+.map-panel .t-ways { flex-basis: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 0 10px 10px 12px; }
+.map-panel .t-ways .way { display: grid; justify-items: center; gap: 1px; padding: 4px 4px 5px; font-size: max(14px, var(--floor)); line-height: 1.2; text-align: center; color: #2c3644; background: #fbf6ea; border-color: #ddcfb0; }
+.map-panel .t-ways .way b { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.map-panel .t-ways .way.on { background: #1f3a5a; border-color: #1f3a5a; color: #fbf6ea; }
+.map-panel .nw { white-space: nowrap; }
+/* Longer than your time: quieter, still easy to read. */
+/* longer than your time: still a ticket you can board (the open card, its title as bright), only its time lighter
+   in weight, in the same ink (the words "… over your time" say it); the road ahead's grey stays its own (below) */
+.map-panel .nofit .t-stub b { font-weight: 400; }
+/* the road ahead (stage 2): shown, quieter still, not boardable */
+.map-panel .ticket.locked { background: #efe6d1; box-shadow: none; outline: 1px dashed #cdbd9b; outline-offset: -1px; cursor: default; }
+.map-panel .locked .t-route, .map-panel .locked .t-stub b { color: #4f5966; font-weight: 500; }
+.map-panel .locked .t-note { font-style: normal; color: #4f5966; }
+.map-panel .locked .t-stub { border-left-color: #d9caa9; }
+/* a flight left before its touchdown (stage 4): first on the panel, a ticket like the others, its line in navy */
+.map-panel .ticket.carry .t-line { color: #1f3a5a; font-weight: 500; }
+/* a special flight (flights.json's special; Remy, 8 Dec 2026: "A checkerboard ticket on the map, its card saying what
+   it holds"): a narrow checkerboard down its stub's outer edge, after Kai Tak's orange-and-white hill board, in the
+   map's own brick red on the ticket's paper (CSS only); its few words, small, over the route; once picked, its card */
+.map-panel .ticket.special .t-stub { position: relative; padding-right: 14px; }
+.map-panel .ticket.special .t-stub::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 8px; border-radius: 0 6px 6px 0;
+  background: repeating-conic-gradient(#c8553d 0 25%, #fffdf7 0 50%) 0 0 / 8px 8px; opacity: 0.8; }
+.map-panel .ticket.special.sel .t-stub::after { border-bottom-right-radius: 0; }
+.map-panel .t-special { display: block; font-size: max(14px, var(--floor)); letter-spacing: 0.12em; text-transform: uppercase; color: #8a3a28; line-height: 1.3; margin-bottom: 1px; }
+.map-panel .t-card { display: block; margin-top: 4px; font-size: max(14px, var(--floor)); line-height: 1.35; color: #1f2a3a; }
+/* the end of the road, and "Start somewhere else" */
+.map-panel .m-end-line { margin: 0; font-size: max(17px, var(--floor)); font-style: italic; color: #1f3a5a; }
+/* each name with the dot before it, the list a little wider than its box on the left and clipped there, so the dot
+   of a name that starts a line falls outside: no line ends or starts on a dot (stage 3) */
+.map-panel .m-move { margin: 2px 0 0; overflow: hidden; font-size: max(14px, var(--floor)); color: #4a5361; }
+.map-panel .m-move .mv-list { display: flex; flex-wrap: wrap; align-items: baseline; margin: 0 0 0 -16px; }
+.map-panel .m-move .mv-k { padding-left: 16px; margin-right: 6px; }
+.map-panel .m-move .m-link { color: #1f3a5a; }
+.map-panel .m-move .mv-place { position: relative; padding-left: 16px; white-space: nowrap; }
+.map-panel .m-move .mv-place::before { content: "·"; position: absolute; left: 5px; }
+.map-panel .m-move .mv-place.first { padding-left: 0; }
+.map-panel .m-move .mv-place.first::before { content: none; }
+
+/* the settings: everything the old start page held, on the panel's paper, wider */
+.map-settings { width: 700px; gap: 12px; padding-bottom: 22px; }
+.map-settings .m-top { align-items: center; }
+.map-settings .note, .map-settings .keys { margin: 0; font-size: max(14px, var(--floor)); color: #4a5361; }
+.map-settings .fo-voice-choice, .map-settings .window-choice { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 0; }
+.map-settings .fo-voice-choice > .k, .map-settings .window-choice > .k { flex-basis: 100%; margin-bottom: 0; }
+.map-settings label { display: flex; gap: 6px; align-items: center; cursor: pointer; color: #1f2a3a; font-size: max(15px, var(--floor)); }
+.map-settings .settings { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin: 0; color: #1f2a3a; }
+.map-settings .settings > .k { margin-bottom: -6px; }
+.map-settings .volumes { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+.map-settings input[type=range] { width: 120px; accent-color: #1f3a5a; }
+.map-settings input[type=radio] { accent-color: #1f3a5a; }
+.map-settings .playlist { gap: 6px 14px; }
+.map-settings .jump .chapters { gap: 6px; }
+.map-settings .chapters button { font-size: max(14px, var(--floor)); padding: 4px 10px; }
+.map-settings #show-credits { align-self: flex-start; }
+.map-settings .start-over { align-self: flex-start; }
+.map-settings .start-over .confirm { background: #fbf6ea; border: 1px solid #d3c4a4; border-radius: 8px; padding: 10px 14px; max-width: 600px; }
+.map-settings .start-over .confirm p { margin: 0 0 10px; font-size: max(15px, var(--floor)); }
+.map-settings .start-over .confirm-buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* A narrow or short window (under 900 wide, or under 560 tall: an iPad upright, a phone, a short wide window, the
+   desktop app's corner window):
+   the map stacks and the page scrolls, as the cockpit's stacked layout does. The panel (or the settings) comes
+   first at its own size; then the region's name, the chart the window's width (its names still never under 11
+   real pixels: main.js scales it by the width) and the key. On a phone (under 700 wide) and in a short window,
+   only the panel: the chart would be too small to read. */
+@media (max-width: 899.98px), (max-height: 559.98px) {
+  #start { width: auto; height: auto; min-height: 100vh; margin: 0; background: #86b7c8; }
+  .map-stage { position: static; width: auto; height: auto; transform: none; overflow: visible; display: flex; flex-direction: column; align-items: stretch; padding: 12px 0 16px; }
+  .map-panel { position: static; order: 1; box-sizing: border-box; width: min(640px, calc(100% - 24px)); max-height: none; overflow: visible; margin: 0 auto; --floor: 0px; }
+  .map-title { position: static; order: 2; text-align: left; margin: 18px 16px 6px; --floor: 0px; }
+  .map-chart { position: static; order: 3; display: block; width: 100%; height: auto; }
+  .map-key { position: static; order: 4; align-self: flex-start; margin: 10px 16px 0; --floor: 0px; }
+  /* the postcards: a row under the chart and its key (no lines to their places: the chart is too small for them) */
+  .map-cards { position: static; order: 5; width: auto; height: auto; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 14px 12px; padding: 14px 16px 0; --floor: 0px; }
+  .map-cards .mcard { position: relative; left: auto !important; top: auto !important; }
+  .map-chart .leaders { display: none; }
+}
+@media (max-width: 699.98px), (max-height: 419.98px) {
+  .map-chart, .map-key, .map-cards { display: none !important; }
+  /* the region's name gone too, but not its two quiet lines: the note above the panel, the trial's link below it */
+  .map-title { display: contents; }
+  .map-title > span, .map-title > b { display: none !important; }
+  .map-title p { margin: 0 16px 10px; text-align: center; color: #1f2a3a; }
+  .map-title .map-device-note { order: 0; }
+  .map-title .map-feedback { order: 2; margin: 12px 16px 0; }
+  /* the chips in two even rows */
+  .map-panel .chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .map-panel .chip { white-space: nowrap; }
+}

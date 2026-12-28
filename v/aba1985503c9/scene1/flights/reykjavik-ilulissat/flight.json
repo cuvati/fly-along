@@ -1,0 +1,290 @@
+{
+  "about": "Keflavík to Ilulissat at midday in late November (docs/2026-11-18-reykjavik-ilulissat-build-plan.md, stage 2): flown by the robot in the tests; no lines of its own yet (stage 4 is Remy's). Out of Keflavík on runway 19, a right turn to the west-north-west over the Denmark Strait (SOSIT, SABAG), Greenland's east coast near Kulusuk, then the whole ice cap (MASIK to 69N 049W, 6949N), vectored right onto 320 and into Ilulissat on runway 06 from the south-west over Disko Bay. About 815 NM as flown (the great circle is 739). Facts, sources and what is a game choice or fictional: docs/flight-facts.md (\"Reykjavík (BIKF) to Ilulissat (BGJN)\"). Fictional, for want of a source: the ILS (IJN 110.900), Ilulissat Approach and Ground and their frequencies, the ATIS frequency, the fixes SERMI and KANGI, and the taxiways, exit and stand at Ilulissat.",
+  "airlineId": "corniche",
+  "flightNo": "418",
+  "from": "Keflavík",
+  "to": "Ilulissat",
+  "destination": "Ilulissat",
+  "destinationCity": "Ilulissat",
+  "departureAirport": "BIKF",
+  "arrivalAirport": "BGJN",
+  "aircraft": "a320",
+  "jumps": "jumps.json",
+  "scenery": "scenery.json",
+  "departs": {
+    "date": "2026-11-20",
+    "time": "13:00",
+    "utcOffset": 0
+  },
+  "flightTimeWords": "two hours",
+  "destinationTemp": "minus seven degrees",
+  "dayPart": "afternoon",
+  "gateLight": "day",
+  "dayRest": "day",
+  "cabinHello": "bonjour",
+  "timeChange": "Local time in Greenland is two hours behind Iceland, so you may want to put your watches back two hours.",
+  "stand": "12",
+  "runway": "one niner",
+  "weather": "Wind 190 at 10 knots, 10 km or more, few clouds 3,500 ft, 3 °C, QNH 1012",
+  "wind": "one niner zero degrees, ten knots",
+  "qnh": 1012,
+  "fuel": "8,300",
+  "flex": 54,
+  "v1": 140,
+  "vr": 142,
+  "v2": 146,
+  "towerFreq": "118.300",
+  "towerName": "Keflavík Tower",
+  "groundName": "Keflavík Ground",
+  "atisLetter": "Echo",
+  "pushbackFacing": "east",
+  "taxiOutClearance": "via November four",
+  "departureFreq": "119.300",
+  "departureName": "Keflavík Approach",
+  "initialAltitude": 6000,
+  "initialAltitudeSpoken": "six thousand",
+  "departureVector": {
+    "heading": 290,
+    "turn": "right",
+    "spoken": "two niner zero"
+  },
+  "departureDirect": "SOSIT",
+  "centre": {
+    "name": "Reykjavík Control",
+    "short": "Reykjavík",
+    "freq": "126.750",
+    "direct": "MASIK",
+    "hello": "good afternoon"
+  },
+  "centre2": {
+    "name": "Reykjavík Control",
+    "short": "Reykjavík",
+    "freq": "124.400",
+    "hello": "good afternoon",
+    "goodbye": "good day"
+  },
+  "descentLevel": "flight level two four zero",
+  "descentLevelFeet": 24000,
+  "arrivalLevel": "flight level one one zero",
+  "arrivalLevelFeet": 11000,
+  "arrivalLevelShort": "one one zero",
+  "transitionAltitude": 7000,
+  "firstLevel": "flight level two hundred",
+  "firstLevelFeet": 20000,
+  "cruiseLevel": "flight level three six zero",
+  "cruiseFeet": 36000,
+  "fuelKg": 8300,
+  "zfwKg": 60000,
+  "todToGo": 120,
+  "handoverToGo": 330,
+  "life": {
+    "once": [
+      "break"
+    ],
+    "repeatAfter": 3600
+  },
+  "route": [
+    {
+      "name": "BIKF",
+      "lat": 63.99137,
+      "lon": -22.60545,
+      "kind": "airport"
+    },
+    {
+      "name": "D19",
+      "lat": 63.92475,
+      "lon": -22.60545,
+      "kind": "fix"
+    },
+    {
+      "name": "SOSIT",
+      "lat": 64.8167,
+      "lon": -30.0,
+      "kind": "fix"
+    },
+    {
+      "name": "SABAG",
+      "lat": 65.2667,
+      "lon": -35.2833,
+      "kind": "fix"
+    },
+    {
+      "name": "MASIK",
+      "lat": 65.9678,
+      "lon": -39.9953,
+      "kind": "fix"
+    },
+    {
+      "name": "6949N",
+      "lat": 69.0,
+      "lon": -49.0,
+      "kind": "fix"
+    },
+    {
+      "name": "BGJN",
+      "lat": 69.2433,
+      "lon": -51.0572,
+      "kind": "airport"
+    }
+  ],
+  "airports": [
+    {
+      "name": "BIKF",
+      "lat": 63.985,
+      "lon": -22.6056
+    },
+    {
+      "name": "BIRK",
+      "lat": 64.13,
+      "lon": -21.9406
+    },
+    {
+      "name": "BGSF",
+      "lat": 67.017,
+      "lon": -50.6893
+    },
+    {
+      "name": "BGJN",
+      "lat": 69.2433,
+      "lon": -51.0572
+    }
+  ],
+  "arrival": {
+    "runway": "06",
+    "runwaySpoken": "zero six",
+    "spoken": "Ilulissat",
+    "runwayHeading": 34.6,
+    "threshold": {
+      "lat": 69.24868,
+      "lon": -51.05158
+    },
+    "elevation": 95,
+    "ils": {
+      "id": "IJN",
+      "freq": "110.900"
+    },
+    "finalCourse": 34.6,
+    "glideSlope": 3,
+    "decisionAltitude": 295,
+    "atisFreq": "127.250",
+    "atisLetter": "Delta",
+    "atisTime": "one four four zero",
+    "wind": "zero three zero degrees, eight knots",
+    "atisWeather": "Visibility more than ten kilometres. Few clouds at four thousand feet. Temperature minus seven, dew point minus eleven.",
+    "temperature": -7,
+    "approachName": "Ilulissat Approach",
+    "approachFreq": "120.350",
+    "towerFreq": "119.100",
+    "towerName": "Ilulissat AFIS",
+    "groundFreq": "119.100",
+    "groundName": "Ilulissat AFIS",
+    "service": "afis",
+    "hello": "good afternoon",
+    "goodbye": "good day",
+    "brightSide": "the sky's clear",
+    "transitionLevel": 70,
+    "transitionLevelFeet": 7000,
+    "transitionLevelSpoken": "seven zero",
+    "entry": {
+      "name": "6949N",
+      "lat": 69.0,
+      "lon": -49.0
+    },
+    "vector": {
+      "heading": 320,
+      "turn": "right",
+      "spoken": "three two zero"
+    },
+    "intermediate": {
+      "name": "SERMI"
+    },
+    "faf": {
+      "name": "KANGI",
+      "lat": 69.12921,
+      "lon": -51.28239,
+      "altitude": 3000,
+      "altitudeSpoken": "three thousand",
+      "distance": 8.7
+    },
+    "vapp": 135,
+    "goAround": {
+      "turn": "left",
+      "turnAt": "one thousand",
+      "climbTo": "four thousand"
+    },
+    "stand": "3",
+    "standSpoken": "three",
+    "exitSpoken": "Charlie",
+    "ground": {
+      "holdShort": "A",
+      "route": "Alpha, Bravo",
+      "routeAnd": "Alpha and Bravo",
+      "routeShort": "Alpha, then Bravo"
+    },
+    "taxiIn": [
+      {
+        "taxiway": "C",
+        "turn": "right",
+        "angle": 45,
+        "length": 200
+      },
+      {
+        "taxiway": "A",
+        "turn": "left",
+        "angle": 45,
+        "length": 150
+      },
+      {
+        "taxiway": "B",
+        "turn": "right",
+        "length": 220
+      },
+      {
+        "taxiway": "3",
+        "turn": "left",
+        "length": 100
+      }
+    ]
+  },
+  "taxiOut": [
+    {
+      "taxiway": "N4",
+      "turn": "straight",
+      "length": 730
+    }
+  ],
+  "phases": {
+    "gate": "cold-and-dark",
+    "beforestart": "before-start",
+    "pushback": "pushback",
+    "start": "engine-start",
+    "taxi": "taxi-out",
+    "takeoff": "takeoff",
+    "climb": "climb",
+    "cruise": "cruise",
+    "tod": "top-of-descent",
+    "descent": "descent",
+    "approach": "approach",
+    "landing": "landing",
+    "taxiin": "taxi-in",
+    "orlygate": "arrival-gate"
+  },
+  "script": [
+    "aircraft/a320/procedures/cold-and-dark.txt",
+    "aircraft/a320/procedures/before-start.txt",
+    "aircraft/a320/procedures/pushback.txt",
+    "aircraft/a320/procedures/engine-start.txt",
+    "aircraft/a320/procedures/taxi-out.txt",
+    "aircraft/a320/procedures/takeoff.txt",
+    "aircraft/a320/procedures/climb.txt",
+    "aircraft/a320/procedures/cruise.txt",
+    "aircraft/a320/procedures/top-of-descent.txt",
+    "aircraft/a320/procedures/descent.txt",
+    "aircraft/a320/procedures/approach.txt",
+    "aircraft/a320/procedures/landing.txt",
+    "aircraft/a320/procedures/taxi-in.txt",
+    "aircraft/a320/procedures/arrival-gate.txt",
+    "life/cruise.txt",
+    "aircraft/a320/checklists.txt"
+  ]
+}

@@ -1,0 +1,197 @@
+{
+  "roles": [
+    "CAPTAIN",
+    "FO",
+    "DEPGROUND",
+    "DEPTOWER",
+    "DEPARTURE",
+    "CENTRE",
+    "CENTRE2",
+    "APPROACH",
+    "ARRTOWER",
+    "ARRGROUND",
+    "GROUNDCREW",
+    "CABIN",
+    "CABIN2"
+  ],
+  "roleParts": {
+    "CAPTAIN": "captain",
+    "FO": "first-officer",
+    "DEPGROUND": "controller",
+    "DEPTOWER": "controller",
+    "DEPARTURE": "controller",
+    "CENTRE": "controller",
+    "CENTRE2": "controller",
+    "APPROACH": "controller",
+    "ARRTOWER": "controller",
+    "ARRGROUND": "controller",
+    "GROUNDCREW": "controller",
+    "CABIN": "cabin",
+    "CABIN2": "cabin"
+  },
+  "fixedVoices": {
+    "AIRCRAFT": "cori",
+    "ATIS": "cori"
+  },
+  "voices": [
+    {
+      "id": "cori",
+      "label": "04 · Cori (British)",
+      "parts": [
+        "captain"
+      ],
+      "gender": "woman",
+      "accent": "British"
+    },
+    {
+      "id": "alba-clean",
+      "label": "29 · Alba new (Scottish)",
+      "parts": [
+        "first-officer",
+        "controller",
+        "cabin"
+      ],
+      "gender": "woman",
+      "accent": "Scottish"
+    },
+    {
+      "id": "jenny-clean",
+      "label": "30 · Jenny new (Irish)",
+      "parts": [
+        "captain"
+      ],
+      "gender": "woman",
+      "accent": "Irish"
+    },
+    {
+      "id": "joe-clean",
+      "label": "31 · Joe new (American)",
+      "parts": [
+        "captain"
+      ],
+      "gender": "man",
+      "accent": "American"
+    },
+    {
+      "id": "bryce",
+      "label": "32 · Bryce (American)",
+      "parts": [
+        "captain"
+      ],
+      "gender": "man",
+      "accent": "American"
+    },
+    {
+      "id": "mike",
+      "label": "33 · Mike (American)",
+      "parts": [
+        "controller",
+        "cabin"
+      ],
+      "gender": "man",
+      "accent": "American"
+    },
+    {
+      "id": "ljspeech-high",
+      "label": "35 · LJ Speech high (American)",
+      "parts": [
+        "captain"
+      ],
+      "gender": "woman",
+      "accent": "American"
+    },
+    {
+      "id": "libritts-472",
+      "label": "36 · LibriTTS 472 (American)",
+      "parts": [
+        "controller",
+        "cabin"
+      ],
+      "gender": "man",
+      "accent": "American",
+      "pitch": 87
+    },
+    {
+      "id": "libritts-304",
+      "label": "37 · LibriTTS 304 (American)",
+      "parts": [
+        "captain"
+      ],
+      "gender": "man",
+      "accent": "American",
+      "pitch": 101
+    },
+    {
+      "id": "libritts-824",
+      "label": "38 · LibriTTS 824 (American)",
+      "parts": [
+        "first-officer"
+      ],
+      "gender": "man",
+      "accent": "American",
+      "pitch": 114
+    },
+    {
+      "id": "libritts-688",
+      "label": "39 · LibriTTS 688 (American)",
+      "parts": [
+        "first-officer"
+      ],
+      "gender": "man",
+      "accent": "American",
+      "pitch": 122
+    },
+    {
+      "id": "libritts-40",
+      "label": "40 · LibriTTS 40 (American)",
+      "parts": [
+        "controller",
+        "cabin"
+      ],
+      "gender": "woman",
+      "accent": "American",
+      "pitch": 153
+    },
+    {
+      "id": "libritts-80",
+      "label": "41 · LibriTTS 80 (American)",
+      "parts": [
+        "controller",
+        "cabin"
+      ],
+      "gender": "woman",
+      "accent": "American",
+      "pitch": 172
+    },
+    {
+      "id": "libritts-672",
+      "label": "42 · LibriTTS 672 (American)",
+      "parts": [
+        "captain"
+      ],
+      "gender": "woman",
+      "accent": "American",
+      "pitch": 179
+    },
+    {
+      "id": "libritts-280",
+      "label": "43 · LibriTTS 280 (American)",
+      "parts": [
+        "first-officer"
+      ],
+      "gender": "woman",
+      "accent": "American",
+      "pitch": 199
+    },
+    {
+      "id": "libritts-664",
+      "label": "44 · LibriTTS 664 (American)",
+      "parts": [
+        "first-officer"
+      ],
+      "gender": "woman",
+      "accent": "American",
+      "pitch": 235
+    }
+  ]
+}

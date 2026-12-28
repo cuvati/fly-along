@@ -1,0 +1,42 @@
+{
+  "about": "Keflavík to Ilulissat's scenery (the fields as in scene1/scenery.json): the ice-and-aurora family, with its low-sun daylight set (set 0, 18 Nov 2026). Its light by the minute from the gate (light.clock, src/light-clock.js), drafted from the real sun by node tools/make-light.mjs (flight.json's departs: 13:00 off the gate on 20 November), then bent (light.bends, kept by the tool) so it leaves in the daylight set and lands in the blue hour (set 1: Remy's \"1, falling into 2\", docs/2026-11-18-reykjavik-ilulissat-build-plan.md). The ground's dark patches and hairline cracks are off for this flight only (shapes.ground cover and cracks 0, merged over the family by src/scenery.js shapesOf: the bare white snowfield Remy picked on 18 Nov): in the cruise, under a clear sky, that bare field is the Greenland ice cap. Thin few clouds over both ends, no ceiling. No headings of its own (each phase is drawn for the route's own track), no far-off Alps, no peaks. below: what lies far below from the air (src/far-ground.js), by the distance to go: Faxaflói and the Denmark Strait, then the Greenland ice cap from its east coast near Kulusuk (about 385 NM to go, between SABAG and MASIK) to the west coast at Ilulissat.",
+  "family": "ice-aurora",
+  "light": {
+    "clock": [
+      [0, 0],
+      [103, 0],
+      [124, 1],
+      [135, 1]
+    ],
+    "bends": [
+      [103, 0],
+      [124, 1],
+      [135, 1]
+    ]
+  },
+  "clouds": {
+    "departure": { "base": 3500, "tops": 4200 },
+    "arrival": { "base": 4000, "tops": 4600, "ceiling": false }
+  },
+  "alps": false,
+  "icefjord": {
+    "about": "Ilulissat's icefjord (src/icefjord.js): the bay of icebergs the arrival comes down over and lands beside, from the sketch Remy chose on 18 November (docs/archive/2026-11-18-ilulissat-light/, picture 2, the polar blue hour; its geometry's seed was 6924, for 69.24 N, and is kept). The place is fixed by this seed - the coast, the left headland, the town on it and the Greenland ice cap ridge are the same every flight - while the bergs' arrangement is this seed mixed with the flight's own variation, so the ice drifts and calves between flights (Remy, 19 Nov). Its colours are not here: every one is derived from the ice family's own colour sets, mixed by the light like every other layer. The town: 20 low blocks on the headland, starting 650 px left of the nose in the picture's own frame, a scatter of lit windows rather than a legible town.",
+    "seed": 6924,
+    "town": { "blocks": 20, "from": 150 }
+  },
+  "shapes": { "ground": { "cover": 0, "cracks": 0 } },
+  "below": [
+    {"kind": "sea"},
+    {"kind": "ice", "toGo": 385}
+  ],
+  "weather": {
+    "about": "The weather journey (src/weather.js; Remy, 23 Nov: \"Rug over the ice\", the old cloud rug wherever the ground below isn't good enough yet): today's broad deck leaving Iceland; scattered over the Denmark Strait (from 680 NM to go, whole by 650); at the Greenland ice cap's east coast the last broad tops go (from 385, none by 365, as the ground turns from sea to ice under them: below, 400 to 370) and, after them, the old rug comes in (the tag old-cloud-deck's small lumps, dense: from 365, whole by 345). Those two changes take 20 NM (blend) rather than the usual 30, so the moment with no cloud at all between the two kinds of tops is short (about 48 s at ×1), over the whole ice cap and down the descent to the arrival's cloud; the descent into it and the break-out over the fjord are as before. The tops change their kind only there, where none is drawn (src/weather.js followDeck). card: the start page's line for it (a draft for Remy).",
+    "card": "Cloud leaving Iceland, a thick rug over the Greenland ice",
+    "journey": [
+      {"state": "broad"},
+      {"state": "scattered", "toGo": 650},
+      {"state": "clear", "toGo": 365, "blend": 20},
+      {"state": "dense", "toGo": 345, "blend": 20, "tops": "small"}
+    ]
+  }
+}

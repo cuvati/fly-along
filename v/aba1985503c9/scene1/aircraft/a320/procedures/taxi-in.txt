@@ -1,0 +1,56 @@
+# Taxi in: Tower sends us off the runway at the exit (Orly: Whiskey 35) and over to Ground. Off the runway, your
+# after-landing flow, then Ground's route to the stand (arrival.ground; Orly: Whiskey 1, Whiskey 14, stand Foxtrot 18).
+# Until Ground has cleared us, the captain stops short of arrival.ground.holdShort (taxiHold; none: no hold). Then a quiet taxi,
+# with a word now and then, to the stand entry ("Long old taxi" not where it is short: shortTaxi yes, Nice–Innsbruck, Remy 11 Dec 2026; and the route's own, MOMENT taxi-in-remark: Orly–Keflavík's sky; Nice–Orly has none).
+# Then MOMENT taxi-in-crossing, where a route crosses the landing runway: Ground's "cross runway", the readback, the
+# captain's look both ways (New York to Bermuda's, on Bravo; SET runwayCrossing holds the aircraft short until cleared).
+CHAPTER taxiin Taxi in
+# Where a jump or a skip starts this chapter: the flight's jumps.json (tools/make-jumps.mjs).
+# At an AFIS field (arrival.service afis: Ilulissat) one voice on one frequency: no Ground to change to.
+WHEN arrival.service!=afis ARRTOWER: {callsign}, vacate via {arrival.exitSpoken}, contact Ground {arrival.groundFreq}. | {callsign}, vacate {arrival.exitSpoken}, then contact Ground {arrival.groundFreq}. {^arrival.goodbye}.
+WHEN arrival.service=afis ARRTOWER: {callsign}, vacate via {arrival.exitSpoken}, report vacated.
+COVER 30
+WHEN arrival.service!=afis RADIO: Vacate via {arrival.exitSpoken}, Ground {arrival.groundFreq}, {callsign}.
+WHEN arrival.service=afis RADIO: Vacate via {arrival.exitSpoken}, wilco, {callsign}.
+SET taxiRoute=in
+SET taxiHold={arrival.ground.holdShort}
+SET taxiing=true
+# Off the runway first: the flow and the call to Ground happen on the exit's taxiway (Remy, 9 Nov 2026).
+WAITSYS taxiM>=1
+CAPTAIN: Off at {arrival.exitSpoken}. After landing flow, please. | Turning off at {arrival.exitSpoken}. After landing, please.
+WAIT flaps=0
+WAIT spoilers=retracted
+WAIT strobe=auto
+WAIT land=off
+WAIT taxilight=taxi
+WAIT rwyturnoff=on
+WAIT apumaster=on
+WAIT apustart=on
+WHEN arrival.service!=afis CAPTAIN: Thanks. Ground, please. | Lovely. Over to Ground.
+WHEN arrival.service=afis CAPTAIN: Thanks. Tell them we're clear, please. | Lovely. Tell them we're off.
+WHEN arrival.service!=afis WAIT freq={arrival.groundFreq}
+WHEN arrival.country!=US RADIO: {arrival.groundName}, {callsign}, vacated via {arrival.exitSpoken}, for stand {arrival.standSpoken}.
+WHEN arrival.country=US RADIO: {arrival.groundName}, {callsign}, vacated via {arrival.exitSpoken}, for gate {arrival.standSpoken}.
+# At an American airport (arrival.country US: LaGuardia) it is a gate, not a stand (Remy, 26 Nov: "Gate" in the US).
+WHEN arrival.service!=afis ARRGROUND: WHEN arrival.country!=US {callsign}, {arrival.groundName}, {arrival.hello}. Taxi to stand {arrival.standSpoken} via {arrival.ground.route}. | WHEN arrival.country!=US {callsign}, {arrival.groundName}, {arrival.hello}. Taxi to stand {arrival.standSpoken}, via {arrival.ground.routeAnd}. | WHEN arrival.country=US {callsign}, {arrival.groundName}, {arrival.hello}. Taxi to gate {arrival.standSpoken} via {arrival.ground.route}. | WHEN arrival.country=US {callsign}, {arrival.groundName}, {arrival.hello}. Taxi to gate {arrival.standSpoken}, via {arrival.ground.routeAnd}.
+WHEN arrival.service=afis ARRTOWER: {callsign}, taxi at your discretion to stand {arrival.standSpoken} via {arrival.ground.route}.
+WHEN arrival.country!=US RADIO: Taxi to stand {arrival.standSpoken} via {arrival.ground.route}, {callsign}.
+WHEN arrival.country=US RADIO: Taxi to gate {arrival.standSpoken} via {arrival.ground.route}, {callsign}.
+SET taxiHold=none
+CAPTAIN: {arrival.ground.route}, {arrival.standSpoken}. | {arrival.ground.routeShort}. Checked.
+WAITSYS taxiLeg>=1
+PAUSE 10
+CABINPA: Ladies and gentlemen, welcome to {destination}. Please stay seated with your seatbelt fastened until the aircraft has come to a complete stop and the seatbelt signs are off. | Ladies and gentlemen, welcome to {destination}. For your safety, please remain seated with your seatbelt fastened until the seatbelt signs have been switched off.
+PAUSE 35
+CAPTAIN: Quiet on the ground this {dayPart}. Suits me. | Not much moving down here. Nice change. | WHEN shortTaxi!=yes Long old taxi, this one. Still, {arrival.brightSide}.
+MOMENT taxi-in-remark
+# Where the taxi in crosses the landing runway, the route's crossing (New York to Bermuda's, on Bravo; the others none).
+MOMENT taxi-in-crossing
+WAITSYS taxiLeg>=@arrival.taxiIn.length-1
+# Where that leg begins with a turn onto the stand (Reykjavik, Ilulissat, Montreal, New York, Bermuda), once we are round it:
+# only then is the stand ahead. Where it is straight on (Orly, Innsbruck, St Maarten, Panama), at once.
+WAITSYS taxiTurn=0
+# (At an American airport only the first: it's a gate there.)
+CAPTAIN: There's {arrival.standSpoken}, straight ahead. | WHEN arrival.country!=US Stand {arrival.standSpoken}, dead ahead.
+WAITSYS taxiDone
+

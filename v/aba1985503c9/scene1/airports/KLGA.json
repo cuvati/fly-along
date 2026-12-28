@@ -1,0 +1,124 @@
+{
+  "id": "KLGA",
+  "name": "New York",
+  "spoken": "LaGuardia",
+  "about": "New York-LaGuardia, hand-built (engine data, src/airports.js; Montreal to New York, stage 1: docs/archive/2026-11-26-montreal-newyork-build-plan.md). Landed on as 22 (04/22, 7,002 ft = 2,134 m, 212 true; its threshold 40°47'07.572\" N 73°52'14.424\" W, 11.5 ft, from the FAA's own airport data, NFDC, effective 26 Nov 2026); field 21 ft. The airfield (look.airfield) in the frame of 22's threshold: [metres past it, metres left of it, south-east]. The crossing runway, 13/31 (7,002 ft, 122/302 true, crossing 22 about 650 m past its threshold), is not drawn: from the short final it read as a fence of lights across the view (the picture critic, 26 Nov), and stage 1 adds nothing to look at. The airfield's grass starts 60 m before 22's threshold (the threshold stands at the water's edge, the approach lights on a pier): drawn further out it read as a causeway leading in. Flat ground, no far skyline, no water, no city and no landmark: the airport stands on its fill at the water's edge, but stage 1 draws nothing of the ground round it (the old rug over everything, Remy's rule of 23 Nov); nothing is named or drawn beyond the runways, the apron and a generic long low terminal face, after no real terminal's look (the landmark licence check comes first). FICTIONAL, for want of a source: the exit E (1,750 m), the taxiways B and A as used here, the taxiways' lights drawn from the air (look.airfield.taxiLights, stage 4), stand 47 (the taxi in ends past 22's far end, not at the real terminals), the apron, the terminal's and the tower's places and the hangars. Facts and sources: docs/flight-facts.md (Montreal-Trudeau (CYUL) to New York). (25 Dec 2026: the apron goes on under the terminal, to its front as the gate draws it: docs/2026-12-25-standing-buildings/.)",
+  "elevation": 21,
+  "arp": [40.7772, -73.8726],
+  "inUse": {
+    "runway": "22",
+    "exit": "E",
+    "stand": "47"
+  },
+  "runways": {
+    "22": {
+      "heading": 212,
+      "length": 2134,
+      "exits": {
+        "E": 1750
+      }
+    }
+  },
+  "stands": {
+    "47": {
+      "dock": 20,
+      "board": 30
+    }
+  },
+  "gateSounds": {
+    "beds": ["apron-ambience"],
+    "events": ["baggage-tractor-1", "baggage-tractor-2", "reversing-beeper-1"]
+  },
+  "look": {
+    "terminal": "long-glass",
+    "name": "NEW YORK",
+    "farSkyline": false,
+    "buildings": [
+      ["walls", -150, 150, 60, 0, 10],
+      ["roofs", -155, 155, 60, 10, 11.5],
+      ["glass", -135, 135, 60, 3, 8]
+    ],
+    "airfield": {
+      "ground": [
+        [-60, -400],
+        [2700, -400],
+        [2700, 1100],
+        [-60, 1100]
+      ],
+      "runways": [],
+      "aprons": [
+        [[2010, 280], [2301, 280], [2301, 240], [2330, 240], [2330, 640], [2010, 640]]
+      ],
+      "buildings": [
+        {
+          "name": "",
+          "kind": "terminal",
+          "h": 11,
+          "outline": [[2301, 230], [2361, 230], [2361, 690], [2301, 690]]
+        },
+        {
+          "name": "",
+          "kind": "hangar",
+          "h": 14,
+          "outline": [[1300, 760], [1380, 760], [1380, 850], [1300, 850]]
+        },
+        {
+          "name": "",
+          "kind": "hangar",
+          "h": 12,
+          "outline": [[1450, 780], [1520, 780], [1520, 860], [1450, 860]]
+        }
+      ],
+      "tower": [1750, 820],
+      "stands": [
+        [2241, 391],
+        [2241, 460],
+        [2241, 529]
+      ],
+      "taxiLights": {
+        "about": "Stage 4 of the build plan (the water's life): the taxiways' own lights, so 22 sits on a lit island at night, seen from the air only. FICTIONAL, for want of a source and drawn on the game's own airfield (not LaGuardia's real taxiways): edge, a taxiway round the fill's edge, open on the right near 22's threshold (no fence of lights across the final), with blue edge lights either side; centre, a parallel taxiway on 22's left and its links to the runway (the exit E among them), with green centre lights.",
+        "edge": [
+          [[40, 200], [40, 1030], [2640, 1030], [2640, -330], [300, -330]]
+        ],
+        "centre": [
+          [[40, 200], [2640, 200]],
+          [[300, -330], [300, -30]],
+          [[900, 30], [900, 200]],
+          [[1750, 30], [1890, 110], [1960, 200]],
+          [[2200, -330], [2200, 200]]
+        ]
+      },
+      "edgeLightsPx": 1.2
+    }
+  },
+  "departure": {
+    "about": "LaGuardia as a departure (New York to Bermuda, stage 1: docs/archive/2026-12-02-newyork-bermuda-build-plan.md): these fields replace the kit's own for the departure (src/airports.js kitSide). Take-off on runway 13 (13/31, 7,002 ft = 2,134 m; 122.2 true between the FAA's thresholds, NFDC, effective 26 Nov 2026), lined up from Bravo with a right turn; stand 47 (where the Montreal flight parks, so the road is continuous), nose south-west (212, as at the arrival); pushed back facing north-west onto Alpha, then Bravo to the holding point. The route starts where the line-up stops (arp: 40 m down 13 from its threshold, 40°46'56.27\" N 73°52'42.67\" W). Flat all round; New York's lights on the horizon to the west-south-west (cityGlow: Midtown Manhattan's bearing from the airport and its distance, about 10 km), for the blue hour at the gate. Nothing else of the city is drawn (its city of lights is stage 2's). FICTIONAL, as at the arrival: the taxiways A and B as used here, stand 47's place and heading and the apron. Facts and sources: docs/flight-facts.md (New York LaGuardia (KLGA) to Bermuda (TXKF)).",
+    "inUse": {
+      "runway": "13",
+      "stand": "47"
+    },
+    "arp": [40.7821, -73.87812],
+    "runways": {
+      "13": {
+        "heading": 122.2,
+        "length": 2134,
+        "lineUp": {
+          "turn": "right",
+          "hold": 20,
+          "centre": 95,
+          "after": 40
+        }
+      }
+    },
+    "stands": {
+      "47": {
+        "heading": 212
+      }
+    },
+    "look": {
+      "flat": true,
+      "hillsFt": 0,
+      "cityGlow": {"name": "New York", "bearing": 251, "km": 10}
+    }
+  }
+}

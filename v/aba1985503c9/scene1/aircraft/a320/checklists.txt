@@ -1,0 +1,78 @@
+# Checklists: our own condensed wording. You read the challenge, the captain answers.
+CHECKLIST before-start-1 Before start, down to the line
+  Cockpit prep = Completed
+  Gear pins and covers = Removed
+  Signs = On, auto
+  ADIRS = Nav
+  Fuel quantity = {fuel} kg, checked
+  Take-off data = Set
+  WHEN departurePressureUnit!=inHg Baro reference = {qnh}, set
+  WHEN departurePressureUnit=inHg Baro reference = {departureAltimeter}, set
+END
+
+CHECKLIST before-start-2 Before start, below the line
+  Windows and doors = Closed
+  Beacon = On
+  Thrust levers = Idle
+  Parking brake = Set
+END
+
+CHECKLIST after-start After start
+  Anti-ice = Off
+  ECAM status = Checked
+  Pitch trim = Set
+  Rudder trim = Zero
+END
+
+CHECKLIST before-takeoff-1 Before take-off, down to the line
+  Flight controls = Checked
+  Flight instruments = Checked
+  Briefing = Confirmed
+  Flap setting = Config 1
+  V1, VR, V2 / FLEX temp = {v1}, {vr}, {v2}, FLEX {flex}
+  ATC = Set
+  ECAM memo = Take-off, no blue
+END
+
+CHECKLIST before-takeoff-2 Before take-off, below the line
+  Take-off runway = {runway}
+  Cabin crew = Advised
+  TCAS = TA/RA
+  Engine mode selector = Norm
+  Packs = On
+END
+
+CHECKLIST after-takeoff After take-off / climb
+  Landing gear = Up
+  Flaps = Retracted
+  Packs = On
+  Baro reference = Standard, set
+END
+
+CHECKLIST approach Approach
+  Briefing = Confirmed
+  ECAM status = Checked
+  Seatbelts = On
+  WHEN arrival.pressureUnit!=inHg Baro reference = {qnh}, preset
+  WHEN arrival.pressureUnit=inHg Baro reference = {arrival.altimeter}, preset
+  Minimum = {arrival.decisionAltitude}, set
+END
+
+CHECKLIST landing Landing
+  Cabin = Secure
+  Auto-thrust = Speed
+  ECAM memo = Landing, no blue
+  Landing gear = Down, three green
+  Spoilers = Armed
+  Flaps = Full
+END
+
+CHECKLIST parking Parking
+  Parking brake = Set
+  Engines = Off
+  Beacon = Off
+  Fuel pumps = Off
+  Seatbelts = Off
+  External power = On
+  APU = Off
+END

@@ -1,0 +1,314 @@
+{
+  "about": "New York-LaGuardia to Bermuda (L.F. Wade International) on a late-October dawn (docs/archive/2026-12-02-newyork-bermuda-build-plan.md, stage 1): flown by the robot in the tests, under the old cloud rug. Its own lines (stage 4, Remy's picks of 6 Dec 2026) are in moments.txt: the radio going quiet mid-ocean, the runway crossing on the taxi in, the first sight of the island. Out of LaGuardia on runway 13 at 06:30 New York time (UTC-4), a right turn onto 150, then direct KINGG (New York Departure's, cutting the corner at SHIPP, off Long Island's south shore, the real filed route's first fix: the vector is held to 18,000 ft, by when SHIPP is behind), then the real filed route's points across the West Atlantic: KINER, BOVIC (on L461, 180 NM from Bermuda), MOMOM (the MOMOM ONE arrival's fix, about 50 NM north-west of the island), then vectored left onto 140 and onto the final for runway 12 from the north-west. About 680 NM as flown (the great circle is 671). New York Departure after take-off, New York Center (its domestic sectors, and from about 185 NM to go its radar round Bermuda on 128.5, who gives the descent), New York Approach (119.1) for the arrival: there is no Bermuda Approach. Then Bermuda Tower and Ground. FL370 (eastbound, odd). The United States' transition altitude, 18,000 ft, on the climb, the altimeter in inches; Bermuda's, 18,000 ft (FL180 above), on the descent, the pressure in hectopascals. Bermuda is an hour ahead of New York. Runway 12 has no ILS (RNAV and VOR only): the game flies and says it as an ILS, as every flight does (Remy's answer of 3 Dec, a game licence); the identifier and frequency are ILS 30's (I-BDA, 109.90), FICTIONAL for 12. Facts, sources and what is a game choice or fictional: docs/flight-facts.md (\"New York LaGuardia (KLGA) to Bermuda (TXKF)\"). FICTIONAL, for want of a source: CORAL and SHOAL (the intermediate and final approach fixes of the approach to 12 as the game flies it: our positions on its final course), D13 (a point on runway 13's line), New York Center's first frequency, the vectors, the taxiways and stands at LaGuardia as used here (at Bermuda, since stage 3's part B, stand 5 and the taxi in to it are the real ones: the eAIP's and OpenStreetMap's). The descent rides a path (arrival.descentPath, stage 3's part B, Remy's \"Higher arrival\"): 320 ft a NM (about 3°, an idle descent by the rule of three; fix round 1, 5 Dec) down to 3,000 ft 16 NM out, from a top of descent where it meets FL370 (123 NM), so the island opens up from higher; on it the speedbrake is only used to slow to 250 kt, from 11,500 ft to 10,000 ft (arrival.speedbrake \"slowing\", stage 4, Remy's 4a, sourced in docs/flight-facts.md, \"The speedbrake to slow down\"). Draft words for Remy (flight data, not lines): the ATIS weather, the temperatures, the flight time.",
+  "airlineId": "corniche",
+  "flightNo": "591",
+  "from": "New York",
+  "to": "Bermuda",
+  "destination": "Bermuda",
+  "destinationCity": "Bermuda",
+  "departureAirport": "KLGA",
+  "arrivalAirport": "TXKF",
+  "aircraft": "a320",
+  "moments": "moments.txt",
+  "jumps": "jumps.json",
+  "scenery": "scenery.json",
+  "departs": {
+    "date": "2026-10-28",
+    "time": "06:30",
+    "utcOffset": -4
+  },
+  "flightTimeWords": "one hour and fifty minutes",
+  "destinationTemp": "twenty-four degrees",
+  "dayPart": "morning",
+  "gateLight": "dark",
+  "dayRest": "day",
+  "cabinHello": "bonjour",
+  "timeChange": "Local time in Bermuda is one hour ahead of New York, so you may want to put your watches forward an hour.",
+  "stand": "47",
+  "standSpoken": "four seven",
+  "departureCountry": "US",
+  "runway": "one three",
+  "weather": "Wind 130 at 7 knots, 10 miles, few clouds 4,000 ft, 11 °C, altimeter 30.06",
+  "wind": "one three zero degrees, seven knots",
+  "qnh": 1018,
+  "departurePressureUnit": "inHg",
+  "departureAltimeter": "three zero zero six",
+  "fuel": "8,500",
+  "flex": 48,
+  "v1": 139,
+  "vr": 141,
+  "v2": 145,
+  "towerFreq": "118.700",
+  "towerName": "LaGuardia Tower",
+  "groundName": "LaGuardia Ground",
+  "atisLetter": "Charlie",
+  "pushbackFacing": "north-west",
+  "taxiOutClearance": "via Alpha and Bravo",
+  "departureFreq": "120.400",
+  "departureName": "New York Departure",
+  "initialAltitude": 5000,
+  "initialAltitudeSpoken": "five thousand",
+  "departureVector": {
+    "heading": 150,
+    "turn": "right",
+    "spoken": "one five zero"
+  },
+  "departureDirect": "KINGG",
+  "centre": {
+    "name": "New York Center",
+    "short": "New York",
+    "freq": "133.150",
+    "direct": "BOVIC",
+    "hello": "good morning"
+  },
+  "centre2": {
+    "name": "New York Center",
+    "short": "New York",
+    "freq": "128.500",
+    "hello": "good morning",
+    "goodbye": "good day"
+  },
+  "descentLevel": "flight level two four zero",
+  "descentLevelFeet": 24000,
+  "arrivalLevel": "one zero thousand",
+  "arrivalLevelFeet": 10000,
+  "arrivalLevelShort": "one zero thousand",
+  "transitionAltitude": 18000,
+  "firstLevel": "flight level two three zero",
+  "firstLevelFeet": 23000,
+  "cruiseLevel": "flight level three seven zero",
+  "cruiseFeet": 37000,
+  "fuelKg": 8500,
+  "zfwKg": 60000,
+  "todToGo": 123,
+  "handoverToGo": 185,
+  "life": {
+    "once": [
+      "break"
+    ],
+    "repeatAfter": 3600
+  },
+  "route": [
+    {
+      "name": "KLGA",
+      "lat": 40.7821,
+      "lon": -73.87812,
+      "kind": "airport"
+    },
+    {
+      "name": "D13",
+      "lat": 40.76433,
+      "lon": -73.84091,
+      "kind": "fix"
+    },
+    {
+      "name": "SHIPP",
+      "lat": 40.32943,
+      "lon": -73.24727,
+      "kind": "fix"
+    },
+    {
+      "name": "KINGG",
+      "lat": 38.13881,
+      "lon": -70.35998,
+      "kind": "fix"
+    },
+    {
+      "name": "KINER",
+      "lat": 36.57423,
+      "lon": -68.28745,
+      "kind": "fix"
+    },
+    {
+      "name": "BOVIC",
+      "lat": 34.87361,
+      "lon": -66.6675,
+      "kind": "fix"
+    },
+    {
+      "name": "MOMOM",
+      "lat": 33.06139,
+      "lon": -65.24583,
+      "kind": "fix"
+    },
+    {
+      "name": "TXKF",
+      "lat": 32.36392,
+      "lon": -64.67869,
+      "kind": "airport"
+    }
+  ],
+  "airports": [
+    {
+      "name": "KLGA",
+      "lat": 40.7772,
+      "lon": -73.8726
+    },
+    {
+      "name": "KJFK",
+      "lat": 40.6398,
+      "lon": -73.7789
+    },
+    {
+      "name": "TXKF",
+      "lat": 32.36392,
+      "lon": -64.67869
+    }
+  ],
+  "arrival": {
+    "runway": "12",
+    "runwaySpoken": "one two",
+    "spoken": "Bermuda",
+    "country": "BM",
+    "runwayHeading": 101.45,
+    "threshold": {
+      "lat": 32.366372,
+      "lon": -64.69225
+    },
+    "elevation": 18,
+    "ils": {
+      "id": "IBDA",
+      "freq": "109.900"
+    },
+    "finalCourse": 101.45,
+    "glideSlope": 3,
+    "decisionAltitude": 218,
+    "atisFreq": "119.600",
+    "atisLetter": "Delta",
+    "atisTime": "one one zero zero",
+    "wind": "one one zero degrees, ten knots",
+    "atisWeather": "Visibility more than ten kilometres. Broken cloud at seven thousand feet. Temperature two four, dew point one eight.",
+    "temperature": 24,
+    "approachName": "New York Approach",
+    "approachFreq": "119.100",
+    "towerFreq": "118.100",
+    "towerName": "Bermuda Tower",
+    "groundFreq": "124.500",
+    "groundName": "Bermuda Ground",
+    "hello": "good morning",
+    "goodbye": "good day",
+    "brightSide": "the sun's out",
+    "transitionLevel": 180,
+    "transitionLevelFeet": 18000,
+    "transitionLevelSpoken": "one eight zero",
+    "altimeter": "one zero one eight",
+    "entry": {
+      "name": "MOMOM",
+      "lat": 33.06139,
+      "lon": -65.24583
+    },
+    "vector": {
+      "heading": 140,
+      "turn": "left",
+      "spoken": "one four zero"
+    },
+    "intermediate": {
+      "name": "CORAL"
+    },
+    "faf": {
+      "name": "SHOAL",
+      "lat": 32.39601,
+      "lon": -64.86625,
+      "altitude": 3000,
+      "altitudeSpoken": "three thousand",
+      "distance": 9
+    },
+    "descentPath": {
+      "ftPerNm": 320,
+      "levelNm": 16
+    },
+    "speedbrake": "slowing",
+    "vapp": 135,
+    "goAround": {
+      "turn": "left",
+      "turnAt": "one thousand",
+      "climbTo": "three thousand"
+    },
+    "stand": "5",
+    "standSpoken": "five",
+    "exitSpoken": "Alpha",
+    "ground": {
+      "holdShort": "A",
+      "route": "Alpha, Bravo",
+      "routeAnd": "Alpha and Bravo",
+      "routeShort": "Alpha, then Bravo"
+    },
+    "taxiIn": [
+      {
+        "taxiway": "A",
+        "turn": "left",
+        "length": 139
+      },
+      {
+        "taxiway": "A",
+        "turn": "left",
+        "length": 2459
+      },
+      {
+        "taxiway": "B",
+        "turn": "left",
+        "angle": 34.17,
+        "length": 1348,
+        "crosses": "12"
+      },
+      {
+        "taxiway": "B",
+        "turn": "right",
+        "angle": 90.2,
+        "length": 88
+      },
+      {
+        "taxiway": "5",
+        "turn": "left",
+        "angle": 111.5,
+        "length": 79
+      }
+    ]
+  },
+  "taxiOut": [
+    {
+      "taxiway": "A",
+      "turn": "straight",
+      "length": 1200
+    },
+    {
+      "taxiway": "B",
+      "turn": "right",
+      "length": 350
+    }
+  ],
+  "phases": {
+    "gate": "cold-and-dark",
+    "beforestart": "before-start",
+    "pushback": "pushback",
+    "start": "engine-start",
+    "taxi": "taxi-out",
+    "takeoff": "takeoff",
+    "climb": "climb",
+    "cruise": "cruise",
+    "tod": "top-of-descent",
+    "descent": "descent",
+    "approach": "approach",
+    "landing": "landing",
+    "taxiin": "taxi-in",
+    "orlygate": "arrival-gate"
+  },
+  "script": [
+    "aircraft/a320/procedures/cold-and-dark.txt",
+    "aircraft/a320/procedures/before-start.txt",
+    "aircraft/a320/procedures/pushback.txt",
+    "aircraft/a320/procedures/engine-start.txt",
+    "aircraft/a320/procedures/taxi-out.txt",
+    "aircraft/a320/procedures/takeoff.txt",
+    "aircraft/a320/procedures/climb.txt",
+    "aircraft/a320/procedures/cruise.txt",
+    "aircraft/a320/procedures/top-of-descent.txt",
+    "aircraft/a320/procedures/descent.txt",
+    "aircraft/a320/procedures/approach.txt",
+    "aircraft/a320/procedures/landing.txt",
+    "aircraft/a320/procedures/taxi-in.txt",
+    "aircraft/a320/procedures/arrival-gate.txt",
+    "life/cruise.txt",
+    "aircraft/a320/checklists.txt"
+  ]
+}

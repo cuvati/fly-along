@@ -1,0 +1,222 @@
+{
+  "about": "The flights the game can fly (engine data, read by src/flights.js; checked by node tools/check-flight.mjs). One entry each, in the start page's order. id: the flight's name in links (?flight=<id>) and in the page's memory. onMap: false for a flight still in the making (none today; the autumn valley was until its stage 5, 12 Dec 2026, and St Maarten → Panama City until its chart came, 22 Dec 2026): no ticket, no place or route on the map, not on the saved journey; it plays by its link (?flight=<id>&road=open). folder: where its own files are under scene1/ (flight.json, jumps, scenery, moments; '' is scene1/ itself, Nice–Orly). label: the start page's words for it; title: the page's title (Cockpit · <title>). region: what it flies over (regions below). departureAirport, arrivalAirport: where it starts and ends (ICAO), the same as its flight.json's. minutes: gate to gate, as the robot flies it (tests/robot.mjs, Normal traffic, five seeds, 18 Nov 2026: Nice–Orly 81.4 to 82.8 minutes, and the golden whole flights 82.2 to 83.7; Orly–Keflavík 204.8 to 205.8; Reykjavík–Ilulissat, 19 Nov 2026, seeds 1, 2, 3, 5 and 8, 133.3 to 134.1; Ilulissat–Montreal, 25 Nov 2026, seeds 1, 2, 3, 5 and 8, 236.8 to 237.3; Montreal–New York, 26 Nov 2026, seeds 1, 2, 3, 5 and 8, 69.4 to 70.3; New York–Bermuda, 3 Dec 2026, seeds 1, 2, 3, 5 and 8, 118.2 to 118.9; again on 4 Dec 2026 after stage 3 (the higher arrival and the real taxi in), 123.6 to 125.5; again on 6 Dec 2026 after stage 4 (the taxi in faster on its long straights), 121.5 to 122.4; Nice–Innsbruck, 10 Dec 2026, seeds 1, 2, 3, 5 and 8, 74.6 to 75.5; Bermuda–St Maarten, 19 Dec 2026, seeds 1, 2, 3, 5 and 8, 146.9 to 147.7; St Maarten–Panama, 20 Dec 2026, seeds 1, 2, 3, 5 and 8, 173.3 to 173.6, after its route went straight south-west; 24 Dec 2026, with Tango 100 m longer, 173.5 to 173.9; 25 Dec 2026, the landing lights and the turn to the route at 10,000 ft and no longer after 18,000 ft (docs/2026-12-25-better-moments/, b): Montreal–New York 67.5 to 68.3, New York–Bermuda 121.0 to 121.9, Bermuda–St Maarten 146.3 to 147.1, their ways and the crew's times measured again then too). ways: the two other ways in (docs/2026-11-30-map-rules.md, rule 6; src/progress.js WAYS_IN), cruise (join at cruise: from its cruise chapter) and arrival (just the arrival: from its top-of-descent chapter), each to the gate as a chapter jump starts it, the robot's minutes measured the same way (tools/measure-ways.mjs, tools/lib/ways.mjs: the lines' real lengths, Normal traffic, seeds 1, 2, 3, 5 and 8, 1 Dec 2026; gate to gate measured again then too: 83, 206, 134, 240 and 70; New York–Bermuda's on 3 Dec 2026, the same way: 93 and 31; again on 4 Dec 2026 after stage 3: 99 and 36; again on 6 Dec 2026 after stage 4: 97 and 34; Nice–Innsbruck's on 10 Dec 2026, the same way: 51 and 28; Bermuda–St Maarten's on 19 Dec 2026, the same way: 124 and 33, the crew's 152, 125 and 35; St Maarten–Panama's on 20 Dec 2026, the same way: 151 and 32, the crew's 178, 152 and 34); the tickets sort by them (src/map-list.js) and tests/ways.test.mjs holds them to a fresh flight. crewMinutes and crewWays (optional): the same three times with \"Let the crew fly\" chosen at boarding (the runner's crew flag, nobody touching anything), measured the same way by the same tool (18 Dec 2026, seeds 1, 2, 3, 5 and 8); the tickets show them when that choice is remembered on this computer, the helping times otherwise, and a flight without them shows its helping times (Remy, 18 Dec: \"Ticket time: A, follows your seat\"; src/map-list.js seatFlight); tests/ways.test.mjs holds them to a fresh crew flight too. hops: the journeys it is one leg of (hops below; docs/2026-11-10-roadmap.md, Phase 2). words (optional): the words that name it in docs/polish-list.md, its places and the stages that built it, for the pre-flight check's known gaps (tools/preflight.mjs; without them, the capitalised words of its title). default: the flight a first visit plays. special (optional): a special flight (docs/2026-12-19-gusty-go-around-design.md; Remy, 8 Dec 2026: \"Choose: A checkerboard ticket on the map, its card saying what it holds\"): of, the ordinary flight it is a special day of (its ticket shows once that one is flown, or on an open road); name, its few words; card, what it holds, said plainly on its ticket. Its words are drafts for Remy. map: the start page map's own (src/map-page.js), its charts, one per part of the world (Remy, 21 Dec 2026, the Panama form's Q26: \"One chart per region\"; docs/2026-12-22-map-regions/README.md), each: id; title, the words over it; land, its land file under scene1/ (made by node tools/make-map-land.mjs from its frame); places, the ICAO codes it shows (it draws every flight between two of them, src/map-chart.js chartFlights); home, where you are when it is the one shown (src/map-chart.js chartOf: every place on the map is home on exactly one chart; St Maarten, where the two meet, is the Caribbean's, so the Caribbean shows from St Maarten on, and Bermuda the North Atlantic's, which draws its route to St Maarten); frame, how the land tool draws it: centre [lon, lat] and parallels of its Lambert conic, fit (the airports fitted into the stage's right two-thirds), and optionally floor, area, graticule, box and draw (tools/make-map-land.mjs says what each is). The North Atlantic's land file is the one made on 3 Dec 2026 (its fit the six flights' airports then: the tool makes it again byte for byte). places: the map's name for each airport a flight leaves from or lands at (its ICAO code the key): name (as the tickets and the chart say it), country (the line under \"You are in\") and label (optional: the side of its dot where the chart puts its name first, ne, se, sw, nw, e, w, n or s; src/map-chart.js placeLabels moves it when a route or another name is in the way) and card (the postcard pinned on the map once the place is visited, Remy's pick of 30 Nov, \"Windscreen stills\": still, the game's own windscreen still in docs/2026-11-29-screenshots/ (<still>-windscreen.png; Bermuda's, for now, in docs/2026-12-03-bermuda-stage1/, made with --from that folder --only TXKF), and crop, [x, y, width, height] of it, 16:9; node tools/make-postcards.mjs writes scene1/map/cards/<still>.jpg from them). Every word in map and places that a player reads is a draft for Remy (docs/archive/2026-11-30-map-stage1b/README.md; the Caribbean chart's title, \"The Caribbean\", too: docs/2026-12-22-map-regions/README.md).",
+  "default": "nice-orly",
+  "map": {
+    "charts": [
+      {
+        "id": "north-atlantic",
+        "title": "The North Atlantic",
+        "land": "map/land.json",
+        "places": ["LFMN", "LFPO", "BIKF", "BGJN", "CYUL", "KLGA", "TXKF", "TNCM", "LOWI"],
+        "home": ["LFMN", "LFPO", "BIKF", "BGJN", "CYUL", "KLGA", "TXKF", "LOWI"],
+        "frame": { "centre": [-33, 56], "parallels": [42, 66], "fit": ["LFMN", "LFPO", "BIKF", "BGJN", "CYUL", "KLGA", "TXKF"] }
+      },
+      {
+        "id": "caribbean",
+        "title": "The Caribbean",
+        "land": "map/land-caribbean.json",
+        "places": ["TXKF", "TNCM", "MPTO"],
+        "home": ["TNCM", "MPTO"],
+        "frame": { "centre": [-71, 21], "parallels": [12, 30], "fit": ["TXKF", "TNCM", "MPTO"], "floor": -30, "area": [-110, -40, -10, 45], "graticule": { "meridians": [0, 45], "parallels": [0, 40] } }
+      }
+    ]
+  },
+  "regions": {
+    "france": { "about": "France by day: the Riviera, the Alps far off, Burgundy, Paris (scenery family france-morning)." },
+    "north-atlantic": { "about": "Paris to Iceland and on west: the Channel, Scotland, the Faroes, the ice and the aurora (scenery family ice-aurora)." },
+    "caribbean": { "about": "Bermuda south over the open Atlantic to St Maarten: the trade-wind cumulus over the deep blue, then the islands (scenery family islands; Bermuda → St Maarten, 19 Dec 2026); and on from St Maarten across the Caribbean at dusk to Panama City's lights (St Maarten → Panama, 20 Dec 2026)." },
+    "alps": { "about": "Nice east over the Alps to Innsbruck: an October afternoon, the autumn valley on the arrival (scenery family green-gold, src/valley.js)." }
+  },
+  "hops": {
+    "north-atlantic-bridge": { "about": "Paris to New York in four hops: Orly → Reykjavík, Reykjavík → Ilulissat, Ilulissat → Montreal, Montreal → New York (docs/2026-11-10-roadmap.md, Phase 2)." }
+  },
+  "places": {
+    "LFMN": { "name": "Nice", "country": "France", "label": "sw", "card": { "still": "02-nice-takeoff-roll", "crop": [300, 495, 1280, 720] } },
+    "LFPO": { "name": "Paris Orly", "country": "France", "label": "ne", "card": { "still": "06-paris-on-the-horizon", "crop": [795, 456, 1326, 746] } },
+    "BIKF": { "name": "Reykjavík", "country": "Iceland", "label": "ne", "card": { "still": "09-aurora-over-the-snow", "crop": [318, 239, 1697, 955] } },
+    "BGJN": { "name": "Ilulissat", "country": "Greenland", "label": "nw", "card": { "still": "13-icefjord-bergs", "crop": [795, 610, 1060, 596] } },
+    "CYUL": { "name": "Montréal", "country": "Canada", "label": "se", "card": { "still": "15-maples-at-sunset", "crop": [1040, 640, 1000, 562] } },
+    "KLGA": { "name": "New York", "country": "United States", "label": "sw", "card": { "still": "20-new-york-skyline-final", "crop": [530, 464, 1272, 716] } },
+    "TXKF": { "name": "Bermuda", "country": "Bermuda", "label": "w", "card": { "still": "bermuda-climb-sunrise", "crop": [760, 470, 1280, 720] } },
+    "TNCM": { "name": "St Maarten", "country": "Sint Maarten", "label": "e", "card": { "still": "st-maarten-short-final", "crop": [600, 670, 960, 540] } },
+    "MPTO": { "name": "Panama City", "country": "Panama", "label": "sw", "card": { "still": "panama-towers-final", "crop": [780, 560, 1024, 576] } },
+    "LOWI": { "name": "Innsbruck", "country": "Austria", "label": "ne", "card": { "still": "innsbruck-valley-town", "crop": [360, 432, 1400, 788] } }
+  },
+  "flights": [
+    {
+      "id": "nice-orly",
+      "folder": "",
+      "label": "Nice → Paris Orly · morning",
+      "title": "Nice to Orly",
+      "region": "france",
+      "departureAirport": "LFMN",
+      "arrivalAirport": "LFPO",
+      "minutes": 83,
+      "ways": { "cruise": 51, "arrival": 31 },
+      "crewMinutes": 87,
+      "crewWays": { "cruise": 52, "arrival": 32 },
+      "hops": [],
+      "words": ["Nice", "Orly", "Provence"]
+    },
+    {
+      "id": "orly-keflavik",
+      "folder": "flights/orly-keflavik/",
+      "label": "Paris Orly → Reykjavík · evening",
+      "title": "Orly to Reykjavík",
+      "region": "north-atlantic",
+      "departureAirport": "LFPO",
+      "arrivalAirport": "BIKF",
+      "minutes": 205,
+      "ways": { "cruise": 181, "arrival": 32 },
+      "crewMinutes": 211,
+      "crewWays": { "cruise": 182, "arrival": 34 },
+      "hops": ["north-atlantic-bridge"],
+      "words": ["Keflavík", "Keflavik", "Reykjavík", "Iceland", "stage B", "stage C"]
+    },
+    {
+      "id": "reykjavik-ilulissat",
+      "folder": "flights/reykjavik-ilulissat/",
+      "label": "Reykjavík → Ilulissat · midday",
+      "title": "Reykjavík to Ilulissat",
+      "region": "north-atlantic",
+      "departureAirport": "BIKF",
+      "arrivalAirport": "BGJN",
+      "minutes": 134,
+      "ways": { "cruise": 111, "arrival": 30 },
+      "crewMinutes": 139,
+      "crewWays": { "cruise": 113, "arrival": 32 },
+      "hops": ["north-atlantic-bridge"],
+      "words": ["Ilulissat", "Greenland", "BGJN", "ice cap"]
+    },
+    {
+      "id": "ilulissat-montreal",
+      "folder": "flights/ilulissat-montreal/",
+      "label": "Ilulissat → Montréal · afternoon",
+      "title": "Ilulissat to Montréal",
+      "region": "north-atlantic",
+      "departureAirport": "BGJN",
+      "arrivalAirport": "CYUL",
+      "minutes": 237,
+      "ways": { "cruise": 217, "arrival": 32 },
+      "crewMinutes": 245,
+      "crewWays": { "cruise": 219, "arrival": 34 },
+      "hops": ["north-atlantic-bridge"],
+      "words": ["Montreal", "Montréal", "CYUL", "Labrador", "Quebec"]
+    },
+    {
+      "id": "montreal-newyork",
+      "folder": "flights/montreal-newyork/",
+      "label": "Montréal → New York · evening",
+      "title": "Montréal to New York",
+      "region": "north-atlantic",
+      "departureAirport": "CYUL",
+      "arrivalAirport": "KLGA",
+      "minutes": 68,
+      "ways": { "cruise": 45, "arrival": 27 },
+      "crewMinutes": 72,
+      "crewWays": { "cruise": 46, "arrival": 29 },
+      "hops": ["north-atlantic-bridge"],
+      "words": ["New York", "LaGuardia", "KLGA", "NOBBI", "Hudson"]
+    },
+    {
+      "id": "newyork-bermuda",
+      "folder": "flights/newyork-bermuda/",
+      "label": "New York → Bermuda · dawn",
+      "title": "New York to Bermuda",
+      "region": "north-atlantic",
+      "departureAirport": "KLGA",
+      "arrivalAirport": "TXKF",
+      "minutes": 121,
+      "ways": { "cruise": 96, "arrival": 34 },
+      "crewMinutes": 126,
+      "crewWays": { "cruise": 98, "arrival": 36 },
+      "hops": [],
+      "words": ["Bermuda", "TXKF", "MOMOM", "BOVIC", "Sargasso"]
+    },
+    {
+      "id": "bermuda-stmaarten",
+      "folder": "flights/bermuda-stmaarten/",
+      "label": "Bermuda → St Maarten · afternoon",
+      "title": "Bermuda to St Maarten",
+      "region": "caribbean",
+      "departureAirport": "TXKF",
+      "arrivalAirport": "TNCM",
+      "minutes": 147,
+      "ways": { "cruise": 123, "arrival": 34 },
+      "crewMinutes": 151,
+      "crewWays": { "cruise": 125, "arrival": 36 },
+      "hops": [],
+      "words": ["St Maarten", "TNCM", "Juliana", "Maho", "Sint Maarten"]
+    },
+    {
+      "id": "stmaarten-panama",
+      "folder": "flights/stmaarten-panama/",
+      "label": "St Maarten → Panama City · evening",
+      "title": "St Maarten to Panama City",
+      "region": "caribbean",
+      "departureAirport": "TNCM",
+      "arrivalAirport": "MPTO",
+      "minutes": 174,
+      "ways": { "cruise": 151, "arrival": 32 },
+      "crewMinutes": 178,
+      "crewWays": { "cruise": 152, "arrival": 34 },
+      "hops": [],
+      "words": ["Panama", "Tocumen", "MPTO"]
+    },
+    {
+      "id": "nice-innsbruck",
+      "folder": "flights/nice-innsbruck/",
+      "label": "Nice → Innsbruck · afternoon",
+      "title": "Nice to Innsbruck",
+      "region": "alps",
+      "departureAirport": "LFMN",
+      "arrivalAirport": "LOWI",
+      "minutes": 75,
+      "ways": { "cruise": 51, "arrival": 28 },
+      "crewMinutes": 80,
+      "crewWays": { "cruise": 52, "arrival": 30 },
+      "hops": [],
+      "words": ["Innsbruck", "LOWI", "autumn valley"]
+    },
+    {
+      "id": "nice-orly-gusty",
+      "folder": "flights/nice-orly-gusty/",
+      "label": "Nice → Paris Orly · morning",
+      "title": "Nice to Orly, a gusty day",
+      "region": "france",
+      "departureAirport": "LFMN",
+      "arrivalAirport": "LFPO",
+      "minutes": 95,
+      "ways": { "cruise": 64, "arrival": 43 },
+      "crewMinutes": 101,
+      "crewWays": { "cruise": 66, "arrival": 45 },
+      "hops": [],
+      "words": ["gusty", "go-around", "go around", "second approach"],
+      "special": {
+        "of": "nice-orly",
+        "name": "A gusty day",
+        "card": "Gusts on the final at Orly: a go-around, then a second approach that lands. A calm crew, never a crash."
+      }
+    },
+    {
+      "id": "reykjavik-ilulissat-eclipse",
+      "folder": "flights/reykjavik-ilulissat-eclipse/",
+      "label": "Reykjavík → Ilulissat · evening",
+      "title": "Reykjavík to Ilulissat, the eclipse",
+      "region": "north-atlantic",
+      "departureAirport": "BIKF",
+      "arrivalAirport": "BGJN",
+      "minutes": 134,
+      "ways": { "cruise": 111, "arrival": 30 },
+      "crewMinutes": 139,
+      "crewWays": { "cruise": 113, "arrival": 32 },
+      "hops": [],
+      "words": ["eclipse", "totality", "corona"],
+      "special": {
+        "of": "reykjavik-ilulissat",
+        "name": "The eclipse",
+        "card": "12 August 2026: the moon's shadow crosses our path over the Denmark Strait. The day dims, goes dark for a minute and a half, and comes back."
+      }
+    }
+  ]
+}

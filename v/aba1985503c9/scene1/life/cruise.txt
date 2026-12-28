@@ -1,0 +1,302 @@
+# Life in the cruise. Each entry is a small scene; the traffic setting stretches or shortens
+# the gaps (Calm x2, Normal x1, Busy x0.5). Your own radio calls always have COVER 90:
+# if you're away, the captain answers for you.
+# Other aircraft use made-up airline callsigns: Bluefin, Alpine, Meridian, Skyrail, Larkspur, Pinecrest.
+
+# Crew and cabin: drinks, meals, a few remarks.
+LIFEPOOL cruise 150 400
+  SOUND cabin-call
+  CABIN: Flight deck, cabin. Coffee or tea up there? | Flight deck, cabin. Anything to drink?
+  CAPTAIN: Two white coffees, no sugar. Thank you. | Two coffees, white, no sugar. You're very kind.
+  PAUSE 50
+  SOUND door-buzzer
+  PAUSE 2
+  SOUND door-unlock
+  PAUSE 2
+  VISITOR: Two white coffees. | Coffees. Mind, they're hot.
+  CAPTAIN: Lovely. Thank you. | Marvellous, thanks.
+  SOUND cup-clink
+  # No crew meals on a short hop (shortHop yes: Montreal to New York; Remy, 26 Nov: "Leave them out here"), nor the "recruitment films" below (Nice to Innsbruck too; Remy, 11 Dec).
+  WHEN shortHop!=yes
+  ---
+  SOUND cabin-call
+  CABIN: Flight deck, cabin. Crew meals: chicken or pasta? | Flight deck, cabin. Meals are ready. Chicken or pasta?
+  CAPTAIN: Chicken for me, pasta for my colleague. | Chicken for me, and the pasta for my colleague, please.
+  CABIN: Coming up. | Two minutes.
+  PAUSE 45
+  SOUND door-buzzer
+  PAUSE 2
+  SOUND door-unlock
+  PAUSE 2
+  VISITOR: One chicken, one pasta. Careful, the trays are hot. | Room service. Chicken, pasta. Hot trays, mind your fingers.
+  CAPTAIN: Lovely. Thank you. | That smells better than it has any right to. Thanks.
+  PAUSE 30
+  SOUND cup-clink
+  PAUSE 30
+  CAPTAIN: Not bad, actually. | Better than yesterday's. Faint praise, but praise.
+  SOUND cup-clink
+  END WHEN
+  ---
+  MOMENT cruise-landmark
+  ---
+  CABINPA: Ladies and gentlemen, our cabin crew will now be passing through the cabin with drinks and snacks. | Ladies and gentlemen, our cabin crew will shortly be coming through the cabin with drinks and light snacks.
+  ---
+  CAPTAIN: Fuel's right on the plan. | Fuel's bang on the plan. Always nice.
+  ---
+  CAPTAIN: Nice {dayPart} to be up here. | Not a bad {dayPart} for it.
+  ---
+  # The aircraft he points at is called up first (SET sighting), and crosses the windscreen as he says it
+  # (src/passing-traffic.js SIGHTING_LEAD: the PAUSE after each SET sighting is how long it takes to be there).
+  SET sighting=crossing
+  PAUSE 40
+  CAPTAIN: Contrail crossing above us. Somebody's off somewhere sunnier. | Somebody crossing above. Off somewhere warmer, I expect.
+  ---
+  WHEN shortHop!=yes CAPTAIN: This is the bit they leave out of the recruitment films. Long, quiet, and rather pleasant. | Long, smooth and quiet. The bit nobody makes films about.
+  ---
+  MOMENT cruise-countryside
+END
+
+# The captain's break: he steps out, a cabin crew member keeps you company in the cockpit.
+# Only between the Paris handover and 175 NM to go, with long gaps: once in a flight at most
+# (in Busy, now and then twice; in Calm, rarely at all).
+# None on a short hop (shortHop yes: Montreal to New York, whose cruise plays it no LIFE line: procedures/cruise.txt;
+# Remy, 26 Nov: "Leave them out here").
+LIFEPOOL break 200 500
+  # Short.
+  CAPTAIN: I'll stretch my legs for five minutes, if you're happy. You have the radios. | Quick comfort break, I think. You have the radios; I won't be long.
+  SOUND cabin-chime
+  CABIN: Cabin. | Cabin, go ahead.
+  CAPTAIN: Captain coming out for a few minutes. Could someone pop in? | Coming out for five minutes. Could one of you join my colleague?
+  CABIN: On my way. | Two ticks.
+  PAUSE 12
+  SOUND door-buzzer
+  PAUSE 2
+  SOUND door-unlock
+  PAUSE 2
+  VISITOR: {^dayPart}. Your relief has arrived. | Hello. Just me.
+  CAPTAIN: Won't be long. You have the radios. | Five minutes. Try not to let anyone send us to Lisbon.
+  PAUSE 20
+  VISITOR: Quiet up here, isn't it? Back there, every single passenger wants the window seat. | So this is where all the coffee goes.
+  PAUSE 40
+  SOUND door-buzzer
+  PAUSE 2
+  SOUND door-unlock
+  PAUSE 2
+  CAPTAIN: Only me. Thank you. Anything exciting? | That's better. Thanks for holding the fort.
+  VISITOR: Not a thing. All yours. | Nothing at all. Back to the trolley.
+  ---
+  # Longer.
+  CAPTAIN: Right. I'm going to nip out while it's quiet. You have the radios. | While it's quiet, I'll step out for a few minutes. You have the radios.
+  SOUND cabin-chime
+  CABIN: Cabin. | Cabin, go ahead.
+  CAPTAIN: Captain coming out. Could someone keep my colleague company? | Coming out for a few minutes. Could someone pop in?
+  CABIN: Coming now. | On my way.
+  PAUSE 12
+  SOUND door-buzzer
+  PAUSE 2
+  SOUND door-unlock
+  PAUSE 2
+  VISITOR: Hello. Room for one more? | {^dayPart}. I'm told I'm the responsible adult for five minutes.
+  CAPTAIN: Back shortly. | Shan't be long. Touch nothing.
+  PAUSE 30
+  VISITOR: Lovely view. I always forget, working in a tube with tiny windows. | Row fourteen asked if we could go a bit faster. I said I'd pass it on.
+  PAUSE 30
+  MOMENT break-visitor-plans
+  ELSE VISITOR: Don't mind me. I'll just sit here and look important.
+  PAUSE 30
+  SOUND door-buzzer
+  PAUSE 2
+  SOUND door-unlock
+  PAUSE 2
+  CAPTAIN: Only me. All quiet? | Back again. Did I miss anything?
+  VISITOR: Quiet as anything. I'll leave you to it. | Not a thing. Right, back to work.
+END
+
+# Two-sided traffic on Marseille's frequency: another aircraft calls, the controller answers.
+LIFEPOOL radio 80 220
+  TRAFFIC: {centre.short}, Skyrail five seven, flight level three four zero. | {centre.name}, Skyrail five seven, maintaining flight level three four zero.
+  PAUSE 2
+  CENTRE: Skyrail five seven, {centre.name}, identified. | Skyrail five seven, {centre.short}, radar contact.
+  ---
+  # Alpine two four one asks to climb: refused the first time, given it the next, ten minutes later at the soonest, and then
+  # he stops asking (STORY: its parts in this order, each once a flight).
+  STORY alpine-climb
+  TRAFFIC: {centre.short}, Alpine two four one, request flight level three eight zero. | {centre.short}, Alpine two four one, any chance of flight level three eight zero?
+  PAUSE 3
+  CENTRE: Alpine two four one, unable, traffic above. Expect higher in ten minutes.
+  TRAFFIC: Expect higher in ten minutes, Alpine two four one.
+  ---
+  STORY alpine-climb 600
+  TRAFFIC: {centre.short}, Alpine two four one, request flight level three eight zero. | {centre.short}, Alpine two four one, requesting flight level three eight zero.
+  PAUSE 2
+  CENTRE: Alpine two four one, climb flight level three eight zero.
+  TRAFFIC: Climb flight level three eight zero, Alpine two four one.
+  ---
+  CENTRE: Bluefin six two four, descend flight level two six zero.
+  TRAFFIC: Descending flight level two six zero, Bluefin six two four. | Descend flight level two six zero, Bluefin six two four.
+  ---
+  TRAFFIC: {centre.short}, Meridian one eight, any reports of turbulence at flight level three eight zero? | {centre.short}, Meridian one eight, how's the ride at three eight zero?
+  PAUSE 2
+  CENTRE: Meridian one eight, nothing reported, smooth so far. | Meridian one eight, negative, no reports at three eight zero.
+  TRAFFIC: Thanks, Meridian one eight. | Copied, Meridian one eight.
+  ---
+  MOMENT centre-traffic-direct
+  ---
+  # Say again.
+  TRAFFIC: {centre.short}, Larkspur eight zero two, request descent. | {centre.short}, Larkspur eight zero two, ready for descent.
+  PAUSE 2
+  CENTRE: Larkspur eight zero two, say again? | Station calling {centre.short}, say again your callsign.
+  TRAFFIC: Larkspur eight zero two, request descent.
+  PAUSE 2
+  CENTRE: Larkspur eight zero two, descend flight level three two zero.
+  TRAFFIC: Descend flight level three two zero, Larkspur eight zero two.
+  ---
+  # A blocked transmission: two stations at once.
+  PAUSE 2
+  CENTRE: Last station, blocked, say again. | Two stations at once. Last station, say again.
+  TRAFFIC: {centre.short}, Pinecrest one one, with you, flight level three four zero. | {centre.short}, Pinecrest one one, flight level three four zero.
+  PAUSE 2
+  CENTRE: Pinecrest one one, {centre.short}, identified.
+  ---
+  CENTRE: Meridian one eight, reduce Mach decimal seven eight. | Meridian one eight, for spacing, reduce Mach decimal seven eight.
+  TRAFFIC: Reduce Mach decimal seven eight, Meridian one eight.
+  ---
+  CENTRE: Alpine two four one, squawk ident.
+  TRAFFIC: Squawk ident, Alpine two four one. | Ident, Alpine two four one.
+  ---
+  CENTRE: Bluefin six two four, traffic, two o'clock, ten miles, crossing left to right, one thousand feet above. | Bluefin six two four, traffic information, two o'clock, ten miles, crossing right, one thousand feet above.
+  TRAFFIC: Looking out, Bluefin six two four. | Traffic in sight, Bluefin six two four.
+END
+
+# Two-sided traffic on Paris's frequency, after the handover.
+LIFEPOOL radio2 80 220
+  TRAFFIC: {centre2.short}, Meridian four zero five, flight level three eight zero. | {centre2.name}, Meridian four zero five, maintaining flight level three eight zero.
+  PAUSE 2
+  CENTRE2: Meridian four zero five, {centre2.name}, identified. | Meridian four zero five, {centre2.short}, radar contact.
+  ---
+  CENTRE2: Skyrail two two, descend flight level two eight zero.
+  TRAFFIC: Descend flight level two eight zero, Skyrail two two. | Descending flight level two eight zero, Skyrail two two.
+  ---
+  # Say again.
+  CENTRE2: Alpine six one, turn right heading three three zero.
+  TRAFFIC: Say again the heading, Alpine six one. | Say again, Alpine six one.
+  CENTRE2: Alpine six one, turn right heading three three zero.
+  TRAFFIC: Right heading three three zero, Alpine six one.
+  ---
+  # A blocked transmission.
+  PAUSE 2
+  CENTRE2: Last station, blocked, say again. | Blocked. Last station, say again.
+  TRAFFIC: {centre2.short}, Bluefin two zero eight, request descent. | {centre2.short}, Bluefin two zero eight, ready for descent.
+  PAUSE 2
+  CENTRE2: Bluefin two zero eight, descend flight level three zero zero.
+  TRAFFIC: Descend flight level three zero zero, Bluefin two zero eight.
+  ---
+  MOMENT centre2-traffic-direct
+  ---
+  CENTRE2: Pinecrest three one, descend flight level two four zero, one thousand feet per minute or greater.
+  TRAFFIC: Descend flight level two four zero, one thousand or greater, Pinecrest three one.
+  ---
+  TRAFFIC: {centre2.short}, Meridian four zero five, light chop at three eight zero, any better lower? | {centre2.short}, Meridian four zero five, it's a bit bumpy at three eight zero.
+  PAUSE 2
+  CENTRE2: Meridian four zero five, smooth reported at three four zero. Descend flight level three four zero.
+  TRAFFIC: Descend flight level three four zero, Meridian four zero five.
+  ---
+  CENTRE2: Pinecrest three one, squawk seven three one two.
+  TRAFFIC: Squawk seven three one two, Pinecrest three one. | Seven three one two, Pinecrest three one.
+  ---
+  TRAFFIC: {centre2.short}, Alpine six one, flight level three four zero. | {centre2.name}, Alpine six one, {centre2.hello}, flight level three four zero.
+  PAUSE 2
+  CENTRE2: Alpine six one, {centre2.name}, {centre2.hello}, identified. | Alpine six one, {centre2.short}, identified.
+  ---
+  CENTRE2: Skyrail two two, maintain Mach decimal seven eight or greater. | Skyrail two two, keep the speed up, Mach decimal seven eight or greater.
+  TRAFFIC: Mach decimal seven eight or greater, Skyrail two two.
+END
+
+# Marseille talks to you (not in Calm). No frequency changes here: those stay scripted.
+LIFEPOOL atc 180 420 normal busy
+  CENTRE: {callsign}, how's the ride at {cruiseLevel}? | {callsign}, request ride report at {cruiseLevel}.
+  COVER 90
+  RADIO: Smooth ride, {callsign}.
+  CENTRE: {callsign}, thank you. | {callsign}, copied, thanks.
+  ---
+  # Below FL360 (cruiseFeet: New York's FL300) the 254 kt the captain sets is no longer M.76, so the reduction is
+  # in knots (Remy, 26 Nov: "In knots", then "All three in knots").
+  CENTRE: WHEN cruiseFeet>=36000 {callsign}, reduce Mach decimal seven six, for spacing. | WHEN cruiseFeet>=36000 {callsign}, for sequencing, reduce Mach decimal seven six. | WHEN cruiseFeet<36000 {callsign}, reduce speed to two five four knots, for spacing. | WHEN cruiseFeet<36000 {callsign}, reduce speed to two five four knots.
+  COVER 90
+  WHEN cruiseFeet>=36000 RADIO: Reduce Mach decimal seven six, {callsign}.
+  WHEN cruiseFeet<36000 RADIO: Reduce speed to two five four knots, {callsign}.
+  SET targetSpeed=254
+  CAPTAIN: WHEN cruiseFeet>=36000 Seven six, set. | WHEN cruiseFeet>=36000 Point seven six. Set. | WHEN cruiseFeet<36000 Two five four knots, set.
+  PAUSE 180
+  CENTRE: {callsign}, resume normal speed. | {callsign}, no speed restriction, resume normal speed.
+  COVER 90
+  RADIO: Resume normal speed, {callsign}.
+  SET targetSpeed=260
+  CAPTAIN: Normal speed. | Back to normal speed. Set.
+  ---
+  # (soon: no other aircraft comes into the sky from here on, so the one the captain sees is the only one.)
+  SET sighting=soon
+  CENTRE: {callsign}, traffic, eleven o'clock, opposite direction, one thousand feet above. | {callsign}, traffic information, eleven o'clock, twelve miles, opposite direction, one thousand feet above.
+  COVER 90
+  RADIO: Looking out, {callsign}.
+  SET sighting=opposite
+  PAUSE 15
+  CAPTAIN: There he is. Just left of the nose, nicely above us. | Got him. Left of the nose, a thousand above. Plenty of room.
+END
+
+# Paris talks to you, after the handover (not in Calm).
+LIFEPOOL atc2 180 420 normal busy
+  CENTRE2: {callsign}, report ride conditions at {cruiseLevel}. | {callsign}, how's the ride at {cruiseLevel}?
+  COVER 90
+  RADIO: Smooth ride, {callsign}.
+  CENTRE2: {callsign}, thanks. | {callsign}, copied.
+  ---
+  # Below FL360 in knots, as Marseille's above.
+  CENTRE2: WHEN cruiseFeet>=36000 {callsign}, reduce Mach decimal seven six. | WHEN cruiseFeet>=36000 {callsign}, for sequencing into {arrival.spoken}, reduce Mach decimal seven six. | WHEN cruiseFeet<36000 {callsign}, reduce speed to two five four knots, for spacing. | WHEN cruiseFeet<36000 {callsign}, reduce speed to two five four knots.
+  COVER 90
+  WHEN cruiseFeet>=36000 RADIO: Reduce Mach decimal seven six, {callsign}.
+  WHEN cruiseFeet<36000 RADIO: Reduce speed to two five four knots, {callsign}.
+  SET targetSpeed=254
+  CAPTAIN: WHEN cruiseFeet>=36000 Seven six, set. | WHEN cruiseFeet>=36000 Point seven six. Set. | WHEN cruiseFeet<36000 Two five four knots, set.
+  PAUSE 165
+  CENTRE2: {callsign}, resume normal speed. | {callsign}, no speed restriction, resume normal speed.
+  COVER 90
+  RADIO: Resume normal speed, {callsign}.
+  SET targetSpeed=260
+  CAPTAIN: Normal speed. | Back to normal speed. Set.
+END
+
+# Turbulence: a bit of chop now and then. Long gaps: in Calm it rarely comes at all.
+LIFEPOOL turbulence 300 700
+  SET turbulence=0.35
+  PAUSE 3
+  CAPTAIN: Bit of chop. | Bit of chop here. | Hello. Bit of chop.
+  PAUSE 60
+  SET turbulence=0
+  PAUSE 5
+  CAPTAIN: That's it, smooth again. | And out the other side.
+  ---
+  SET turbulence=0.25
+  PAUSE 3
+  CAPTAIN: Bit of chop. Nothing to worry about. | Light chop. It'll pass.
+  PAUSE 45
+  SET turbulence=0
+  ---
+  # Chop that lasts: seatbelt signs on, a word to the passengers, then signs off again.
+  SET turbulence=0.35
+  PAUSE 3
+  CAPTAIN: Bit of chop. | Bit of chop here.
+  PAUSE 20
+  SET turbulence=0.45
+  CAPTAIN: Not settling. Seatbelt signs on, please. | It's not going away. Seatbelt signs on, please.
+  COVER 60
+  WAIT seatbelts=on
+  CAPTAINPA: Ladies and gentlemen, we're expecting some light turbulence; please return to your seats and fasten your seatbelts. | Ladies and gentlemen, it's a little bumpy for the next few minutes; please return to your seats and fasten your seatbelts. Thank you.
+  PAUSE 90
+  SET turbulence=0
+  PAUSE 10
+  CAPTAIN: Smooth again. Signs off. | That's us through it. Signs off, please.
+  COVER 60
+  WAIT seatbelts=off
+END
+

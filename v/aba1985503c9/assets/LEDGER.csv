@@ -1,0 +1,48 @@
+file,title,credit_author,source_url,licence,credit_changes
+toggle.mp3,toggle switch 1,TheTechTinkerer,https://freesound.org/people/TheTechTinkerer/sounds/795663/,CC0,Unchanged (Freesound's MP3 preview).
+push.mp3,Toggle Switch,pillwave,https://freesound.org/people/pillwave/sounds/423957/,CC0,Unchanged (Freesound's MP3 preview).
+seatbelt-chime.mp3,Airplane Seat belt Chime,Sirkoto51,https://freesound.org/people/Sirkoto51/sounds/331680/,CC0,Unchanged (Freesound's MP3 preview).
+apu-hum.mp3,Qantas City Flyer 670 - Preflight Idle.wav,digifishmusic,https://freesound.org/people/digifishmusic/sounds/69203/,CC-BY-4.0,"Trimmed to 62 s, made mono and into a seamless loop."
+engine-start.mp3,crj 200 airplane jet engine start,alex36917,https://freesound.org/people/alex36917/sounds/582250/,CC-BY-4.0,Unchanged (Freesound's MP3 preview).
+gpu.mp3,airplane ground power unit,alex36917,https://freesound.org/people/alex36917/sounds/571923/,CC-BY-4.0,"Trimmed to 62 s, made mono and into a seamless loop."
+takeoff.mp3,Flight takeoff,Ryding,https://freesound.org/people/Ryding/sounds/729477/,CC-BY-4.0,"Trimmed to 70 s, faded in and out."
+radio-beep.mp3,Walkie Talkie - Roger Beep,bruce965,https://freesound.org/people/bruce965/sounds/321906/,CC0,Unchanged (Freesound's MP3 preview).
+radio-static.mp3,"Radio, Noise, Long-Wave",InspectorJ,https://freesound.org/people/InspectorJ/sounds/485420/,CC-BY-4.0,Unchanged (Freesound's MP3 preview).
+boarding.mp3,Waiting on Runway then Boarding,iainmccurdy,https://freesound.org/people/iainmccurdy/sounds/648445/,CC-BY-4.0,"Trimmed to 62 s, made mono and into a seamless loop."
+synth:hilo-chime,Cabin call hi-lo chime,Cockpit project,,original,Synthesised in the game's code.
+synth:noise,"Fans, tug, rumble, engine roar",Cockpit project,,original,Synthesised in the game's code.
+synth:thump,Runway centreline thump,Cockpit project,,original,Synthesised in the game's code.
+synth:gear-up,Gear retraction sequence,Cockpit project,,original,Synthesised in the game's code.
+descent-chime.mp3,A320 Double Chime.wav,JOHNNYFIVE,https://freesound.org/people/JOHNNYFIVE/sounds/457922/,CC0,"The two chimes kept, the cabin noise between them removed; filtered, faded, made mono."
+pa-chime.mp3,A320 tritone chime.wav,nachosose,https://freesound.org/people/nachosose/sounds/244583/,CC0,"Silence trimmed, made mono."
+interphone-chime.mp3,chime.wav,Shamrock132,https://freesound.org/people/Shamrock132/sounds/245851/,CC0,"Trimmed to the chime (the handset clicks left out), faded out, made mono."
+toilet-flush.mp3,Air Canada Flt191 - Toilet Flush.wav,lonemonk,https://freesound.org/people/lonemonk/sounds/30838/,CC-BY-4.0,"Trimmed to the flush, faded, made quieter and mono; muffled further in the game."
+rain-windscreen.mp3,"120612 Rain, heavy car windshield, window, Ontario.wav",TRP,https://freesound.org/people/TRP/sounds/616585/,CC0,"Two parts joined (a distant voice cut out), made into a seamless 46 s loop."
+ptu-bark.mp3,Airbus PTU Barking Dog,arunangshubanerjee,https://pixabay.com/sound-effects/nature-airbus-ptu-barking-dog-297945/,Pixabay,"Faded in and out, made mono."
+ptu-bark-r2.mp3,A320 interior before and after take-off,ralphloop,https://freesound.org/people/ralphloop/sounds/494824/,CC0,"Cut to the PTU's bark (9 s), faded in and out, made mono."
+ap-disconnect.mp3,Autopilot Disconnect sound Airbus,Ri,https://www.youtube.com/watch?v=l2n2YHYxi4o,Permission,"Cut to the first of its three repeats (2 s, the clicks after the chimes left out), faded in and out, made mono."
+gpu-diesel.mp3,Diesel GPU idling and revving,alex36917,https://freesound.org/people/alex36917/sounds/615556/,CC-BY-4.0,"Made into a seamless 60 s loop, made mono, loudness evened out."
+apron-madeira.mp3,Madeira airport - observation deck,maciej janasik,https://archive.org/details/aporee_29285_33700,PD,"Made into a seamless 60 s loop, made mono, loudness evened out."
+apron-bonnyorbit.mp3,Runway of airport with airplane.wav,BonnyOrbit,https://freesound.org/people/BonnyOrbit/sounds/465440/,CC0,"Made into a seamless 30 s loop, made mono, loudness evened out."
+seagulls-1.mp3,"traffic medium distant port Marseille, France +birds seagulls",kyles,https://freesound.org/people/kyles/sounds/451037/,CC0,"A 20 s excerpt, faded, made mono, loudness evened out."
+seagulls-2.mp3,"traffic medium distant port Marseille, France +birds seagulls",kyles,https://freesound.org/people/kyles/sounds/451037/,CC0,"A 20 s excerpt, faded, made mono, loudness evened out."
+seagulls-3.mp3,Seagulls.wav,sinewave1kHz,https://freesound.org/people/sinewave1kHz/sounds/202996/,CC0,"A 20 s excerpt, faded, made mono, loudness evened out."
+baggage-tractor-1.mp3,"tractor modern pull up and drive by, turn back away and stop, idle shut off hop down",kyles,https://freesound.org/people/kyles/sounds/637886/,CC0,"A 17 s excerpt, faded, made mono, loudness evened out."
+baggage-tractor-2.mp3,"tractor modern pull up and drive by, turn back away and stop, idle shut off hop down",kyles,https://freesound.org/people/kyles/sounds/637886/,CC0,"A 17 s excerpt, faded, made mono, loudness evened out."
+baggage-tractor-3.mp3,"tractor modern pull up and drive by, turn back away and stop, idle shut off hop down",kyles,https://freesound.org/people/kyles/sounds/637886/,CC0,"A 12 s excerpt, faded, made mono, loudness evened out."
+reversing-beeper-1.mp3,reverse alarm truck clean 2.wav,klankbeeld,https://freesound.org/people/klankbeeld/sounds/184001/,CC-BY-4.0,"Faded, made mono, loudness evened out."
+reversing-beeper-2.mp3,Forklift reverse beeping,peridactyloptrix,https://freesound.org/people/peridactyloptrix/sounds/221927/,CC0,"A 7 s excerpt, faded, made mono, loudness evened out."
+other-jet-takeoff-1.mp3,Commercial Jet Takeoff Exterior,ForgeProductions,https://freesound.org/people/ForgeProductions/sounds/868153/,CC0,"Faded in and out, made mono, loudness evened out."
+other-jet-takeoff-2.mp3,Takeoff 5 (Distant),clif_creates,https://freesound.org/people/clif_creates/sounds/251976/,CC0,"Faded in and out, made mono, loudness evened out."
+rattle-bus.mp3,Rattling Bus 3.wav,KandiKlover,https://freesound.org/people/KandiKlover/sounds/640293/,CC-BY-4.0,"Made into a seamless 20 s loop, the low rumble and distant voices filtered out, made mono, loudness evened out."
+rattle-cup-1.mp3,Coffee cup in shaking hand – then put on table.wav,jakobhandersen,https://freesound.org/people/jakobhandersen/sounds/133826/,CC0,"A 2 s excerpt, filtered, faded, made mono."
+rattle-cup-2.mp3,Coffee cup in shaking hand – then put on table.wav,jakobhandersen,https://freesound.org/people/jakobhandersen/sounds/133826/,CC0,"A 3 s excerpt, filtered, faded, made mono."
+rattle-box-1.mp3,hollow-box-shaking.wav,sprokitt66,https://freesound.org/people/sprokitt66/sounds/685968/,CC0,"A 2.5 s excerpt, filtered, faded, made mono."
+rattle-box-2.mp3,hollow-box-shaking.wav,sprokitt66,https://freesound.org/people/sprokitt66/sounds/685968/,CC0,"A 2.5 s excerpt, filtered, faded, made mono."
+engine-start-door.mp3,crj 200 airplane jet engine start,alex36917,https://freesound.org/people/alex36917/sounds/582250/,CC-BY-4.0,"Muffled, blended in slowly from the unmuffled sound, faded out at the end."
+engine-start-muffled.mp3,crj 200 airplane jet engine start,alex36917,https://freesound.org/people/alex36917/sounds/582250/,CC-BY-4.0,"Muffled, faded out at the end."
+engine-start-deep.mp3,crj 200 airplane jet engine start,alex36917,https://freesound.org/people/alex36917/sounds/582250/,CC-BY-4.0,"Muffled, the low end raised, faded out at the end."
+engine-start-deep-door.mp3,crj 200 airplane jet engine start,alex36917,https://freesound.org/people/alex36917/sounds/582250/,CC-BY-4.0,"Muffled, the low end raised, blended in slowly from the unmuffled sound, faded out at the end."
+touchdown-roll.mp3,737 RDU cabin landing,courter,https://freesound.org/people/courter/sounds/447826/,CC0,"A 26 s excerpt (the touchdown and the roll), filtered to take out the cabin's hiss, faded, made mono."
+i-walk-with-ghosts.mp3,I Walk With Ghosts,Scott Buckley,https://www.scottbuckley.com.au/library/i-walk-with-ghosts/,CC-BY-4.0,"Re-encoded to a smaller MP3 (128 kbps), otherwise unchanged."
+undertow.mp3,Undertow,Scott Buckley,https://www.scottbuckley.com.au/library/undertow/,CC-BY-4.0,"Re-encoded to a smaller MP3 (128 kbps), otherwise unchanged."

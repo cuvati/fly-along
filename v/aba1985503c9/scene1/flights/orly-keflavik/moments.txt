@@ -1,0 +1,92 @@
+# Orly–Keflavík's own moments: the lines only this route says (as scene1/moments.txt is
+# Nice–Orly's). The aircraft's procedures and the cruise life pools are shared by every flight; where one
+# of them has a line MOMENT <name>, the moment of that name from here is said in its place, as
+# written below (a route without it says nothing there, or the lines under the mark's ELSE).
+# flight.json names this file (moments). Written as in the screenplay (docs/ARCHITECTURE.md, "The
+# screenplay format"); each block is MOMENT <name>, its lines, END. Draft lines from the build plan
+# (docs/archive/2026-11-09-ice-aurora-build-plan.md, section 4b), adjusted; for Remy's yes in
+# docs/archive/2026-11-09-ice-aurora/stage-c/lines.md.
+#
+# When the aurora shows: the scenery's light (scenery.json) holds night for the cruise's first hour
+# (to about 770 NM to go, flown at about 7.4 NM a minute), then brings the aurora in, easing (half
+# of it by about 600 NM to go, two thirds by 540, nine tenths at the top of descent), so it is named
+# from 560 NM to go, well in (tests/orly-keflavik.test.mjs holds every aurora line to it).
+
+# The cruise, after the cruise checks (aircraft/a320/procedures/cruise.txt), about 1,150 NM out over
+# Normandy: the Channel ahead.
+MOMENT cruise-sights
+CAPTAIN: That's the Channel coming up. England, Scotland, then a lot of sea. | Channel ahead. Then England, Scotland, and a great deal of sea.
+END
+
+# The cruise, from the direct-to until the handover (aircraft/a320/procedures/cruise.txt), each at
+# its place on the route: the last of Scotland (Stornoway, about 630 NM to go), the aurora (560),
+# the cabin's question and the captain's word on the PA, then the Faroes off to the right (abeam at
+# about 425 NM to go, 107 NM off). Life plays in between, as it does while the cruise waits.
+MOMENT cruise-before-handover
+WAITSYS toGo<=640
+CAPTAIN: That's the last of Scotland. Nothing but the North Atlantic for the next hour. | There goes the last of Scotland. North Atlantic all the way from here.
+WAITSYS toGo<=560
+CAPTAIN: There. Up ahead, right of the nose. Northern lights. | Look up, to the right. We've got the aurora tonight.
+PAUSE 40
+SOUND cabin-call
+CABIN: Flight deck, cabin. Passengers on the right are asking if that's the northern lights. | Flight deck, cabin. Row nine wants to know if those are the northern lights.
+CAPTAIN: It is. Tell them to dim the reading lights, best show in the sky. I'll say a word. | They are. Dim the cabin lights for them, would you? I'll say a word.
+PAUSE 20
+ANNOUNCE aurora
+WAITSYS toGo<=460
+CAPTAIN: The Faroes are off to the right somewhere, under all that. | Somewhere off to the right, under that lot, are the Faroes.
+END
+
+# The top of descent (aircraft/a320/procedures/top-of-descent.txt): the captain's readback of the
+# arrival level, with his remark about Keflavík's wind, before the speedbrake.
+MOMENT speedbrake-remark
+CAPTAIN: {^arrivalLevel}, set. Keflavík wind usually has an opinion. Let's see what it is tonight. | {^arrivalLevelShort}, set. Let's see what the Keflavík wind has to say tonight.
+END
+
+# The taxi in (aircraft/a320/procedures/taxi-in.txt), after the captain's word on the taxi: the sky.
+MOMENT taxi-in-remark
+PAUSE 15
+CAPTAIN: Look at that sky. You don't get that at Orly. | Now that's a sky. You don't get that at Orly.
+END
+
+# The cruise life pools (life/cruise.txt). Each moment below is one or more entries of its pool (the
+# entries separated by ---), or a line of one, in its place there. Night all the cruise long, so
+# these hold from the direct-to to the top of descent: the stars, the north, a moonlit sea of cloud.
+
+# Pool cruise: the captain's remarks, the third entry and the last.
+MOMENT cruise-landmark
+  CAPTAIN: Look at all those stars. You never see that many over Paris. | More stars up here than you'd ever see from Paris.
+  ---
+  CAPTAIN: Good moon tonight. You can see the cloud tops for miles. | Lovely moon. Cloud tops all the way to the horizon.
+  ---
+  CAPTAIN: Quiet out here tonight. Just us and the odd airliner going the other way. | Not much company tonight. The odd airliner going the other way, that's all.
+END
+
+MOMENT cruise-countryside
+  CAPTAIN: North all the way tonight. I do like this one. | Long way north tonight. Suits me fine.
+END
+
+# Pool break: the visitor's line in the longer break (over the sea, after the handover).
+MOMENT break-visitor-plans
+  VISITOR: Reykjavík tonight, then back to Paris in the morning. Glamorous life. | Don't mind me. I'll just sit here and look important.
+END
+
+# Pool radio (the first centre's frequency): traffic sent direct to a waypoint of this route.
+MOMENT centre-traffic-direct
+  CENTRE: Bluefin six two four, proceed direct RATSU. | Bluefin six two four, cleared direct RATSU.
+  TRAFFIC: Direct RATSU, Bluefin six two four.
+END
+
+# Pool radio2 (Reykjavík's frequency): traffic asking for a waypoint of this route, and a quiet word
+# from Reykjavík Control about the sky.
+MOMENT centre2-traffic-direct
+  TRAFFIC: Reykjavík, Larkspur five five, any shortcut available? | Reykjavík, Larkspur five five, request direct NASBU.
+  PAUSE 2
+  CENTRE2: Larkspur five five, proceed direct NASBU.
+  TRAFFIC: Direct NASBU, Larkspur five five.
+  ---
+  TRAFFIC: Reykjavík Control, Pinecrest two seven, good evening, flight level three eight zero. | Reykjavík, Pinecrest two seven, good evening, maintaining flight level three eight zero.
+  PAUSE 2
+  CENTRE2: Pinecrest two seven, Reykjavík Control, identified. Northern lights off to your right, if you haven't seen them. | Pinecrest two seven, identified. Have a look out to the right; the aurora's putting on a show.
+  TRAFFIC: Seen them. Lovely. Pinecrest two seven. | We've been watching them for an hour. Thanks, Pinecrest two seven.
+END
