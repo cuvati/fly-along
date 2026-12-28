@@ -33,6 +33,10 @@ import { chartFor, chartFlights, chartModel, pathData, placeLabels, smallLakePoi
 import { postcards, howFlown, wayOfPhase } from './progress.js';
 import { cardPath } from './flights.js';
 import { resolveWeather, weatherCard } from './weather.js';
+import { loadFlight } from './airports.js';
+import { defaultFlight } from './airlines.js';
+import { loadScript, parseScript } from './script.js';
+import { restartLandings } from './screenplay.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -163,6 +167,26 @@ export const CARRY_HERE = 'carry on here';
 // "Nothing fits … yet. Closest: carry on Nice → Paris Orly, 28 min." when the closest is the flight to carry on (its
 // time is from where it restarts, not the flight's own ticket's).
 export const CARRY_CLOSEST = 'carry on';
+// A carried flight's chapter starts (jumps, its jumps.json) with only the restart points the game itself would keep: one
+// whose chapter has had a step added, moved or taken out since it was made is left out when the flight loads
+// (src/screenplay.js restartLandings), and Board then restarts the chapter; so the ticket must not count its minutes
+// from there. That is known only from the screenplay (a jumps.json older than it, or either still in the browser's store
+// after the game was updated), read here only when the flight left (c) was past such a point: the page reads the same
+// files for its Board. read(path): the flight's files; file: its flight.json. The screenplay not coming: as they are
+// (Board says so for itself).
+export async function jumpsThatFit(read, file, jumps, c) {
+  if (!c?.restart || !Array.isArray(jumps?.restarts)) return jumps;
+  try {
+    const text = async (path) => read(path);
+    const [{ flight }, script, airlines, { speakers }] = await Promise.all([
+      loadFlight(text, { jumps: false, scenery: false }), loadScript(text, file),
+      text('airlines.json').then(JSON.parse), text('speakers.json').then(JSON.parse),
+    ]);
+    const vars = defaultFlight(flight, airlines);
+    const { steps, chapters } = parseScript(script, vars, { speakers });
+    return { ...jumps, restarts: jumps.restarts.filter((r) => restartLandings([r], steps, chapters, vars).length > 0) };
+  } catch { return jumps; }
+}
 // The carry-on ticket's HTML. c: the record's carry-on (src/progress.js carryOnOffered: { id, chapter, phase, way }),
 // flight: its flight in the catalogue; minutes: its time left (src/map-list.js carryMinutes; null while its files
 // are read: no time yet); picked: it is the selection (its Board restarts that chapter, and today's weather line
@@ -823,10 +847,11 @@ export function createMap(doc, { flights, places, words, defaultId, loaded, jour
         let remain = null;
         if (carryFlight?.id === f.id) {
           // (A sight passed in the cruise: from its landing, where Board restarts it.)
-          const sight = carrySightOf(jumps, carry, file.phases);
+          const fitting = await jumpsThatFit((path) => text(f, path), file, jumps, carry);
+          const sight = carrySightOf(fitting, carry, file.phases);
           toGo.carry = Number.isFinite(sight?.start?.toGo) ? sight.start.toGo : joinToGo(file, jumps, carry.phase);
-          const own = catalogue.find((x) => x.id === f.id) ?? f;
-          remain = seatMinutes(own, carryMinutes(own, { chapter: carry.chapter, phase: carry.phase, timeline: jumps?.timeline, toGo: toGo.carry, phases: file.phases, sight }), crew);
+          const entry = catalogue.find((x) => x.id === f.id) ?? f;
+          remain = seatMinutes(entry, carryMinutes(entry, { chapter: carry.chapter, phase: carry.phase, timeline: jumps?.timeline, toGo: toGo.carry, phases: file.phases, sight }), crew);
         }
         return { id: f.id, route: file.route, airlineId: file.airlineId, weather: weatherLine(scenery), toGo, remain };
       })),

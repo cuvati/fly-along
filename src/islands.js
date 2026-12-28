@@ -463,6 +463,15 @@ export const OCEAN_BANDS_SMOOTH = Object.freeze(Array.from({ length: 28 }, (_, i
   const share = (x) => (0.94 * x) / 28;
   return Object.freeze([Math.round(108 * (1 - Math.sqrt(share(i + 0.5))) * 10) / 10, Math.round(share(i + 1) * 1000) / 1000]);
 }));
+// The ocean's colour as it is drawn px below the water's edge: bands, the art's (n.oceanBandList); c, the light's
+// colours; tint, the flight's own sea (oceanTint), or null. What stands over the sea is told from it by it
+// (src/cumulus-sea.js).
+export function oceanAt(bands, c, tint, px, mix) {
+  const near = tint ? mix(c.seaNear, tint.colour, tint.amount) : c.seaNear;
+  const far = tint ? mix(c.seaFar, tint.colour, tint.amount * 0.6) : c.seaFar;
+  const band = bands.findLast(([h]) => h >= px);
+  return band ? mix(near, far, band[1]) : near;
+}
 export function oceanArt(make, n, parent, ocean, geo) {
   n.ocean = make('g', {}, parent);
   n.oceanNear = make('rect', { x: -1500, y: geo.horizon, width: 4600, height: 1300 }, n.ocean);

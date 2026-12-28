@@ -73,6 +73,11 @@ export const MOVES_PER_S = 30;
 export const REBUILD_SCALE = 0.035;
 export const REBUILD_ALT = 0.03;
 export const REBUILD_SLIDE = 260;
+// A slide that moves this far in one frame (px: half the windows' reach left of the glass, SEEN_X) is a leap, not a
+// turn: back from a hidden tab or a jump, or a turn through 180° from the rows' own ahead (they wrap). Every street is
+// worked out again at once, as on its first frame: built only where the windows saw from the old slide, worked out
+// again a few a frame, a side of the glass would show part-empty streets filling in.
+export const SLIDE_LEAP = 230;
 // The sun's step for the shadows and the rims: its height in half degrees, its bearing in two degrees.
 export const SUN_STEP = Object.freeze([0.5, 2]);
 export const REBUILDS_A_FRAME = 3;
@@ -93,6 +98,10 @@ export const SHADOW_MOST_KM = 6;
 export const SHADOW_OPACITY = 0.32;
 // A shadow's depth on the glass, at least this share of its width (Remy's "wider shadows", 7 Dec).
 export const SHADOW_DEPTH = 0.3;
+// A shadow is never worked out nearer than this share of its cloud's distance, and no part of it grows past this many
+// times its foot under the cloud (streetArt).
+export const SHADOW_NEAREST = 0.5;
+export const SHADOW_GROW = 2;
 // The light on a cloud (streetArt): its lit share at most LIT_MOST of a heap's size (a shaded side always shows), and
 // coming in between LIT_PX px across (a smaller cloud is its shade: the sunrise's far clouds no bright specks).
 export const LIT_MOST = 0.9;
@@ -120,6 +129,15 @@ export const UNDER_AWAY = 0.35;
 // (The heaps that reach the base: their bottom within this share of their own height of the lowest.)
 export const UNDER_REACH = 0.6;
 export const UNDER_DARK = 0.38;
+// A cloud's body is at least this much lighter (L*, 0 to 100) than the sea drawn behind it (streetColours' behind). Before
+// the sun is up its shade came out as dark as the water the dawn already lights, or darker, over New York's paler shelf
+// above all: with no lit side and no shadow yet, the clouds, the far ones first, read as dark ovals on the water.
+export const BODY_OVER_SEA = 4;
+// (Where the sea behind a cloud is looked for: past its middle, about this high, km.)
+export const BODY_KM = 1.2;
+// (Looked for only while the sun is lower than this, degrees: on New York → Bermuda every body is that much lighter on its
+// own from half a degree under the horizon.)
+export const BODY_SUN_UP = 2;
 // The haze: the share of a cloud's colour lost at z km.
 export const hazeAt = (z) => 0.6 * (1 - Math.exp(-z / 160));
 
@@ -327,24 +345,33 @@ export function streetArt(cfg, st, z, g, pick = null) {
       // longer than a few of its cloud's widths, so out at the side the wide view never draws it as a long line. Its
       // depth on the glass at least a share of its width: seen this flat, a true footprint is a pencil stroke, much
       // narrower than its cloud (the round-2 critic; Remy's "wider shadows").)
+      // (Never seen nearer than half its cloud's distance: a shadow thrown towards us from a cloud on the nearest
+      // street would otherwise be worked out a km or so ahead, thousands of px across and down.)
       const end = (k, size) => {
         const X = c.X + awayX * k;
-        const dd = Math.max(1, dc + awayD * k);
+        const dd = Math.max(1, dc * SHADOW_NEAREST, dc + awayD * k);
         const rx = (g.pxRad * c.w * size * shadowIn) / dd;
         return [across(g, X, dd), lineBelow(g, dd) - y0, rx, Math.max(rx * SHADOW_DEPTH, (g.pyRad * c.w * size * shadowIn * ((g.altKm / dd) + 0.02)) / dd)];
       };
-      const p0 = end(a, 0.52);
-      let p1 = end(b, 0.4 + 0.12 * rW());
-      const len = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
+      // (And no part of it far beyond its cloud's scale: each part no bigger than SHADOW_GROW times its foot, its far
+      // end no further than `most` from its nearer end. Without them the nearest street's shadows, under a sun ahead,
+      // grew to a wedge from the sea up the whole sky (the picture critic, 12 Dec).)
+      const foot = end(0, 0.42);
       const most = wPx * 2.2 * lowKeep;
-      if (len > most) p1 = [p0[0] + ((p1[0] - p0[0]) * most) / len, p0[1] + ((p1[1] - p0[1]) * most) / len, p1[2], p1[3]];
+      const held = ([x, y, rx, ry], from) => {
+        const len = from ? Math.hypot(x - from[0], y - from[1]) : 0;
+        const k = len > most ? most / len : 1;
+        return [from ? from[0] + (x - from[0]) * k : x, from ? from[1] + (y - from[1]) * k : y, Math.min(rx, foot[2] * SHADOW_GROW), Math.min(ry, foot[3] * SHADOW_GROW)];
+      };
+      const p0 = held(end(a, 0.52), null);
+      const p1 = held(end(b, 0.4 + 0.12 * rW()), p0);
       const pm = [(p0[0] + p1[0]) / 2 + (rW() - 0.5) * p0[2] * 0.4, (p0[1] + p1[1]) / 2, p0[2] * (0.8 + 0.3 * rW()), p0[3] * (0.8 + 0.3 * rW())];
       // (One shape, from a foot on the water right under the cloud out to the shadow (his s2): so it reads as its
       // cloud's, never a loose dash beside it. Seen from low down the sea under a cloud shows between them, as it
       // does: a foot drawn up to the cloud's base read as a pedestal under it (the critic, round 2). Each part round,
       // with as many points at every size, so its outline never steps as it grows.)
       const pts = [];
-      for (const [x, y, rx, ry] of [end(0, 0.42), p0, pm, p1]) {
+      for (const [x, y, rx, ry] of [foot, p0, pm, p1]) {
         const n = 14;
         for (let i = 0; i < n; i++) pts.push([x + Math.cos((i * 2 * Math.PI) / n) * rx, y + Math.sin((i * 2 * Math.PI) / n) * ry]);
       }
@@ -502,13 +529,30 @@ const steps = (z, up, on) => {
   return { k, back, risen, dark, low, glow };
 };
 export const colourKey = (z, up, on) => { const t = steps(z, up, on); return `${t.k}|${t.back}|${t.risen}|${t.dark}|${t.low}|${t.glow}`; };
-export function streetColours(c, mix, z, up, on) {
+// How light a colour looks (L*, 0 to 100).
+export function lightness(hex) {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  const y = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return y > 0.008856 ? 116 * Math.cbrt(y) - 16 : 903.3 * y;
+}
+// A cloud's body, taken towards the cloud's own light just as far as it needs to be told from the sea behind it, and not
+// at all where it already is (New York → Bermuda: from twelve minutes or so into the cruise, all of them).
+function overSea(body, light, behind, mix) {
+  const least = lightness(behind) + BODY_OVER_SEA;
+  if (lightness(body) >= least) return body;
+  let [lo, hi] = [0, 1];
+  for (let i = 0; i < 8; i++) { const k = (lo + hi) / 2; if (lightness(mix(body, light, k)) < least) lo = k; else hi = k; }
+  return mix(body, light, hi);
+}
+// behind: the sea's colour behind the clouds there (none: their own colours alone).
+export function streetColours(c, mix, z, up, on, behind = null) {
   const { k, back, risen, dark, low, glow } = steps(z, up, on);
   const haze = c.seaHaze ?? c.sky3;
   const sea = c.seaNear ?? c.sea;
   // (In shade: dark against the low sun, lighter as it climbs and the sky lights the sides we see.)
   // (A little darker and less hazed than before 7 Dec: the body against its lit side, Remy's b2.)
-  const shade = mix(mix(mix(c.cloudShade, sea, back * 0.15), c.cloud, 0.1 * (1 - back)), haze, k * 0.6);
+  const own = mix(mix(mix(c.cloudShade, sea, back * 0.15), c.cloud, 0.1 * (1 - back)), haze, k * 0.6);
+  const shade = behind ? overSea(own, c.cloud, behind, mix) : own;
   return {
     fill: {
       shadow: mix(sea, '#05061A', 0.55),
@@ -612,6 +656,8 @@ export function drawCumulus(art, p, c, h) {
     for (const s of streets) art.rowsGroup.append(art.rows[s.slot].g);
   }
   const stale = [];
+  const leap = Math.abs(q.slide - (art.lastSlide ?? q.slide)) > SLIDE_LEAP;
+  art.lastSlide = q.slide;
   let clouds = 0;
   for (const s of streets) {
     const row = art.rows[s.slot];
@@ -625,7 +671,7 @@ export function drawCumulus(art, p, c, h) {
       continue;
     }
     const b = row.built;
-    const fresh = !b || b.n !== st.n;
+    const fresh = !b || b.n !== st.n || leap;
     const off = fresh ? Infinity : Math.max(Math.abs(Math.log(z / b.z)) / REBUILD_SCALE, Math.abs(q.altKm / b.altKm - 1) / REBUILD_ALT, Math.abs(q.slide - b.slide) / REBUILD_SLIDE, b.sunKey === sunKey ? 0 : 1.01);
     if (fresh) build(art, row, st, z, g, sunKey);
     else if (off > 1) stale.push({ row, st, z, off });
@@ -658,10 +704,11 @@ export function drawCumulus(art, p, c, h) {
     // few km before it is put back, and the climb's and the descent's band of heights), so a row is blended on its own
     // only then.)
     set(row.g, 'opacity', opacity);
-    const key = `${colourKey(z, seen.up, seen.on)}|${c.cloud}|${c.cloudShade}|${c.seaNear}|${c.seaHaze}|${c.sun}`;
+    const behind = h.seaAt && seen.up < BODY_SUN_UP ? h.seaAt(below(g, z, BODY_KM) - edge) : null;
+    const key = `${behind}|${colourKey(z, seen.up, seen.on)}|${c.cloud}|${c.cloudShade}|${c.seaNear}|${c.seaHaze}|${c.sun}`;
     if (key !== row.colourKey) {
       row.colourKey = key;
-      const col = streetColours(c, mix, z, seen.up, seen.on);
+      const col = streetColours(c, mix, z, seen.up, seen.on, behind);
       for (const name of STREET_PATHS) {
         set(row.paths[name], 'fill', col.fill[name]);
         set(row.paths[name], 'fill-opacity', col.strength[name]);

@@ -185,12 +185,15 @@ const reopen = () => {
 const CREW_FLIES_KEY = 'cockpit.crew-flies';
 let crewFlies = false;
 try { crewFlies = localStorage.getItem(CREW_FLIES_KEY) === '1'; } catch { /* not remembered */ }
+// (One reader a flight: its flight.json asked for once.)
+const mapReaders = new Map();
+const mapReader = (f) => mapReaders.get(f.id) ?? mapReaders.set(f.id, flightReader((p) => load(p, 'text'), f.folder)).get(f.id);
 const map = createMap(document, {
   // (The map's flights; a flight in the making joins them only when its link loaded it, so its ticket can Board it.)
   flights: choice.flight.onMap === false ? [...MAP_FLIGHTS, choice.flight] : MAP_FLIGHTS, places: PLACES, words: MAP_WORDS, defaultId: DEFAULT_FLIGHT, loaded: choice.flight, storage: localStore, picked: pickedBy,
   journey: { here: journey.here, visited: journey.visited, flown: flownIds(journey) }, start: road.start, openRoad: progressMode === 'open', record: journey, road,
   carry: carryNow, carryFirst, crew: crewFlies,
-  read: (f, path) => (f ? flightReader((p) => load(p, 'text'), f.folder)(path) : load(path, 'text')),
+  read: (f, path) => (f ? mapReader(f)(path) : load(path, 'text')),
   // (location.replace: picks don't pile up in the history, Back leaves the game as before.)
   onPick: (id, how, { carry = false } = {}) => {
     try { localStorage.setItem(FLIGHT_KEY, id); } catch { /* not remembered */ }

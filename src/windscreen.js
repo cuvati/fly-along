@@ -12,7 +12,7 @@ import { createFramePace } from './frame-pace.js';
 import { airPitch, approachWanted, easeApproach, goAroundPitch } from './attitude.js';
 import { FIRST_PHASE, isPhase, AT_DEPARTURE_STAND, DEPARTURE_GROUND, LEAVING, EN_ROUTE, ARRIVAL, FINAL, AFTER_LANDING } from './phases.js';
 import { taxiLightTarget, followTaxiLight, taxiLightTransform, TAXI_LIGHT_PEAK } from './taxi-light.js';
-import { islandsParams, islandsAmounts, followGlints, drawIslands, GLINT_MAX_STEP, seaDip, oceanTint, sunPathInSight, SUN_PATH_LIFT } from './islands.js';
+import { islandsParams, islandsAmounts, followGlints, drawIslands, oceanAt, GLINT_MAX_STEP, seaDip, oceanTint, sunPathInSight, SUN_PATH_LIFT } from './islands.js';
 import { cumulusParams, drawCumulus } from './cumulus-sea.js';
 import { drawSeaWaves, wavesShown } from './sea-waves.js';
 import { departureCityAt, ridgeDrawn } from './departure-city.js';
@@ -2317,10 +2317,16 @@ export function sceneParams(view, state) {
   // the sea's colour over the shelf. Its cumulus stand for the climb's own small clouds, seen side on.
   if (sc.cumulus) {
     // (The rows' slide: our turns since the picture's heading, wrapped to the nearest turn, so the rows' own ahead is
-    // never far off the glass after the taxi's and the climb's turns; a turn through 180° from it lays them out again.)
+    // never far off the glass after the taxi's and the climb's turns; a turn through 180° from it lays them out again.
+    // The turns no frame drew taken in too (the model's rowsTurned): left out, after a turn in a hidden tab or across
+    // a jump the rows' own ahead stood tens of degrees off the nose, and every shadow and lit side leaned one way
+    // against the sun drawn (Remy's trial flight, 11 Dec). Taken in only then, when the picture is new anyway. Only
+    // with the sun drawn where it really is (a scenery with sun: "real", from the heading every frame): a fixed sun
+    // moves by the turns drawn alone (OFFSET_LAYERS), and so the rows go with it.)
+    const rowsShift = sc.sun && Number.isFinite(view.rowsTurned) ? -view.rowsTurned * PAN_PER_DEG : p.cloudShift;
     // (The height and the distance to go led on between the systems' steps, as the scene model has them: the streets
     // move every frame, not in a tick's steps of 1 to 2 px.)
-    p.cumulusSea = cumulusParams(sc.cumulus, { airborne: Boolean(state.airborne), alt: Number.isFinite(view.altLed) ? view.altLed : alt, toGo: Number.isFinite(view.toGoLed) ? view.toGoLed : Number.isFinite(view.woodsToGo) ? view.woodsToGo : distanceToGo(state), slide: wrapTo(p.cloudShift + TURN_PX / 2, TURN_PX) - TURN_PX / 2 });
+    p.cumulusSea = cumulusParams(sc.cumulus, { airborne: Boolean(state.airborne), alt: Number.isFinite(view.altLed) ? view.altLed : alt, toGo: Number.isFinite(view.toGoLed) ? view.toGoLed : Number.isFinite(view.woodsToGo) ? view.woodsToGo : distanceToGo(state), slide: wrapTo(rowsShift + TURN_PX / 2, TURN_PX) - TURN_PX / 2 });
     p.cumulusVisible = 0;
   }
   // (On the same distance as the cumulus: a direct-to never steps the sea's colour.)
@@ -2848,6 +2854,9 @@ export function createSceneModel({ keepTargets = false, touchdown = null } = {})
   const ownHeading = createScreenHeading();
   let heading = null;
   let turned = 0;
+  // The turns no frame drew (a hidden tab, a jump: `turned` leaves them out), added up: the dawn sea's cumulus rows
+  // take them in, so their own ahead stays where a flight watched all the way has it, near the nose (sceneParams).
+  let missedTurn = 0;
   let lining = false;
   let bank = null;
   // Where the sun, the mountains and the sea are drawn in the air (px), moved only by turning.
@@ -2984,7 +2993,7 @@ export function createSceneModel({ keepTargets = false, touchdown = null } = {})
       else if (!headingJumped) {
         turnStep = drawn.turned;
         turned += turnStep;
-      }
+      } else missedTurn += wrap180(drawn.heading - heading);
       heading = drawn.heading;
       bank = followBank(bank, state.airborne ? Number(state.bank) || 0 : 0, d);
       const sysM = Math.max(0, Number(state.taxiM) || 0);
@@ -3203,7 +3212,7 @@ export function createSceneModel({ keepTargets = false, touchdown = null } = {})
           }
         }
       }
-      const p = sceneParams({ ...view, ...(lightTod === null ? {} : { lightTod }), ...(sunBearingShown === null ? {} : { sunBearing: sunBearingShown }), ...(sunHeightShown === null ? {} : { sunHeight: sunHeightShown }), taxiM, rollDistance, ...(runwayFlown === null ? {} : { runwayFlown }), below: { ...below }, floorPhase, ceilingPhase, climbPhase, fieldPhase, heading, turned, bank, todSince, descending, configured, woodsToGo, weatherToGo, altLed, toGoLed, ...posLed, glintT: glintShown, sightT, unseenT, unseenEndT, ...(cruiseT === null ? {} : { cruiseT }), ...(cruiseEndT === null ? {} : { cruiseEndT }), ...(cruiseNight === null ? {} : { cruiseNight }), ...landed, ...arrival }, state);
+      const p = sceneParams({ ...view, ...(lightTod === null ? {} : { lightTod }), ...(sunBearingShown === null ? {} : { sunBearing: sunBearingShown }), ...(sunHeightShown === null ? {} : { sunHeight: sunHeightShown }), taxiM, rollDistance, ...(runwayFlown === null ? {} : { runwayFlown }), below: { ...below }, floorPhase, ceilingPhase, climbPhase, fieldPhase, heading, turned, rowsTurned: turned + missedTurn, bank, todSince, descending, configured, woodsToGo, weatherToGo, altLed, toGoLed, ...posLed, glintT: glintShown, sightT, unseenT, unseenEndT, ...(cruiseT === null ? {} : { cruiseT }), ...(cruiseEndT === null ? {} : { cruiseEndT }), ...(cruiseNight === null ? {} : { cruiseNight }), ...landed, ...arrival }, state);
       Object.assign(p, { altLed, drawClock }, posLed);
       // (France's woods' share, eased: a direct-to steps the distance to go by miles at once, and with it their
       // share by a few hundredths; they follow at WOODS_EASE a second, at once after a jump.)
@@ -6060,7 +6069,7 @@ export function createWindscreen(container, { side: sideBox = null, sideHeld = (
     // The city of lights round the departure, over the ocean (src/departure-city.js).
     if (n.depCity) drawDepartureCity(n, p, c, state, { set, show, views });
     // The dawn sea's cumulus in rows and their shadows (src/cumulus-sea.js), over the ocean drawn just now.
-    if (n.cumulusSea) drawCumulus(n.cumulusSea, p, c, { set, show, mix: mixColor });
+    if (n.cumulusSea) drawCumulus(n.cumulusSea, p, c, { set, show, mix: mixColor, seaAt: n.oceanBandList ? (px) => oceanAt(n.oceanBandList, c, p.oceanTint, px, mixColor) : null });
     // Ilulissat's icefjord (src/icefjord.js): the bay of icebergs on the arrival.
     drawIcefjord(n, p, c, amount, { set, show, mix: mixColor, R, cx: CX, horizon: HORIZON, ...(skyShown ? { skyAt } : {}) });
     // The autumn valley (src/valley.js).
