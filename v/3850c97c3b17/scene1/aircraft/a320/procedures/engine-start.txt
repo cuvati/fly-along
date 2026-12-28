@@ -1,0 +1,22 @@
+CHAPTER start Engine start
+# Where a jump or a skip starts this chapter: the flight's jumps.json (tools/make-jumps.mjs).
+CAPTAIN: Mode selector to start, please. | Engine mode selector, start.
+WAIT engmode=start
+CAPTAIN: Starting engine two. Master two on.
+WAIT master2=on
+WAITSYS eng2.stable
+CAPTAIN: Engine two stabilised. Master one.
+WAIT master1=on
+# The PTU is inhibited during the first engine start and barks during the second.
+WAITSYS eng1.n2>=25
+SOUND ptu-bark
+WAITSYS eng1.stable
+CAPTAIN: Both stable.
+LOOP departure-ambience off
+LOOP tug off
+GROUNDCREW: Pushback complete. Set parking brake.
+SET parkbrake=set
+CAPTAIN: Parking brake set.
+GROUNDCREW: Disconnecting. Salute on your left. Have a good flight.
+CAPTAIN: Thanks, goodbye.
+

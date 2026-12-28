@@ -1,0 +1,35 @@
+# The landing: the minimum, the aircraft's height calls through the flare, retard at 20 ft, and the
+# roll-out with your callouts (space, like the take-off's). Reverse to idle at seventy knots.
+CHAPTER landing Landing
+# Where a jump or a skip starts this chapter: the flight's jumps.json (tools/make-jumps.mjs).
+WAITSYS altitude<=@arrival.decisionAltitude
+AIRCRAFT: Minimum.
+CAPTAIN: Landing.
+WAITSYS radioAlt<=50
+AIRCRAFT: Fifty.
+WAITSYS radioAlt<=40
+AIRCRAFT: Forty.
+WAITSYS radioAlt<=30
+AIRCRAFT: Thirty.
+WAITSYS radioAlt<=20
+AIRCRAFT: Twenty.
+AIRCRAFT: Retard.
+SET thrust=idle
+SET controls.athr=off
+WAITSYS radioAlt<=10
+AIRCRAFT: Ten.
+WAITSYS touchdown
+SET thrust=rev
+# Each callout's moment passes (missed, and nothing said) if it never comes in time, like the
+# spoilers when they weren't armed, or once we're down to taxi speed.
+CALLOUT spoilers spoilersOut within=5 until=speed<=25 Spoilers
+CALLOUT reverse rev within=5 until=speed<=25 Reverse green
+CALLOUT decel decel within=10 until=speed<=25 Decel
+CALLOUT seventy speed<=70 until=speed<=25 Seventy knots
+SET thrust=revidle
+CAPTAIN: Idle reverse. | Reverse idle.
+WAITSYS speed<=40
+SET thrust=idle
+WAITSYS speed<=25
+CAPTAIN: Nicely done. Welcome to {destinationCity}. | And that's {destinationCity}. Thank you.
+

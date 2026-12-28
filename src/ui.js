@@ -720,6 +720,7 @@ export function createUi(doc, { flight, places = {}, speakers = {}, aircraft = n
   // first: the quiet line under it, on a first flight's first radio call (src/first-flight.js), or ''.
   function prompt(kind, text, first = '') {
     $('prompt').hidden = !kind;
+    $('radio').classList.toggle('asks', Boolean(kind)); // the card can be pressed (src/answer.js)
     if (!kind) return;
     $('prompt-kind').textContent = PROMPTS[kind];
     $('prompt-text').textContent = `“${text}”`;

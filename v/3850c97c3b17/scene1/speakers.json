@@ -1,0 +1,26 @@
+{
+  "about": "Every speaker the flight can have, by the id the screenplay and the announcements use. kind: what it is (src/speakers.js lists the kinds; an atc speaker answers a radio call after 2 to 5 s). effect: the sound chain its voice goes through (src/audio.js). name: what the subtitles and the crew picker show ({slots} from flight.json). voice: the cast role whose voice it borrows, for a speaker without a role of its own.",
+  "speakers": {
+    "CAPTAIN": { "kind": "crew", "effect": "dry", "name": "Captain" },
+    "FO": { "kind": "crew", "effect": "dry", "name": "First officer" },
+    "DEPGROUND": { "kind": "atc", "effect": "radio", "name": "{groundName}" },
+    "DEPTOWER": { "kind": "atc", "effect": "radio", "name": "{towerName}" },
+    "GROUNDCREW": { "kind": "groundcrew", "effect": "intercom", "name": "Ground crew" },
+    "CABIN": { "kind": "cabin", "effect": "interphone", "name": "Cabin crew" },
+    "CABIN2": { "kind": "cabin", "effect": "interphone", "name": "Second cabin crew" },
+    "DEPARTURE": { "kind": "atc", "effect": "radio", "name": "{departureName}" },
+    "CENTRE": { "kind": "atc", "effect": "radio", "name": "{centre.name}" },
+    "CENTRE2": { "kind": "atc", "effect": "radio", "name": "{centre2.name}" },
+    "TRAFFIC": { "kind": "traffic", "effect": "traffic", "name": "Other traffic" },
+    "CAPTAINPA": { "kind": "pa", "effect": "pa", "name": "Captain, to the cabin", "voice": "CAPTAIN" },
+    "FOPA": { "kind": "pa", "effect": "pa", "name": "First officer, to the cabin", "voice": "FO" },
+    "CABINPA": { "kind": "pa", "effect": "pa", "name": "Cabin crew, to the cabin", "voice": "CABIN" },
+    "CABINPA2": { "kind": "pa", "effect": "pa", "name": "Second cabin crew, to the cabin", "voice": "CABIN2" },
+    "VISITOR": { "kind": "visitor", "effect": "dry", "name": "Cabin crew", "voice": "CABIN" },
+    "ATIS": { "kind": "atis", "effect": "traffic", "name": "{arrival.spoken} ATIS" },
+    "APPROACH": { "kind": "atc", "effect": "radio", "name": "{arrival.approachName}" },
+    "ARRTOWER": { "kind": "atc", "effect": "radio", "name": "{arrival.towerName}" },
+    "ARRGROUND": { "kind": "atc", "effect": "radio", "name": "{arrival.groundName}" },
+    "AIRCRAFT": { "kind": "aircraft", "effect": "cockpit-speaker", "name": "Aircraft" }
+  }
+}

@@ -1,0 +1,94 @@
+# The approach: a vector off the route (heading 280, a left turn from the track to NEVRA, 326),
+# then cleared for the ILS: LOC armed under HDG, slowing down with the flaps on the way to NEVRA;
+# the localiser captured near NEVRA turns us onto the final course. Then the Tower, the glide
+# slope near LIMAK, gear and landing flaps by about 5 NM, the landing checklist and the clearance.
+# The aircraft calls the heights; the autopilot comes out at about 700 ft. After flaps one, MOMENT approach-remark: the route's word on the way in (Montreal–New York's city ahead, Nice–Innsbruck's valley; the others have none). After the Tower's "continue approach", before "Gear down", MOMENT final-remark: the route's word on the final (Nice–Innsbruck's town; the others none; the gear waits for 6.5 NM whatever it says).
+CHAPTER approach Approach
+# Where a jump or a skip starts this chapter: the flight's jumps.json (tools/make-jumps.mjs).
+WAITSYS toGo<=33
+APPROACH: {callsign}, turn {arrival.vector.turn} heading {arrival.vector.spoken}, vectors for the ILS runway {arrival.runwaySpoken}. | {callsign}, {arrival.vector.turn} heading {arrival.vector.spoken}, vectors ILS {arrival.runwaySpoken}.
+COVER 30
+RADIO: {^arrival.vector.turn} heading {arrival.vector.spoken}, {callsign}.
+SET selectedHeading={arrival.vector.heading}
+SET selectedTurn={arrival.vector.turn}
+CAPTAIN: Heading {arrival.vector.spoken}. | {^arrival.vector.spoken}, set.
+WAITSYS toGo<=24
+APPROACH: {callsign}, cleared ILS approach runway {arrival.runwaySpoken}, report established. | {callsign}, cleared ILS runway {arrival.runwaySpoken}, report established.
+COVER 30
+RADIO: Cleared ILS approach runway {arrival.runwaySpoken}, wilco, {callsign}.
+SET controls.appr=on
+SET thrust=speed
+SET targetSpeed=210
+CAPTAIN: Approach mode armed. Slowing down. | Approach armed. Speed two ten.
+WAITSYS speed<=215
+CAPTAIN: Flaps one.
+COVER 60
+WAIT flaps=1
+SET targetSpeed=180
+MOMENT approach-remark
+WAITSYS toGo<=13
+CAPTAIN: Flaps two.
+COVER 30
+WAIT flaps=2
+SET targetSpeed=160
+WAITSYS locCaptured
+CAPTAIN: Localiser captured. | Localiser.
+# The glide slope comes down to meet us near LIMAK (we're level at 3,000 ft, below it until then).
+WAITSYS gsDev>=-0.3
+SET onGlide=true
+CAPTAIN: Glide slope. | Glide slope captured.
+COVER 30
+RADIO: {arrival.approachName}, {callsign}, established ILS runway {arrival.runwaySpoken}.
+APPROACH: {callsign}, contact {arrival.towerName} {arrival.towerFreq}, goodbye. | WHEN arrival.service!=afis {callsign}, contact Tower {arrival.towerFreq}. {^arrival.goodbye}.
+COVER 30
+RADIO: {arrival.towerFreq}, {callsign}, goodbye.
+COVER 30
+WAIT freq={arrival.towerFreq}
+COVER 30
+RADIO: {arrival.towerName}, {callsign}, established ILS runway {arrival.runwaySpoken}.
+# At an AFIS field (arrival.service afis: Ilulissat) the runway and the wind, not clearances.
+WHEN arrival.service!=afis ARRTOWER: {callsign}, {arrival.towerName}, {arrival.hello}. Continue approach runway {arrival.runwaySpoken}, number two. | {callsign}, {arrival.towerName}, {arrival.hello}. Continue approach, you're number two.
+WHEN arrival.service=afis ARRTOWER: {callsign}, {arrival.towerName}, {arrival.hello}. Runway {arrival.runwaySpoken} in use, no reported traffic.
+COVER 30
+WHEN arrival.service!=afis RADIO: Continue approach, {callsign}.
+WHEN arrival.service=afis RADIO: Runway {arrival.runwaySpoken}, {callsign}.
+MOMENT final-remark
+WAITSYS toGo<=6.5
+CAPTAIN: Gear down.
+COVER 20
+WAIT gear=down
+CAPTAIN: Flaps three.
+COVER 20
+WAIT flaps=3
+SET targetSpeed=150
+CAPTAIN: Arm the spoilers, please. | Spoilers, please.
+COVER 20
+WAIT spoilers=armed
+WAITSYS toGo<=5.5
+CAPTAIN: Flaps full.
+COVER 20
+WAIT flaps=full
+SET targetSpeed={arrival.vapp}
+CAPTAIN: Landing checklist.
+COVER 20
+CHECK landing
+COVER 20
+YOU: Landing checklist complete.
+WAITSYS toGo<=4.5
+WHEN arrival.service!=afis ARRTOWER: {callsign}, wind {arrival.wind}, runway {arrival.runwaySpoken}, cleared to land. | {callsign}, runway {arrival.runwaySpoken}, cleared to land, wind {arrival.wind}.
+WHEN arrival.service=afis ARRTOWER: {callsign}, runway {arrival.runwaySpoken} free, wind {arrival.wind}, land at your discretion.
+COVER 20
+WHEN arrival.service!=afis RADIO: Runway {arrival.runwaySpoken}, cleared to land, {callsign}.
+WHEN arrival.service=afis RADIO: Landing runway {arrival.runwaySpoken}, {callsign}.
+WHEN arrival.service!=afis CAPTAIN: Cleared to land. | Cleared to land. Lovely.
+WHEN arrival.service=afis CAPTAIN: Runway's free. | Runway's free. Lovely.
+WAITSYS radioAlt<=1000
+AIRCRAFT: One thousand.
+CAPTAIN: Stable. | Stable. Continue.
+WAITSYS radioAlt<=700
+CAPTAIN: Autopilot off. | Autopilot coming out.
+SET controls.ap1=off
+SOUND ap-disconnect
+WAITSYS radioAlt<=500
+AIRCRAFT: Five hundred.
+

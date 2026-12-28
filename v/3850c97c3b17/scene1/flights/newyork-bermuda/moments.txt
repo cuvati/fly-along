@@ -1,0 +1,51 @@
+# New York–Bermuda's own moments: the lines only this route says (as scene1/moments.txt is
+# Nice–Orly's). The aircraft's procedures and the cruise life pools are shared by every flight; where one
+# of them has a line MOMENT <name>, the moment of that name from here is said in its place, as
+# written below (a route without it says nothing there). flight.json names this file (moments).
+# Written as in the screenplay (docs/ARCHITECTURE.md, "The screenplay format"); each block is
+# MOMENT <name>, its lines, END. Remy's picks of 6 Dec 2026 (at the desk, his form), word for word
+# from docs/2026-12-06-bermuda-stage4-lines/README.md, "Remy's picks": the radio going quiet (part 2,
+# 2a), the first sight of the island (6a) and the runway crossing (part 1, item 2, draft b).
+# The facts behind them: docs/flight-facts.md, "The quiet middle", "Stage 4, the lines".
+
+# The cruise, before the handover to New York Center's radar round Bermuda (185 NM to go): past
+# about 470 NM to go the ordinary radio is out of reach of the coast. The captain says so, and from
+# his line the radio's life (other aircraft, the controller to others) stops: only the crew's and
+# the cabin's life and the chop are left. The handover's LIFE line (procedures/cruise.txt) brings
+# the radio back, on the second centre's frequency. Before his line the life is as on any flight,
+# except that near 470 NM a scene of the crew's, the cabin's or the radio's (not the chop) that could
+# not be over by 470 NM is not started (ontime: the runner's estimate), so none holds his line back:
+# a crew or cabin scene plays after the line instead, a radio one not at all. The chop comes and goes
+# as ever (one already under way at 470 NM would still delay the line until it is over).
+MOMENT cruise-before-handover
+WAITSYS toGo<=470 ontime=cruise,atc,radio
+CAPTAIN: That's the last of the chatter for a while. Out of range of the coast. | Quiet now. We're past where the radio reaches; it's all messages on a screen from here.
+LIFE cruise turbulence
+END
+
+# The descent (aircraft/a320/procedures/descent.txt), after the cabin is secure for landing (about
+# 13,000 ft), before the slowing at 11,500 ft: the island, low and green ahead, at about 45 NM to go,
+# still above 10,000 ft.
+MOMENT descent-remark
+WAITSYS toGo<=45
+CAPTAIN: There it is. Bermuda, just left of the nose. | Land ahead. Small, green, and exactly where they said.
+END
+
+# The taxi in (aircraft/a320/procedures/taxi-in.txt): the route from Alpha turns left onto Bravo
+# (the route's third leg, from 2,598 m) and crosses the runway in use. That leg is marked crosses in
+# flight.json, so from the moment the taxi in starts the captain holds short of the runway (90 m from
+# its centreline) until the crossing is read back (SET runwayCrossing=cleared), however late the
+# screenplay is. Ground clears it near the end of Alpha, about 700 m before the turn onto Bravo, and
+# the readback's cover is short (6 s), so even with you away at x4 he never has to stop (Remy's "no
+# stop"). The captain's look both ways waits until he has turned onto Bravo and faces the runway
+# (about 2,625 m: past the 34-degree turn, before the holding position at about 2,705 m); nothing
+# else on the taxi is said before the stand, so it holds nothing back.
+MOMENT taxi-in-crossing
+WAITSYS taxiM>=1900
+ARRGROUND: {callsign}, cross runway {arrival.runwaySpoken}. | {callsign}, cross runway {arrival.runwaySpoken}, continue on Bravo to the apron.
+COVER 6
+RADIO: Cross runway {arrival.runwaySpoken}, {callsign}. | Crossing {arrival.runwaySpoken}, {callsign}.
+SET runwayCrossing=cleared
+WAITSYS taxiM>=2625
+CAPTAIN: Cleared to cross. Clear left, clear right. | Crossing. Nothing on final, nothing on the runway.
+END

@@ -1,0 +1,313 @@
+{
+  "airlineId": "corniche",
+  "flightNo": "412",
+  "from": "Nice",
+  "to": "Paris Orly",
+  "destination": "Paris Orly",
+  "destinationCity": "Paris",
+  "departureAirport": "LFMN",
+  "arrivalAirport": "LFPO",
+  "aircraft": "a320",
+  "jumps": "jumps.json",
+  "scenery": "scenery.json",
+  "departs": { "date": "2026-11-13", "time": "07:05", "utcOffset": 1 },
+  "flightTimeWords": "one hour and fifteen minutes",
+  "destinationTemp": "sixteen degrees",
+  "dayPart": "morning",
+  "gateLight": "dark",
+  "dayRest": "day",
+  "cabinHello": "bonjour",
+  "timeChange": "There's no time change today, so your watches are fine as they are.",
+  "stand": "12",
+  "runway": "04 right",
+  "weather": "Wind 050 at 6 knots, CAVOK, 18 °C, QNH 1018",
+  "wind": "050 degrees, 6 knots",
+  "qnh": 1018,
+  "fuel": "6,400",
+  "flex": 58,
+  "v1": 136,
+  "vr": 139,
+  "v2": 143,
+  "towerFreq": "118.700",
+  "towerName": "Nice Tower",
+  "groundName": "Nice Ground",
+  "atisLetter": "Alpha",
+  "pushbackFacing": "south",
+  "taxiOutClearance": "via Uniform, cross runway 04 left",
+  "departureFreq": "130.825",
+  "departureName": "Nice Departure",
+  "initialAltitude": 6000,
+  "initialAltitudeSpoken": "six thousand",
+  "departureVector": {
+    "heading": 270,
+    "turn": "left",
+    "spoken": "two seven zero"
+  },
+  "departureDirect": "GRESI",
+  "centre": {
+    "name": "Marseille Control",
+    "short": "Marseille",
+    "freq": "133.300",
+    "direct": "AUXER",
+    "hello": "bonjour"
+  },
+  "centre2": {
+    "name": "Paris Control",
+    "short": "Paris",
+    "freq": "128.300",
+    "hello": "bonjour",
+    "goodbye": "au revoir"
+  },
+  "descentLevel": "flight level two one zero",
+  "descentLevelFeet": 21000,
+  "arrivalLevel": "flight level one hundred",
+  "arrivalLevelFeet": 10000,
+  "arrivalLevelShort": "one hundred",
+  "transitionAltitude": 5000,
+  "firstLevel": "flight level two hundred",
+  "firstLevelFeet": 20000,
+  "cruiseLevel": "flight level three six zero",
+  "cruiseFeet": 36000,
+  "fuelKg": 6400,
+  "zfwKg": 60000,
+  "todToGo": 110,
+  "handoverToGo": 213,
+  "route": [
+    {
+      "name": "LFMN",
+      "lat": 43.6584,
+      "lon": 7.2159,
+      "kind": "airport"
+    },
+    {
+      "name": "D04R",
+      "lat": 43.7074,
+      "lon": 7.28138,
+      "kind": "fix"
+    },
+    {
+      "name": "SISTE",
+      "lat": 44.2,
+      "lon": 5.95,
+      "kind": "fix"
+    },
+    {
+      "name": "GRESI",
+      "lat": 45.05,
+      "lon": 5.4,
+      "kind": "fix"
+    },
+    {
+      "name": "BOURG",
+      "lat": 46.05,
+      "lon": 5.25,
+      "kind": "fix"
+    },
+    {
+      "name": "DIJOO",
+      "lat": 47.1,
+      "lon": 5.2,
+      "kind": "fix"
+    },
+    {
+      "name": "AUXER",
+      "lat": 47.9,
+      "lon": 3.75,
+      "kind": "fix"
+    },
+    {
+      "name": "SENSO",
+      "lat": 48.3,
+      "lon": 3.15,
+      "kind": "fix"
+    },
+    {
+      "name": "LFPO",
+      "lat": 48.7233,
+      "lon": 2.3795,
+      "kind": "airport"
+    }
+  ],
+  "airports": [
+    {
+      "name": "LFLL",
+      "lat": 45.7256,
+      "lon": 5.0811
+    },
+    {
+      "name": "LFSD",
+      "lat": 47.2689,
+      "lon": 5.0839
+    },
+    {
+      "name": "LFLS",
+      "lat": 45.3631,
+      "lon": 5.3294
+    },
+    {
+      "name": "LFLC",
+      "lat": 45.7867,
+      "lon": 3.17
+    },
+    {
+      "name": "LFPO",
+      "lat": 48.7233,
+      "lon": 2.3795
+    }
+  ],
+  "arrival": {
+    "runway": "25",
+    "runwaySpoken": "two five",
+    "spoken": "Orly",
+    "runwayHeading": 254.6,
+    "threshold": {
+      "lat": 48.7264,
+      "lon": 2.3964
+    },
+    "elevation": 291,
+    "ils": {
+      "id": "OLW",
+      "freq": "110.300"
+    },
+    "finalCourse": 253,
+    "glideSlope": 3,
+    "decisionAltitude": 490,
+    "atisFreq": "131.350",
+    "atisLetter": "Kilo",
+    "atisTime": "zero six three zero",
+    "wind": "two four zero degrees, eight knots",
+    "atisWeather": "Visibility more than ten kilometres. Broken cloud at six thousand feet. Temperature one six, dew point eight.",
+    "temperature": 16,
+    "approachName": "Orly Approach",
+    "approachFreq": "124.450",
+    "towerFreq": "118.700",
+    "towerName": "Orly Tower",
+    "groundFreq": "121.700",
+    "groundName": "Orly Ground",
+    "hello": "bonjour",
+    "goodbye": "bonne journée",
+    "brightSide": "the sun's out",
+    "transitionLevel": 60,
+    "transitionLevelFeet": 6000,
+    "transitionLevelSpoken": "six zero",
+    "entry": {
+      "name": "SENSO",
+      "lat": 48.3,
+      "lon": 3.15
+    },
+    "vector": {
+      "heading": 280,
+      "turn": "left",
+      "spoken": "two eight zero"
+    },
+    "intermediate": {
+      "name": "NEVRA"
+    },
+    "faf": {
+      "name": "LIMAK",
+      "lat": 48.7635,
+      "lon": 2.599,
+      "altitude": 3000,
+      "altitudeSpoken": "three thousand",
+      "distance": 8.3
+    },
+    "vapp": 135,
+    "goAround": {
+      "turn": "left",
+      "turnAt": "seven hundred",
+      "climbTo": "two thousand"
+    },
+    "stand": "F18",
+    "standSpoken": "Foxtrot one eight",
+    "exitSpoken": "Whiskey three five",
+    "ground": {
+      "holdShort": "W1",
+      "route": "Whiskey one, Whiskey one four",
+      "routeAnd": "Whiskey one and Whiskey one four",
+      "routeShort": "Whiskey one, then one four"
+    },
+    "taxiIn": [
+      {
+        "taxiway": "W35",
+        "turn": "right",
+        "length": 450
+      },
+      {
+        "taxiway": "W1",
+        "turn": "left",
+        "length": 1090
+      },
+      {
+        "taxiway": "W14",
+        "turn": "right",
+        "length": 220
+      },
+      {
+        "taxiway": "F18",
+        "turn": "straight",
+        "length": 120
+      }
+    ]
+  },
+  "taxiOut": [
+    {
+      "taxiway": "C",
+      "turn": "left",
+      "angle": 46,
+      "length": 280
+    },
+    {
+      "taxiway": "C1",
+      "turn": "straight",
+      "length": 120
+    },
+    {
+      "taxiway": "U",
+      "turn": "right",
+      "length": 1300
+    },
+    {
+      "taxiway": "W3",
+      "turn": "left",
+      "length": 160
+    }
+  ],
+  "phases": {
+    "gate": "cold-and-dark",
+    "beforestart": "before-start",
+    "pushback": "pushback",
+    "start": "engine-start",
+    "taxi": "taxi-out",
+    "takeoff": "takeoff",
+    "climb": "climb",
+    "cruise": "cruise",
+    "tod": "top-of-descent",
+    "descent": "descent",
+    "approach": "approach",
+    "landing": "landing",
+    "taxiin": "taxi-in",
+    "orlygate": "arrival-gate"
+  },
+  "script": [
+    "aircraft/a320/procedures/cold-and-dark.txt",
+    "aircraft/a320/procedures/before-start.txt",
+    "aircraft/a320/procedures/pushback.txt",
+    "aircraft/a320/procedures/engine-start.txt",
+    "aircraft/a320/procedures/taxi-out.txt",
+    "aircraft/a320/procedures/takeoff.txt",
+    "aircraft/a320/procedures/climb.txt",
+    "aircraft/a320/procedures/cruise.txt",
+    "aircraft/a320/procedures/top-of-descent.txt",
+    "aircraft/a320/procedures/descent.txt",
+    "aircraft/a320/procedures/approach.txt",
+    "aircraft/a320/procedures/landing.txt",
+    "aircraft/a320/procedures/taxi-in.txt",
+    "aircraft/a320/procedures/arrival-gate.txt",
+    "life/cruise.txt",
+    "aircraft/a320/checklists.txt"
+  ],
+  "moments": "moments.txt",
+  "sights": [
+    { "about": "The Alps and Mont Blanc off to the right, as the cabin asks about them (never named on screen: Skip ahead lands about a minute before)", "moment": "cruise-sights" }
+  ]
+}

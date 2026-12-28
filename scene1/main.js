@@ -60,6 +60,7 @@ import { fetchFile } from '../src/fetch-again.js';
 import { createPerfMonitor } from '../src/perf-overlay.js';
 import { createFramePace } from '../src/frame-pace.js';
 import { createChecklistCard } from '../src/checklist-card.js';
+import { ANSWER_WAITS, createAnswer, createCardPress } from '../src/answer.js';
 import { isFirstFlight, createFirstLines } from '../src/first-flight.js';
 import { devMode, createEventLog, collapseRepeats, summariseSystems, clockText, sceneEvent, pageText, drawCockpit, createNoteBox, createNotePause, NOTES_URL, RECENT_SECONDS } from '../src/playtest-notes.js';
 
@@ -1469,8 +1470,15 @@ function drawScreens(dt, track) {
 // In the stacked layout the page scrolls, so the arrows and space are only taken when they are
 // wanted: the arrows while the captain is waiting for the radio, space while something waits on it.
 const ARROWS = { ArrowUp: 'inner+', ArrowDown: 'inner-', ArrowLeft: 'outer-', ArrowRight: 'outer+' };
-const SPACE_WAITS = ['confirm', 'callout', 'ptt'];
 let hinted = null; // the control the captain is waiting for, if any
+// The captain's card, pressed (a finger, a pen, the mouse), answers as Space does: one path for both (src/answer.js).
+const answer = createAnswer({ ui, runner: () => runner, log: logEvent });
+const promptBox = document.getElementById('prompt');
+createCardPress(document.getElementById('radio'), {
+  win: window, answer, menuClick,
+  game: () => ({ started, finished, paused, noteOpen: Boolean(noteBox?.isOpen()), crewFlies, kind: runner?.waitingFor()?.kind, shown: !promptBox.hidden }),
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden) answer.away(); });
 addEventListener('keydown', (e) => {
   if (noteBox?.isOpen()) return; // the playtest note's box is open: the game hears no keys
   if (e.code !== 'Escape') wakeAudio();
@@ -1488,6 +1496,7 @@ addEventListener('keydown', (e) => {
   if (e.code === 'Escape') {
     paused = !paused;
     ui.paused(paused);
+    if (paused && answer.heldBy() === 'card') answer.away();
     if (paused) { setRate(1); showTime(); audio.suspend(); } // the pause screen puts the flight back to ×1
     else { audio.resume(); clock.reset(); }
     return;
@@ -1501,28 +1510,20 @@ addEventListener('keydown', (e) => {
     return;
   }
   if (e.code !== 'Space' || paused) return;
-  if (stacked.matches && !SPACE_WAITS.includes(runner.waitingFor()?.kind) && !crewFlies) return; // let the page scroll
+  if (stacked.matches && !ANSWER_WAITS.includes(runner.waitingFor()?.kind) && !crewFlies) return; // let the page scroll
   e.preventDefault();
   if (e.repeat) return;
-  logEvent({ kind: 'input', id: 'space', value: runner.waitingFor()?.kind ?? null });
-  if (runner.waitingFor()?.kind === 'ptt') {
-    ui.transmitting(true);
-    runner.handle({ type: 'ptt-down' });
-  } else {
-    ui.prompt(null);
-    runner.handle({ type: 'confirm' });
-  }
+  answer.down('space');
 });
 
 // The "on air" light goes with your finger, whatever is on screen: Space let go while paused or in the note's box, or in
 // another window (its release never comes here). The call itself is as before: sent by a release heard in the flight.
-addEventListener('blur', () => ui.transmitting(false));
+addEventListener('blur', () => answer.away());
 addEventListener('keyup', (e) => {
-  if (e.code === 'Space') ui.transmitting(false);
-  if (noteBox?.isOpen()) return;
-  if (!flightKeysOn({ started, finished }) || paused || e.code !== 'Space') return;
-  e.preventDefault();
-  runner.handle({ type: 'ptt-up' });
+  if (e.code !== 'Space') return;
+  const heard = !noteBox?.isOpen() && flightKeysOn({ started, finished }) && !paused;
+  if (heard) e.preventDefault();
+  answer.up('space', heard);
 });
 
 // Developer mode's playtest notes (src/playtest-notes.js, docs/playtest-notes.md): on this Mac's own

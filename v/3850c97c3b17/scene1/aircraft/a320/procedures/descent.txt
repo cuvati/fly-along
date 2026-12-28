@@ -1,0 +1,76 @@
+# The descent: signs on and the approach checklist, Paris's frequency (its chatter) down to
+# FL210, then Orly Approach and 3,000 ft. The cabin secure, the speedbrake in and the landing
+# lights at FL100, QNH at the transition level (FL60). MOMENT descent-remark: the route's own word above
+# 10,000 ft (New York to Bermuda's first sight of the island); MOMENT descent-remark-low: the same just below it.
+CHAPTER descent Descent
+# Where a jump or a skip starts this chapter: the flight's jumps.json (tools/make-jumps.mjs).
+CAPTAIN: Seatbelt signs on, please. | Signs on, please.
+COVER 60
+WAIT seatbelts=on
+ANNOUNCE descent
+CAPTAIN: Approach checklist.
+COVER 60
+CHECK approach
+COVER 30
+YOU: Approach checklist complete.
+LIFE radio2
+WAITSYS altitude<=@descentLevelFeet
+LIFE off
+CENTRE2: {callsign}, contact {arrival.approachName} {arrival.approachFreq}, goodbye. | {callsign}, contact {arrival.approachName} on {arrival.approachFreq}. {^centre2.goodbye}.
+COVER 60
+RADIO: {arrival.approachFreq}, {callsign}, goodbye.
+COVER 60
+WAIT freq={arrival.approachFreq}
+COVER 60
+RADIO: {arrival.approachName}, {callsign}, descending {arrivalLevel}, information {arrival.atisLetter}.
+WHEN arrival.pressureUnit!=inHg APPROACH: {callsign}, {arrival.approachName}, {arrival.hello}. Descend {arrival.faf.altitudeSpoken} feet, QNH {qnh}, expect ILS runway {arrival.runwaySpoken}. | {callsign}, {arrival.approachName}, radar contact. Descend {arrival.faf.altitudeSpoken} feet, QNH {qnh}. Expect ILS approach runway {arrival.runwaySpoken}.
+WHEN arrival.pressureUnit=inHg APPROACH: {callsign}, {arrival.approachName}, {arrival.hello}. Descend {arrival.faf.altitudeSpoken} feet, altimeter {arrival.altimeter}, expect ILS runway {arrival.runwaySpoken}. | {callsign}, {arrival.approachName}, radar contact. Descend {arrival.faf.altitudeSpoken} feet, altimeter {arrival.altimeter}. Expect ILS approach runway {arrival.runwaySpoken}.
+COVER 60
+WHEN arrival.pressureUnit!=inHg RADIO: Descend {arrival.faf.altitudeSpoken} feet, QNH {qnh}, {callsign}.
+WHEN arrival.pressureUnit=inHg RADIO: Descend {arrival.faf.altitudeSpoken} feet, altimeter {arrival.altimeter}, {callsign}.
+SET targetAltitude={arrival.faf.altitude}
+CAPTAIN: {^arrival.faf.altitudeSpoken} feet, set. | {^arrival.faf.altitudeSpoken}, set.
+# The landing announcement comes before the cabin reports secure for landing, just below.
+ANNOUNCE landing
+# Where the transition is above 10,000 ft (Montreal's FL180), the altimeter is set passing it, before the
+# cabin's call; where it is below (Orly's FL60, Keflavik's FL80), at the end of this chapter as before.
+# "Eighteen thousand" is Canada's (Remy's words), only where the transition is 18,000 ft; another above 10,000 ft (Innsbruck's FL110) says the European words, as at this chapter's end (Remy, 11 Dec 2026), in hectopascals only: one in inches would need its own.
+# In inches it is "Altimeter"; in hectopascals (Bermuda: Remy's pick of 6 Dec 2026) "QNH", as New York Approach says it.
+WHEN arrival.transitionLevelFeet>10000
+WAITSYS altitude<=@arrival.transitionLevelFeet
+WHEN arrival.transitionLevelFeet=18000 CAPTAIN: WHEN arrival.pressureUnit=inHg Eighteen thousand. Altimeter {arrival.altimeter}, please. | WHEN arrival.pressureUnit!=inHg Eighteen thousand. QNH {qnh}, please.
+WHEN arrival.pressureUnit!=inHg CAPTAIN: WHEN arrival.transitionLevelFeet!=18000 Transition level. QNH {qnh}, please. | WHEN arrival.transitionLevelFeet!=18000 Transition level. QNH, please.
+COVER 60
+WAIT baro=qnh
+CAPTAIN: WHEN arrival.pressureUnit=inHg {^arrival.altimeter} set, crosschecked. | WHEN arrival.pressureUnit!=inHg QNH {qnh} set, crosschecked.
+END WHEN
+WAITSYS altitude<=13000
+SOUND hilo-chime
+CABIN: Flight deck, cabin. Cabin secure for landing. | Flight deck, cabin. The cabin is secure.
+SET cabinReady=true
+CAPTAIN: Thank you. | Thanks very much.
+# The route's own word on the way down, above 10,000 ft (New York to Bermuda's first sight of the island; the others none).
+MOMENT descent-remark
+WAITSYS altitude<=11500
+SET targetSpeed=250
+# A flight that keeps the speedbrake to slow down (arrival.speedbrake slowing): out now, in at 10,000 ft.
+WHEN arrival.speedbrake=slowing SOUND speedbrake
+WHEN arrival.speedbrake=slowing SET speedbrake=true
+WAITSYS altitude<=10000
+WHEN arrival.transitionLevelFeet<=10000 CAPTAIN: Flight level one hundred. Speedbrake in. Landing lights on, please. | One hundred. Speedbrake in. Landing lights on, please.
+WHEN arrival.transitionLevelFeet>10000 CAPTAIN: Ten thousand. Speedbrake in. Landing lights on, please. | Ten thousand. Speedbrake in, lights on.
+SOUND speedbrake
+SET speedbrake=false
+COVER 60
+WAIT land=on
+# The route's own word just after ten thousand feet, where its sight comes at about that height (Bermuda to St Maarten's
+# islands, St Maarten to Panama's isthmus): said before the call it would hold the call back.
+MOMENT descent-remark-low
+WHEN arrival.transitionLevelFeet<=10000
+WAITSYS altitude<=@arrival.transitionLevelFeet
+CAPTAIN: Transition level. QNH {qnh}, please. | Transition level. QNH, please.
+COVER 60
+WAIT baro=qnh
+CAPTAIN: QNH {qnh} set, crosschecked.
+END WHEN
+

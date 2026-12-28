@@ -235,6 +235,10 @@ aside.crew { min-height: 0; overflow-y: auto; }
 #checklist-items li.done { color: var(--green); }
 .prompt-text { color: var(--amber); font-size: 18px; }
 #radio.tx { border-color: var(--amber); }
+/* A line of yours on the card: pressing it answers, held it transmits (src/answer.js), so the browser does nothing else
+   with the finger. Always: no double-tap zoom, the second tap often lands as the card empties. */
+#radio { touch-action: manipulation; }
+#radio.asks { cursor: pointer; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 /* A first flight's quiet line under the first radio call and the first tuning (src/first-flight.js), as the hints line. */
 .first-line { margin-top: 6px; font-size: 13px; line-height: 1.4; color: var(--muted); }
 .pause { position: fixed; inset: 0; z-index: 10; background: rgba(0, 0, 0, 0.7); font-size: 24px; }

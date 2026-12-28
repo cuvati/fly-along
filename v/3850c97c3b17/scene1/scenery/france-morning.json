@@ -1,0 +1,184 @@
+{
+  "about": "A scenery family (engine data, read by src/scenery.js through the flight's scenery file): Nice–Orly's look, from night through dawn and sunrise to a late morning over France (Nice–Orly's light by the minute uses the stretch the real sun gives it: its scenery file). Its colour sets in order (the flight's light says where between them the picture is: 0 the first, 1 the second...); its light follows the windscreen's dawn formulas (light: \"dawn\": the stars, the sun, the windows' and the beacon's glow, the cockpit's daylight and the word for it, all from where between the sets we are); sunScale, for tools/make-light.mjs's draft of a flight's light timeline from the real sun: [the sun's degrees above the horizon seen from the aircraft, where between the sets] (night at the sun 18° down, first light at 12°, dawn at 6°; from the horizon to 14.4° up the sun's disc is drawn at its real height, 6 px a degree, by the dawn formula; morning, then late morning by 30°); colours that don't change with the light; how far the sky overhead deepens towards a blue at FL360 (deepSky: colour key: [blue, how far]); the screen reader's words for the light at fixed moments, for a flight whose light goes by phase (words: “first light” at the push, “sunrise” at the take-off, “late morning” from the top of descent; a flight whose light follows the clock says the light's own word); and its shapes: the arrival's ground (fields: the patchwork of France, its six crop colours, the base under them, the hedges, the river, the villages' walls and roofs, and the hill villages' of the climb).",
+  "id": "france-morning",
+  "light": "dawn",
+  "sunScale": [[-18, 0], [-12, 1], [-6, 2], [0, 2.68], [14.4, 3.5], [22, 4.2], [30, 5]],
+  "sets": [
+    {
+      "id": "night",
+      "colours": {
+        "sky0": "#1B2140",
+        "sky1": "#1D2444",
+        "sky2": "#20284A",
+        "sky3": "#242C4F",
+        "far": "#232948",
+        "snow": "#2A3050",
+        "hills": "#1E2340",
+        "ground": "#262A3A",
+        "grass": "#20283A",
+        "sea": "#1B2846",
+        "land": "#1F2238",
+        "runway": "#262A36",
+        "terminal": "#3A3F5C",
+        "bridge": "#5A6078",
+        "cloud": "#3A4060",
+        "cloudShade": "#2E3452"
+      }
+    },
+    {
+      "id": "first-light",
+      "colours": {
+        "sky0": "#262F57",
+        "sky1": "#2E3A66",
+        "sky2": "#574B7B",
+        "sky3": "#7C5A8C",
+        "far": "#4A4272",
+        "snow": "#6E6290",
+        "hills": "#3B3660",
+        "ground": "#3C3E52",
+        "grass": "#2F3A48",
+        "sea": "#23395E",
+        "land": "#363352",
+        "runway": "#2F3340",
+        "terminal": "#424764",
+        "bridge": "#5F6580",
+        "cloud": "#6C6590",
+        "cloudShade": "#575079"
+      }
+    },
+    {
+      "id": "dawn",
+      "colours": {
+        "sky0": "#2E3A66",
+        "sky1": "#5C4F80",
+        "sky2": "#A86A7F",
+        "sky3": "#E9876B",
+        "far": "#8A6C95",
+        "snow": "#D9BCCB",
+        "hills": "#5B4B7A",
+        "ground": "#6B6A7E",
+        "grass": "#4F5E5E",
+        "sea": "#2A5577",
+        "land": "#4D4468",
+        "runway": "#3A3F4B",
+        "terminal": "#55597A",
+        "bridge": "#6E7390",
+        "cloud": "#D8C3CF",
+        "cloudShade": "#B8A3B8"
+      }
+    },
+    {
+      "id": "sunrise",
+      "colours": {
+        "sky0": "#3E5488",
+        "sky1": "#9A7598",
+        "sky2": "#EE9A78",
+        "sky3": "#F8C08C",
+        "far": "#B98CA2",
+        "snow": "#FBE3D6",
+        "hills": "#6A5585",
+        "ground": "#7A7486",
+        "grass": "#5F7064",
+        "sea": "#2F6C8F",
+        "land": "#574A72",
+        "runway": "#3A3F4B",
+        "terminal": "#636787",
+        "bridge": "#7A7F9A",
+        "cloud": "#FBE6DC",
+        "cloudShade": "#E2C8C4"
+      }
+    },
+    {
+      "id": "morning",
+      "colours": {
+        "sky0": "#5A7DB4",
+        "sky1": "#8FA9CF",
+        "sky2": "#E9B497",
+        "sky3": "#F7D3A6",
+        "far": "#A8A3C2",
+        "snow": "#F4F1F4",
+        "hills": "#6E6A94",
+        "ground": "#85828F",
+        "grass": "#6E8068",
+        "sea": "#3A7EA0",
+        "land": "#5E5878",
+        "runway": "#40454F",
+        "terminal": "#6E7291",
+        "bridge": "#8489A2",
+        "cloud": "#F7F5F7",
+        "cloudShade": "#D9DEEA"
+      }
+    },
+    {
+      "id": "late-morning",
+      "colours": {
+        "sky0": "#4A78B8",
+        "sky1": "#77A1D2",
+        "sky2": "#A8C5E3",
+        "sky3": "#D8E3EC",
+        "far": "#9EA8C6",
+        "snow": "#F6F6F8",
+        "hills": "#6B7699",
+        "ground": "#8A8A92",
+        "grass": "#7C9862",
+        "sea": "#4A8AB0",
+        "land": "#6A6A80",
+        "runway": "#4A4E57",
+        "terminal": "#767B97",
+        "bridge": "#8D92A9",
+        "cloud": "#FFFFFF",
+        "cloudShade": "#DCE3EE"
+      }
+    }
+  ],
+  "colours": {
+    "windows": "#F6C28B",
+    "sun": "#FCE3A1",
+    "shore": "#F2D3A8",
+    "sage0": "#93A06A",
+    "sage1": "#758657",
+    "woods": "#435238"
+  },
+  "deepSky": {
+    "sky0": [
+      "#1D3D80",
+      0.6
+    ],
+    "sky1": [
+      "#3D66AC",
+      0.5
+    ],
+    "sky2": [
+      "#86AAD6",
+      0.3
+    ]
+  },
+  "words": {
+    "pushback": "first light",
+    "takeoff": "sunrise",
+    "topOfDescent": "late morning",
+    "descent": "late morning",
+    "arrival": "late morning"
+  },
+  "shapes": {
+    "ground": {
+      "kind": "fields",
+      "fields": [
+        "#D9A94E",
+        "#E8CB7E",
+        "#7FA35A",
+        "#5F8449",
+        "#A9B86C",
+        "#B98A5C"
+      ],
+      "base": "#86A25C",
+      "hedge": "#4B6A3B",
+      "river": "#79AACB",
+      "walls": "#E2D5BC",
+      "roofs": "#A65A45",
+      "hillWalls": "#E6D8BC",
+      "hillRoofs": "#B8664A",
+      "said": "the French fields"
+    }
+  }
+}

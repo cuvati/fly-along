@@ -1,0 +1,50 @@
+# At the gate: the docking board counts the last 20 m down to STOP and the captain sets the parking
+# brake. Then the shutdown (yours): engines off, beacon off once they've wound down, signs off, fuel
+# pumps off, the taxi and turn-off lights off; the parking checklist, and the cabin's doors.
+CHAPTER orlygate At the gate
+# Where a jump or a skip starts this chapter: the flight's jumps.json (tools/make-jumps.mjs).
+CAPTAIN: Guidance is on. Solenne thirty-two; that's us. | There's the docking board. Solenne thirty-two, good.
+WAITSYS docked
+CAPTAIN: And stop. Parking brake set. | Stop. Parking brake's on.
+SET parkbrake=set
+WAITSYS apu.avail
+PAUSE 2
+CAPTAIN: Engines off, please. | Shut them down, please.
+WAIT master1=off
+WAIT master2=off
+WAITSYS eng1.n2<=5
+WAITSYS eng2.n2<=5
+# The airport's life outside again, now the engines are quiet (sound pass 1).
+LOOP arrival-ambience on
+CAPTAIN: Beacon off.
+WAIT beacon=off
+CAPTAIN: Seatbelt signs off. | Signs off, please.
+WAIT seatbelts=off
+ANNOUNCE disembarkation
+CAPTAIN: Fuel pumps off.
+WAIT fuelpumps=off
+LOOP fuel-pumps off
+CAPTAIN: Taxi and turn-off lights off.
+WAIT taxilight=off
+WAIT rwyturnoff=off
+CAPTAIN: Transponder to standby. | And the transponder, standby.
+WAIT xpdr=stby
+PAUSE 3
+GROUNDCREW: Flight deck, ground. Chocks in, ground power connected. | Flight deck, ground. Chocks are in, and ground power is on.
+SET groundPower=true
+LOOP gpu on
+CAPTAIN: Thanks. External power on, please. | Ground power's available. External power on, please.
+WAIT extpwr=on
+CAPTAIN: And the APU off, please. | APU off, please.
+WAIT apumaster=off
+CAPTAIN: Parking checklist.
+CHECK parking
+YOU: Parking checklist complete.
+PAUSE 4
+SOUND hilo-chime
+CABIN: Flight deck, cabin. Doors disarmed, cross-check complete.
+CAPTAIN: Thank you.
+PAUSE 2
+CAPTAIN: Thanks for today. That's how I like them: quiet. | Thank you. Good flight, that. Same again tomorrow? | Thanks very much. A nice easy one, start to finish.
+FINISH Parked on stand {arrival.stand} at {destination}. Engines off, doors disarmed.
+

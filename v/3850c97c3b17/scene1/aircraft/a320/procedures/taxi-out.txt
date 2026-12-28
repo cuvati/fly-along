@@ -1,0 +1,51 @@
+CHAPTER taxi After start and taxi
+# Where a jump or a skip starts this chapter: the flight's jumps.json (tools/make-jumps.mjs).
+CAPTAIN: After start. | After start flow, please.
+WAIT engmode=norm
+WAIT apubleed=off
+WAIT apumaster=off
+WAIT spoilers=armed
+CAPTAIN: Flaps one.
+WAIT flaps=1
+CAPTAIN: After start checklist.
+CHECK after-start
+YOU: After start checklist complete.
+CAPTAIN: Get us taxi.
+RADIO: {groundName}, {callsign}, request taxi.
+WHEN departureService!=afis DEPGROUND: {callsign}, taxi to holding point runway {runway} {taxiOutClearance}.
+WHEN departureService=afis DEPTOWER: {callsign}, taxi at your discretion, holding point runway {runway} {taxiOutClearance}.
+RADIO: Taxi to holding point runway {runway} {taxiOutClearance}, {callsign}.
+CAPTAIN: Taxi light and turn-off lights on.
+WAIT taxilight=taxi
+WAIT rwyturnoff=on
+SET parkbrake=released
+SET taxiRoute=out
+SET taxiing=true
+ANNOUNCE safety-demo
+CAPTAIN: Flight control check.
+SET fctl=up
+YOU: Full up.
+SET fctl=down
+YOU: Full down.
+SET fctl=neutral
+YOU: Neutral.
+SET fctl=left
+YOU: Full left.
+SET fctl=right
+YOU: Full right.
+SET fctl=neutral
+YOU: Neutral.
+SET fctl=rudder-left
+YOU: Full left rudder.
+SET fctl=rudder-right
+YOU: Full right rudder.
+SET fctl=neutral
+YOU: Neutral.
+CAPTAIN: Checked. Before take-off checklist, down to the line.
+CHECK before-takeoff-1
+YOU: Before take-off checklist complete, down to the line.
+SOUND hilo-chime
+CABIN: Flight deck, cabin. Cabin secure.
+CAPTAIN: Thank you.
+WAITSYS taxiDone
+
