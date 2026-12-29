@@ -74,6 +74,35 @@ export function lastEvent(seed, salt, t, [min, max], chance = 1) {
   return hash(seed, salt, k, 9) < chance ? { k, since: time - at } : null;
 }
 
+// --- The lights' own clock -------------------------------------------------------------------------------
+// **What blinks goes by seconds of real time, never the flight's.** At ×4 the flight's seconds go by four to a real
+// one, and the limits above are about what an eye sees: on the flight's time our own strobes flashed eight times in a
+// real second at ×4. So the picture's flashes (our strobes and beacon, the tug's light, the flasher that runs in before
+// a runway, the far-off lightning) keep this small clock, moved on by the frames' real time (src/windscreen.js,
+// createSceneModel); at ×1 it goes as the flight's does. Only the pulse is on it: where a light is, and when lightning
+// comes, stay the flight's. It stands still while no frame is drawn (a pause, a hidden tab), and no frame moves it more
+// than `most`, so there is never anything to catch up on.
+// Left on the flight's time, so quicker at ×2 and ×4, and why:
+// - the other aircraft's strobes: points of light a few px wide, as drawn never more than three in a real second at ×4;
+// - the stars' twinkle: a few points breathing softly, about one breath a second at ×4;
+// - the glints on the water: thin flecks in six groups out of step, under two breaths a second at ×4;
+// - the shooting star: one thin streak, once in ten to twenty minutes, nothing that repeats.
+// t: its seconds (from the flight's at its first frame); tick: the same, moved on by the systems' steps (what they flew
+// over the rate, two frames' most at once), for the lights drawn ten times a second, not at every frame; fresh: no frame
+// before this one; burst: the lightning's burst going on (lightningGlow).
+export const LIGHT_FRAME_S = 0.1;
+export const createLightClock = () => ({ t: null, tick: null, flightT: null, fresh: true, burst: { k: null, began: null } });
+export function stepLightClock(clock, flightT, realSeconds, { rate = 1, most = LIGHT_FRAME_S } = {}) {
+  clock.fresh = clock.t === null;
+  if (clock.fresh) clock.t = clock.tick = flightT;
+  else {
+    clock.t += Math.min(most, Math.max(0, Number(realSeconds) || 0));
+    clock.tick += Math.min(2 * most, Math.max(0, flightT - clock.flightT) / rate);
+  }
+  clock.flightT = flightT;
+  return clock;
+}
+
 // --- Twinkling stars -------------------------------------------------------------------------------
 // Which of the star field's stars twinkle: the count lowest (nearest the horizon), as indexes.
 export function twinkleStars(stars, cfg) {
@@ -114,9 +143,13 @@ export function shootingStar(cfg, seed, t, stars) {
 // --- Far-off lightning ----------------------------------------------------------------------------------
 // One soft pulse's level d seconds after it starts (0 to 1): up over rise, down over fall.
 export const pulseLevel = (d, rise, fall) => (d < 0 ? 0 : d < rise ? smooth(d / rise) : Math.max(0, 1 - (d - rise) / fall) ** 2);
+const BURST_LATE_S = 2;
 // Whether this flight has storms far off (a share of night flights), and where they stand (px, along the
 // star field's turn) and at t the glow's level (0 to peak, in steps), or null.
-export function lightningGlow(cfg, seed, t, night, phase) {
+// clock: the lights' own (createLightClock): a burst comes by the flight's time (t) and pulses by the clock's, from its
+// start when it is first seen; one first seen BURST_LATE_S of flight after its time (a hidden tab) is not made up for.
+// Without a clock, all of it by t.
+export function lightningGlow(cfg, seed, t, night, phase, clock = null) {
   if (!cfg || night < 0.5 || !cfg.phases.includes(phase) || hash(seed, 21, 0) >= cfg.flights) return null;
   const ev = lastEvent(seed, 22, t, cfg.every, cfg.chance);
   if (!ev) return null;
@@ -125,8 +158,15 @@ export function lightningGlow(cfg, seed, t, night, phase) {
   const fall = Math.max(FLASH_SAFE.fall, cfg.fall);
   const n = 1 + Math.floor(hash(seed, 23, ev.k) * Math.min(FLASH_SAFE.pulses, cfg.pulses));
   const each = rise + Math.max(FLASH_SAFE.gap, cfg.gap);
+  let since = ev.since;
+  if (clock) {
+    const b = clock.burst;
+    // (The first frame of all is a picture of the moment: a burst going on then is where it is.)
+    if (b.k !== ev.k) Object.assign(b, { k: ev.k, began: clock.fresh ? clock.t - since : since < BURST_LATE_S ? clock.t : -Infinity });
+    since = clock.t - b.began;
+  }
   let level = 0;
-  for (let i = 0; i < n; i++) level = Math.max(level, pulseLevel(ev.since - i * each, rise, fall));
+  for (let i = 0; i < n; i++) level = Math.max(level, pulseLevel(since - i * each, rise, fall));
   const v = step(Math.min(FLASH_SAFE.peak, cfg.peak) * level * smooth((night - 0.5) / 0.3));
   if (v <= 0) return null;
   return { x: 260 + 1080 * hash(seed, 21, 1) + 90 * (hash(seed, 24, ev.k) - 0.5), level: v, wide: 0.8 + 0.4 * hash(seed, 24, ev.k, 1) };

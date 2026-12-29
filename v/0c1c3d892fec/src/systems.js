@@ -660,12 +660,20 @@ function groundHeading(s) {
   const u = clamp(s.pushT / PUSH_TURN_SECONDS, 0, 1);
   return wrap360(dep.gateHeading + wrap180(start - dep.gateHeading) * u * u * (3 - 2 * u));
 }
+// The quickest the nose turns on the ground (degrees a second): the taxi's corners, 9 to 15; more is no turn.
+const GROUND_TURN_MAX = 30;
 function tickGroundHeading(s, dt) {
   // Pushing back: the brakes off at the gate, nobody taxiing, no thrust.
   if (!s.touchdown && !s.taxiing && !s.taxiRouteName && s.parkbrake === 'released' && s.thrust === 'idle' && s.speed < 1) s.pushT += dt;
   const before = s.heading;
   Object.assign(s, { heading: groundHeading(s), bank: 0 });
-  s.turnRate = dt > 0 ? wrap180(s.heading - before) / dt : 0;
+  // Only a real turn has a rate: the taxi's, the push back's. The nose settling onto the runway's own heading as the
+  // wheels touch (a twentieth of a degree off the route's) is none, nor is any other such hair's breadth: the page's
+  // clock splits time into steps with a sliver left over (src/clock.js), and a hair in a sliver read as hundreds of
+  // degrees a second, which the screens then followed: the nose swung up to 50 degrees off and took seconds to return.
+  const rate = dt > 0 ? wrap180(s.heading - before) / dt : 0;
+  if (s.touchdown && !s.taxiRouteName) s.turnRate = 0;
+  else if (Math.abs(rate) <= GROUND_TURN_MAX) s.turnRate = rate;
 }
 
 // --- The path in the air ------------------------------------------------------
@@ -1370,8 +1378,11 @@ export function tickSystems(s, dt, { headingDue = false, playerAway = false } = 
 // localiser and BEHIND_DOTS above the glide path with the glide still not called (the screenplay calls it
 // just below the path, at -0.3; saying "Localiser" first may take a prompt one a little past that). From
 // there to the end of the roll the flight stays at ×1 (src/clock.js normalOnly).
-// playerAway: nobody is answering (or the crew flies): the captain's steps are then timed in flight
-// seconds (src/runner.js) and keep up by themselves, so nothing changes.
+// playerAway: nobody is answering (or the crew flies): the captain's steps are then timed in flight seconds
+// (src/runner.js) and mostly keep up by themselves: clean at BEHIND_NM he is at times, well below the glide path, and lands
+// well, so the speed stays. But with the tab held back by the browser the lines can't go on, and at ×4 even he fell behind
+// (Nice–Innsbruck met the glide 1,200 ft high at 250 kt and landed at 1,116 m, others kilometres too far). So for him:
+// still clean BEHIND_DOTS above the path, or AWAY_NM out (in an ordinary tab he has flaps one by 10.7 NM, 28 Dec 2026).
 // Later still, whoever is or isn't there, the aircraft starts down the glide by itself (onGlide), while it can still
 // land: the captain flies, and the words "Glide slope" come when the talk gets there. (A minute an answer at ×1, or nobody
 // there at ×4, the lines still taking their real time, called it at 4.8 NM, far above, and landed kilometres too far.)
@@ -1380,15 +1391,17 @@ export function tickSystems(s, dt, { headingDue = false, playerAway = false } = 
 // above it, but far out; he never had less than 3.6 NM left (24 Dec 2026: 4,390 flights, all eleven), so he always hears it called first.
 const BEHIND_NM = 15;
 const BEHIND_DOTS = 0.5;
+const AWAY_NM = 10;
 const CLEAN_KT = 220; // still told to fly faster than this: the talk is not at flaps one yet, whoever moved the lever
 const CATCH_FT = 200;
 const CATCH_NM = 2.5;
 function tickTalkBehind(s, rwy, playerAway) {
   if (!rwy || !s.airborne || s.onGlide) return;
   if (s.locCaptured && s.toGo - (s.altitude - glideAltitude(rwy, s.toGo)) / CATCH_FT <= CATCH_NM) { Object.assign(s, { talkBehind: true, onGlide: true }); return; }
-  if (s.talkBehind || playerAway) return;
+  if (s.talkBehind) return;
+  const above = s.gsDev >= BEHIND_DOTS;
   const clean = !s.missed && s.toGo <= BEHIND_NM && (s.controls.flaps === aircraftOf(s).flaps[0] || s.targetSpeed > CLEAN_KT);
-  if (clean || (s.locCaptured && s.gsDev >= BEHIND_DOTS)) s.talkBehind = true;
+  if (clean ? !playerAway || above || s.toGo <= AWAY_NM : s.locCaptured && above) s.talkBehind = true;
 }
 // The missed approach (a special flight's go-around): over once the glide slope is caught again. The
 // runway and its lights (approachSeen) go as the nose comes up and stay away round the circuit; they
