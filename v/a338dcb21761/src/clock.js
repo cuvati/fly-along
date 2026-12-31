@@ -57,8 +57,9 @@ export function createClock(now = () => performance.now() / 1000, opts = {}) {
 export const ROLL_OVER_KT = 25;
 // A special flight's go-around (src/systems.js startGoAround) is as busy: from it until the thrust
 // comes back to climb (the go-around's first minute: flaps, gear, the Tower, the turn), ×1 too.
-// And with the talk running behind the aircraft on the arrival (talkBehind: a player there but slow to
-// answer at ×2 or ×4, src/systems.js tickTalkBehind), from there on, before the glide slope is called.
+// And with the talk running behind the aircraft on the arrival (talkBehind: a player there but slow to answer at
+// ×2 or ×4, or nobody there and the tab held back, src/systems.js tickTalkBehind), from there on, before the
+// glide slope is called.
 export const normalOnly = (s) => (Boolean(s?.onGlide) || Boolean(s?.talkBehind) || (Boolean(s?.missed) && s.thrust === 'toga')) && !(s.touchdown && !s.airborne && (s.speed <= ROLL_OVER_KT || s.taxiing));
 
 // On final, the flight goes back to ×1 by itself (Remy, 11 Nov), as flight simulators do near the

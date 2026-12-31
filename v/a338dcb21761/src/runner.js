@@ -161,6 +161,65 @@ export function createRunner({ steps, chapters = [], checklists = {}, lifePools 
   // one after another in the voices' queue, each asked for at its height.
   const aircraftOutpaces = (step) => step.type === 'say' && speakerKind(speakers, step.speaker) === 'aircraft';
 
+  // The aircraft's height calls: { i, on }, the call's step and the WAITSYS that gives it its moment. Behind a player slow
+  // to answer, "One thousand" was heard at 300 ft and "Five hundred" at 65. So a height passed while the talk is
+  // elsewhere (waiting for you, or between two lines) is called at once, before that talk, which goes on as it was
+  // (callHeights); one passed while a line was on the air (the Tower's clearance takes 6 to 8 s) is called as that line
+  // ends, within HEIGHT_S or down to half way to the next height. Later than that a call is not said at all. The
+  // captain's word straight after a call ("Stable.", "Landing.") answers one that was said, and holds until the next
+  // height. Someone who keeps up hears each at its own step, as written.
+  const HEIGHT_S = 2;
+  const heightCalls = [];
+  const callOf = new Map(); // a height call's say step, or its reply's -> the call
+  steps.forEach((s, i) => {
+    if (s.type !== 'say') return;
+    const before = steps[i - 1];
+    const on = before?.type === 'waitsys' ? before : callOf.get(before)?.on;
+    if (!on) return;
+    if (aircraftOutpaces(s)) heightCalls.push({ i, on });
+    else if (!callOf.has(before)) return;
+    callOf.set(s, aircraftOutpaces(s) ? heightCalls.at(-1) : callOf.get(before));
+  });
+  let heights = new Map(); // a call's WAITSYS -> { met, since }: whether it holds, and when (t) the aircraft came to it, if seen
+  let called = new Set(); // the calls said, ahead of the talk or at their own step
+  // (A special flight comes down twice: the calls of its second approach wait for the go-around.)
+  const heightsAhead = () => heightCalls.filter((c) => c.i >= index && (state.wentAround || index > goAroundSetAt || c.i < goAroundSetAt));
+  function watchHeights() {
+    for (const { on } of heightsAhead()) {
+      const was = heights.get(on);
+      const met = testCondition(on.cond, state);
+      if (met !== was?.met) heights.set(on, { met, since: met && was ? t : null });
+    }
+  }
+  const since = (call) => heights.get(call.on)?.since ?? null; // null: not there yet, or the flight began below it
+  const feet = ({ on: { cond } }) => (cond.key === 'altitude' ? cond.value - (state.altitude - state.radioAlt) : cond.value); // above the ground
+  function heightOver(call, reply = false) {
+    if (since(call) === null) return false;
+    const next = heightCalls.find((c) => c.i > call.i && feet(c) < feet(call));
+    if (next && testCondition(next.on.cond, state)) return true;
+    if (reply || t - since(call) <= HEIGHT_S) return false;
+    return !(next && state.radioAlt > (feet(call) + feet(next)) / 2);
+  }
+  function callHeights() {
+    if (!state) return;
+    const own = wait ? wait.step : pending.length ? null : callOf.get(steps[index])?.on ?? steps[index]; // the talk is there itself: as written
+    for (const call of heightsAhead()) {
+      if (call.on === own || since(call) === null || called.has(call) || heightOver(call)) continue;
+      called.add(call);
+      say(steps[call.i].speaker, pick(steps[call.i].lines), wait !== null);
+    }
+  }
+  // A line's turn, at its own step: whether it is not to be said (a call said already, or over; a reply to a call that was
+  // not, or over). A call that is, is noted.
+  function heightPast(step) {
+    const call = callOf.get(step);
+    if (!call || !state) return false;
+    if (!aircraftOutpaces(step)) return !called.has(call) || heightOver(call, true);
+    if (called.has(call) || heightOver(call)) return true;
+    called.add(call);
+    return false;
+  }
+
   function next() {
     if (pending.length) return pending.shift();
     if (index < steps.length) return steps[index++];
@@ -526,13 +585,14 @@ export function createRunner({ steps, chapters = [], checklists = {}, lifePools 
 
   function run() {
     while (!wait) {
+      callHeights(); // (between two lines: a height passed meanwhile first)
       const step = next();
       const answering = afterRadio;
       afterRadio = false;
       switch (step.type) {
         case 'chapter': beginChapter(step); break;
         case 'say':
-          if (step.unless && state && testCondition(step.unless, state)) { variant = -1; break; } // late: not said (UNLESS)
+          if ((step.unless && state && testCondition(step.unless, state)) || heightPast(step)) { variant = -1; break; } // late: not said (UNLESS, a height's call)
           if (answering && speakerKind(speakers, step.speaker) === 'atc') {
             // The controller answers after a pause: the line comes back once it is over.
             pending.unshift(step);
@@ -954,6 +1014,8 @@ export function createRunner({ steps, chapters = [], checklists = {}, lifePools 
     if (!wait) return;
     if (state?.wentAround && index <= goAroundAt) { dropToGoAround(); return; }
     if (state?.touchdown && !state.airborne && index <= touchdownAt) { dropToLanding(); return; }
+    watchHeights();
+    if (wait.kind !== 'speech') callHeights(); // (a line being said: once it ends, run)
     if (lifeTick()) return;
     holdAtTop();
     restoreLanding();
@@ -1033,6 +1095,8 @@ export function createRunner({ steps, chapters = [], checklists = {}, lifePools 
     lastPutBack = -Infinity;
     apprAt = null;
     lent = {};
+    heights = new Map();
+    called = new Set();
     log.length = 0;
     held = {};
     lives = [];
@@ -1070,6 +1134,8 @@ export function createRunner({ steps, chapters = [], checklists = {}, lifePools 
     undoneAt = null;
     apprAt = null;
     lent = {};
+    heights = new Map();
+    called = new Set();
     afterRadio = false;
     variant = -1;
     state = snapshot;
@@ -1136,7 +1202,10 @@ export function createRunner({ steps, chapters = [], checklists = {}, lifePools 
     traffic = checkTraffic(level);
   }
 
-  return { start, jumpTo, position, lived, handle, tick, waitingFor, setTraffic, lifePlaying, setRate, setCrew, headingDue, playerAway: away, crewFlies: () => crewFlies };
+  // The log so far (src/flight-tally.js: what a flight left now keeps of it).
+  const logged = () => [...log];
+
+  return { start, jumpTo, position, lived, logged, handle, tick, waitingFor, setTraffic, lifePlaying, setRate, setCrew, headingDue, playerAway: away, crewFlies: () => crewFlies };
 }
 
 export { randomPick };

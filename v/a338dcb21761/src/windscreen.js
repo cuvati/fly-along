@@ -18,7 +18,7 @@ import { drawSeaWaves, wavesShown } from './sea-waves.js';
 import { departureCityAt, ridgeDrawn } from './departure-city.js';
 import { AIRCRAFT_M, AF_PLANE_PX, planePlan, planePaths, planeAnchorPoints, emptyPlanes, PLANE_ANCHORS, PLANE_LAYERS, standsInTheWay } from './parked-aircraft.js';
 import { crossingAt, trafficSeed, trafficAmount, trafficPose, sightingsAt, heldBack, crossingSettled } from './passing-traffic.js';
-import { twinkleLevels, shootingStar, lightningGlow, trafficLights, trafficNight, sunGlare, flareDiscs, sunbeamsAmount, beamsSize, gloryAmount, gloryX, drawDetails, drawTrafficLights } from './sky-details.js';
+import { twinkleLevels, shootingStar, lightningGlow, trafficLights, trafficNight, sunGlare, flareDiscs, sunbeamsAmount, beamsSize, gloryAmount, gloryX, drawDetails, drawTrafficLights, createLightClock, stepLightClock } from './sky-details.js';
 import { tableauxParams, tableauxVisible, drawTableaux } from './tableaux.js';
 import { icefjordParams, icefjordSun, icefjordAmounts, waterCovers, drawIcefjord, iceColours, LAND_LOOKS } from './icefjord.js';
 import { eclipseAt, followEclipse, eclipseFrameColours, eclipseColours, drawEclipse } from './eclipse.js';
@@ -2017,12 +2017,10 @@ export function peakParams(sc, state, bearingShift, alt, heading = state.heading
 }
 
 // The arrival also takes fieldPhase, rolled, touchdownToGo and sinceTouchdown (see arrivalParams).
-// The strobes' glint on the window frame (t: the systems' clock, s): two flashes every 1.1 s, at 0
+// The strobes' glint on the window frame (t: the lights' clock, s: src/sky-details.js createLightClock): two flashes every 1.1 s, at 0
 // and 0.14 s, as the real strobes' double flash; each at full for 0.025 s, then fading out over
 // 0.1 s, a soft glint rather than a hard on and off (Remy, 12 Nov: the flashes "too aggressive to
 // the eye"; kinder to light-sensitive players too). 0 to 1.
-// The systems' step at ×1 (s): the most the glint clock is led on past their time (a step at the clock's rate).
-export const GLINT_STEP = 0.1;
 export function strobeFlash(t) {
   const s = (((Number(t) || 0) % 1.1) + 1.1) % 1.1;
   const one = (d) => (d < 0 ? 0 : d <= 0.025 ? 1 : Math.max(0, 1 - (d - 0.025) / 0.1) ** 2);
@@ -2128,9 +2126,14 @@ export function sceneParams(view, state) {
   const shift = departureTaxi ? -(taxi.taxiGroundHeading - dep.heading) * PAN_PER_DEG || 0 : turnShift;
   const arrivalShift = slideFor(heading, finalCourse(state));
 
-  const beacon = state.controls.beacon === 'on' ? Math.max(0, Math.sin(2 * Math.PI * state.t)) ** 4 : 0;
-  // (The strobes by the scene model's glint clock, led on between the systems' steps, or the systems' own.)
-  const strobe = state.controls.strobe === 'on' && (state.speed > 0 || ch === 'takeoff') ? strobeFlash(Number.isFinite(view.glintT) ? view.glintT : state.t) : 0;
+  // Our own lights blink by the lights' clock, seconds of real time at any speed (the scene model's, src/sky-details.js
+  // createLightClock; without a model, the systems' time): the strobes at every frame, the beacon, the tug's light and
+  // the flasher before the runway at the systems' steps.
+  const blinks = view.blinks ?? null;
+  const lightT = blinks ? blinks.t : Number(state.t) || 0;
+  const lightTick = blinks ? blinks.tick : Number(state.t) || 0;
+  const beacon = state.controls.beacon === 'on' ? Math.max(0, Math.sin(2 * Math.PI * lightTick)) ** 4 : 0;
+  const strobe = state.controls.strobe === 'on' && (state.speed > 0 || ch === 'takeoff') ? strobeFlash(lightT) : 0;
   const bumps = jolt(state);
 
   const p = {
@@ -2227,19 +2230,19 @@ export function sceneParams(view, state) {
     // (By the height alone, the cruise too: a short hop's FL240 cruise has its traffic a little fainter,
     // and leaving it changes nothing. At FL360 it is 1 either way.)
     contrailHigh: smooth((alt - 20000) / 6000),
-    beacon, strobe,
+    beacon, strobe, tugLit: lightTick % 0.8 < 0.4 ? 1 : 0.25,
     darkness: state.powered ? 0 : 0.3,
     // The arrival's layers, off before it.
     fieldsVisible: 0, parisVisible: 0, parisScale: parisScale(distanceToGo(state), arrivalOf(state).city), approachVisible: 0, sunHide: 0,
     // Where the city's skyline shrinks towards, px (the arrival kit's city.pivotX).
     parisPivotX: arrivalOf(state).city?.pivotX ?? CX,
     // The landing runway's length (the arrival kit's, m), and where the approach lights' flasher is
-    // on its run in (0 to 1, ALS_FLASH runs a second, by the systems' clock).
+    // on its run in (0 to 1, ALS_FLASH runs a real second, by the lights' clock).
     arrivalLength: arrivalOf(state).length,
     edgeLightsPx: arrivalOf(state).airfield?.edgeLightsPx,
     // (False: the runway has no approach lights, look.airfield.approachLights.)
     approachLights: arrivalOf(state).airfield?.approachLights !== false,
-    alsFlash: frac((Number(state.t) || 0) * ALS_FLASH),
+    alsFlash: frac(lightTick * ALS_FLASH),
     fieldPhase: view.fieldPhase ?? 0,
     fieldRows: [],
     // A city's lights on the departure's horizon (its kit's look.cityGlow: Paris from Orly), at its
@@ -2386,7 +2389,7 @@ export function sceneParams(view, state) {
   // (The scene model works them out again from the picture as drawn: skyDetailsFor.)
   p.skyCruiseT = cruiseT;
   if (sc.tableaux?.fighters?.flights > 0) p.skyCruiseEndT = afterCruise ? view.cruiseEndT : null;
-  skyDetailsFor(p, state);
+  skyDetailsFor(p, state, blinks);
   p.label = labelFor(ch, state, p);
   return p;
 }
@@ -2403,10 +2406,11 @@ export function belowDrop(p) {
 // The everyday sky's details on p (p.skyDetails, p.trafficNight), from p as it is: sceneParams' targets,
 // then again in the scene model from the picture as drawn (the sun and the stars where they are drawn
 // after a phase's new heading, the fades smoothed), so they follow what is on the screen.
-export function skyDetailsFor(p, state) {
+// (blinks: the lights' clock, for the far-off lightning's pulses; none, the systems' time.)
+export function skyDetailsFor(p, state, blinks = null) {
   const sc = sceneryOf(state);
   const seed = trafficSeed(state);
-  p.skyDetails = skyDetailsParams(sc.details, seed, p, { ch: p.flightPhase, t: state.t, cruiseT: p.skyCruiseT ?? 0, airborne: Boolean(state.airborne), alt: state.altitude ?? 0, realSun: Boolean(sc.sun) });
+  p.skyDetails = skyDetailsParams(sc.details, seed, p, { ch: p.flightPhase, t: state.t, blinks, cruiseT: p.skyCruiseT ?? 0, airborne: Boolean(state.airborne), alt: state.altitude ?? 0, realSun: Boolean(sc.sun) });
   p.trafficNight = p.skyDetails?.lights?.night ?? 0;
   // The aircraft the crew point at, the same way.
   p.sightings = (p.sightings ?? []).map((s) => {
@@ -2451,7 +2455,7 @@ function nightLights(cfg, p, c, q, t, dark = 0) {
 const planeAmount = (p, c, night) => trafficAmount(c) * (p.contrailGlow ?? 1) * (p.contrailHigh ?? 1) * skyClear(p.whiteout) * (1 - night);
 // The everyday sky's details for the frame (src/sky-details.js): only what shows, by the systems' clock
 // and the flight's own seed. null without any.
-export function skyDetailsParams(d, seed, p, { ch, t, cruiseT, airborne, realSun = false }) {
+export function skyDetailsParams(d, seed, p, { ch, t, blinks = null, cruiseT, airborne, realSun = false }) {
   if (!d) return null;
   const clear = skyClear(p.whiteout);
   const stars = p.starsVisible * clear;
@@ -2460,7 +2464,7 @@ export function skyDetailsParams(d, seed, p, { ch, t, cruiseT, airborne, realSun
   if (d.twinkle && stars > SHOWN_MIN) out.twinkle = twinkleLevels(d.twinkle, seed, t);
   if (d.shootingStar && d.shootingStar.phases.includes(ch)) out.meteor = shootingStar(d.shootingStar, seed, t, stars);
   if (d.lightning && airborne) {
-    out.storm = lightningGlow(d.lightning, seed, t, stars, ch);
+    out.storm = lightningGlow(d.lightning, seed, t, stars, ch, blinks);
     // (On the far horizon: with the stars, at the sea of clouds' far edge when it shows.)
     // (Once a turn, at its place among the stars: wrapped behind us, never in sight.)
     if (out.storm) out.storm.x += wrapTo(p.starShift + TURN_PX / 2, TURN_PX) - TURN_PX / 2;
@@ -2820,12 +2824,9 @@ export function createSceneModel({ keepTargets = false, touchdown = null } = {})
   // their ten steps a second.)
   let posTick = null;
   let posRate = null;
-  // The strobes' glint clock (strobeFlash): the systems' time, moved on by the frames since their last step, at
-  // most a step's length at the clock's rate (0.1 s, 0.4 s at ×4), so a flash keeps its 25 ms peak and soft fade
-  // rather than holding a whole step; never back (a rate dropped mid-step), but at once on a jump or time going back.
-  let glintTick = null;
-  let glintLead = 0;
-  let glintShown = null;
+  // The lights' clock (src/sky-details.js createLightClock): what blinks goes by real seconds at any speed, frame by
+  // frame, so a strobe's flash keeps its 25 ms peak and soft fade rather than holding a whole step of the systems.
+  const blinks = createLightClock();
   // The weather journey's own distance to go and how far it is off the real one (src/weather.js
   // weatherCatchUp): 0 but for a while after a new plan.
   let weatherToGo = null;
@@ -2981,13 +2982,8 @@ export function createSceneModel({ keepTargets = false, touchdown = null } = {})
         }
       }
       [lastFlown, lastRoute, lastJumps] = [state.flown ?? 0, state.route, state.jumps];
-      {
-        const tNow = Number(state.t) || 0;
-        const afresh = glintTick === null || jumped || tNow < glintTick || tNow - glintTick > 1;
-        if (tNow !== glintTick) [glintTick, glintLead] = [tNow, 0];
-        else glintLead = Math.min(GLINT_STEP * Math.max(1, Number(view.clockRate) || 1), glintLead + d);
-        glintShown = afresh || glintShown === null ? glintTick + glintLead : Math.max(glintShown, glintTick + glintLead);
-      }
+      const rate = Number(view.clockRate) > 0 ? Number(view.clockRate) : 1;
+      stepLightClock(blinks, Number(state.t) || 0, d / rate, { rate });
       let turnStep = 0;
       if (heading === null) turned = wrap180(drawn.heading - phaseHeading(knownPhase(named), state));
       else if (!headingJumped) {
@@ -3212,7 +3208,7 @@ export function createSceneModel({ keepTargets = false, touchdown = null } = {})
           }
         }
       }
-      const p = sceneParams({ ...view, ...(lightTod === null ? {} : { lightTod }), ...(sunBearingShown === null ? {} : { sunBearing: sunBearingShown }), ...(sunHeightShown === null ? {} : { sunHeight: sunHeightShown }), taxiM, rollDistance, ...(runwayFlown === null ? {} : { runwayFlown }), below: { ...below }, floorPhase, ceilingPhase, climbPhase, fieldPhase, heading, turned, rowsTurned: turned + missedTurn, bank, todSince, descending, configured, woodsToGo, weatherToGo, altLed, toGoLed, ...posLed, glintT: glintShown, sightT, unseenT, unseenEndT, ...(cruiseT === null ? {} : { cruiseT }), ...(cruiseEndT === null ? {} : { cruiseEndT }), ...(cruiseNight === null ? {} : { cruiseNight }), ...landed, ...arrival }, state);
+      const p = sceneParams({ ...view, ...(lightTod === null ? {} : { lightTod }), ...(sunBearingShown === null ? {} : { sunBearing: sunBearingShown }), ...(sunHeightShown === null ? {} : { sunHeight: sunHeightShown }), taxiM, rollDistance, ...(runwayFlown === null ? {} : { runwayFlown }), below: { ...below }, floorPhase, ceilingPhase, climbPhase, fieldPhase, heading, turned, rowsTurned: turned + missedTurn, bank, todSince, descending, configured, woodsToGo, weatherToGo, altLed, toGoLed, ...posLed, blinks, sightT, unseenT, unseenEndT, ...(cruiseT === null ? {} : { cruiseT }), ...(cruiseEndT === null ? {} : { cruiseEndT }), ...(cruiseNight === null ? {} : { cruiseNight }), ...landed, ...arrival }, state);
       Object.assign(p, { altLed, drawClock }, posLed);
       // (France's woods' share, eased: a direct-to steps the distance to go by miles at once, and with it their
       // share by a few hundredths; they follow at WOODS_EASE a second, at once after a jump.)
@@ -3345,7 +3341,7 @@ export function createSceneModel({ keepTargets = false, touchdown = null } = {})
         p.label = labelFor(p.flightPhase, state, p);
       }
       // The everyday sky's details, from the picture as drawn (src/sky-details.js).
-      skyDetailsFor(p, state);
+      skyDetailsFor(p, state, blinks);
       // The taxi light's pool on the ground ahead: by the switch, the dark and the wheels on the ground.
       p.taxiLight = taxiLightShown = followTaxiLight(taxiLightShown, taxiLightTarget(state, p.daylight), d);
       shown = p;
@@ -6787,7 +6783,7 @@ export function createWindscreen(container, { side: sideBox = null, sideHeld = (
 
     if (show(n.tug, amount.tug)) {
       set(n.tug, 'transform', `translate(${R(4 * Math.sin(state.t * 0.7))} 0)`);
-      set(n.tugLight, 'opacity', state.t % 0.8 < 0.4 ? 1 : 0.25);
+      set(n.tugLight, 'opacity', p.tugLit);
     }
 
     // (Lit as the sky round it is: insideCloud.)

@@ -2,13 +2,13 @@ import { loadScript, parseScript } from '../src/script.js';
 import { createRunner, randomPick, FO } from '../src/runner.js';
 import { createSystems, tickSystems, applySet, applyPreset, canSelect, clockToGo } from '../src/systems.js';
 import { controlSounds, clickSound, isDescending, createApCharge } from '../src/controls.js';
-import { buildDebrief } from '../src/debrief.js';
+import { createFlightTally } from '../src/flight-tally.js';
 import { restAtGate, wakesSound } from '../src/gate-rest.js';
 import { createSamplePlayer } from '../src/voice-sample.js';
 import { parseLedger } from '../src/ledger.js';
 import { clipFile, loadVoiceIndex } from '../src/voice-key.js';
 import { createAudio, soundsLater, GATE_SOUNDS } from '../src/audio.js';
-import { createUi, sunWash, debriefNotes, fitScale, savedTraffic, savedWindow, savedVolumes, flightKeysOn, letterOf, notTheGames, menuClick, callBackAway } from '../src/ui.js';
+import { createUi, sunWash, debriefNotes, fitWindow, savedTraffic, savedWindow, savedVolumes, flightKeysOn, letterOf, notTheGames, menuClick, callBackAway } from '../src/ui.js';
 import { cockpitLight, cockpitMood, daylight } from '../src/lighting.js';
 import { eclipseCoolOf, eclipseScreensOf } from '../src/eclipse.js';
 import { createWindscreen, followView } from '../src/windscreen.js';
@@ -69,9 +69,8 @@ import { devMode, createEventLog, collapseRepeats, summariseSystems, clockText, 
 // style.css) get the stacked layout, which scrolls like a normal page.
 const stacked = matchMedia('(max-width: 699.98px), (max-height: 419.98px)');
 function fit() {
-  const { clientWidth, clientHeight } = document.documentElement;
-  const scale = Math.floor(fitScale(clientWidth, clientHeight) * 10000) / 10000; // never a hair too big
-  document.getElementById('cockpit').style.setProperty('--fit', scale);
+  const page = document.documentElement;
+  fitWindow(() => ({ width: page.clientWidth, height: page.clientHeight }), (scale) => document.getElementById('cockpit').style.setProperty('--fit', scale), requestAnimationFrame);
 }
 addEventListener('resize', fit);
 fit();
@@ -436,10 +435,10 @@ function showCrew() {
     onListen: (role) => playSample(role, voiceFor(role, crew, voiceIds, Math.random, castFile.fixedVoices, madeIds, borrowed, reserved())),
   });
 }
-// The roles heard on this flight: the first officer only if they took your seat (the crew flew).
-const rolesHeard = (log) => castFile.roles.filter((role) => role !== FO || log.some((e) => e.by === 'fo' || (e.type === 'crew' && e.on)));
+// The roles heard on this flight: the first officer only if they took your seat (the crew flew: src/debrief.js foHeard).
+const rolesHeard = (foHeard) => castFile.roles.filter((role) => role !== FO || foHeard);
 // The debrief's "Rate today's voices": each crew role with its voice.
-const crewVoices = (log) => rolesHeard(log)
+const crewVoices = (foHeard) => rolesHeard(foHeard)
   .filter((role) => voiceLabel(crew[role]))
   .map((role) => ({ role, voice: crew[role], label: voiceLabel(crew[role]) }));
 
@@ -507,7 +506,7 @@ let noted = null; // the carry-on this page wrote last
 function noteChapter(ch, { inside = false } = {}) {
   if (!notesChapter || touchedDown) return;
   const was = progress.read();
-  const entry = { id: choice.flight.id, way: joinedAt ?? 'gate', chapter: ch.id, phase: ch.phase, at: new Date().toISOString(), ...sightNote(scene, sightWatch.noted(), ch.id), ...restartNote(scene, restartWatch.noted(), ch.id), ...livedNote(runner.lived()) };
+  const entry = { id: choice.flight.id, way: joinedAt ?? 'gate', chapter: ch.id, phase: ch.phase, at: new Date().toISOString(), ...sightNote(scene, sightWatch.noted(), ch.id), ...restartNote(scene, restartWatch.noted(), ch.id), ...livedNote(runner.lived()), ...tally.note(ch.id, { inside }) };
   const next = inside ? pointPassed(was, road, entry, noted) : leftAt(was, road, entry);
   if (inside && next === was) return;
   progress.write(next);
@@ -734,8 +733,8 @@ pageReady = true;
 map.ready((id, way) => (way === 'carry' ? carryOnBoard() : begin(chapterOfWay(scene.chapters, way))));
 // Neither its chapter nor its phase found (a flight rewritten since): an ordinary flight from the gate, counted so.
 function carryOnBoard() {
-  const { chapter, way, sight, lived } = carryStart(scene, carryNow);
-  begin(chapter, { way, sight, lived });
+  const { chapter, way, sight, lived, tally: kept } = carryStart(scene, carryNow);
+  begin(chapter, { way, sight, lived, kept });
 }
 
 // Who makes the welcome announcement: the captain, or the player ('me'). Remembered on this computer.
@@ -768,6 +767,9 @@ ui.trafficChoice(traffic, (value) => {
 // The chrono at take-off: when the take-off thrust was set, and when the player started the chrono
 // in that chapter. Started within 20 s of the thrust, it earns a word in the debrief.
 const takeoffChrono = { thrustSetAt: null, chronoStarts: [] };
+// The whole flight's sums for the debrief, those from before it was left and carried on too (src/flight-tally.js): noted
+// with the chapter you are in (noteChapter).
+const tally = createFlightTally({ steps: scene.steps, read: () => ({ log: runner.logged(), seconds: elapsed, systems, chrono: debriefNotes(takeoffChrono).length > 0 }) });
 
 // Private sounds (assets/private/, Remy's Mac only): asked only of the local server, so a public
 // build never requests them (and logs no error).
@@ -790,8 +792,8 @@ async function privateSounds() {
 // gate: the flight starts at Ready, whatever has not come yet fading in when it comes); a chapter started at once
 // waits for them, at most a few seconds (audio.ready). sight (carrying on in the cruise): one of the scene's sight
 // landings or restart points in that chapter, where it restarts, as onSkip lands a Skip ahead there; lived, the
-// once-only scenes of its life already played by then.
-async function begin(chapterId, { way = null, sight: landing = null, lived = null } = {}) {
+// once-only scenes of its life already played by then; kept, the tally of the flight so far.
+async function begin(chapterId, { way = null, sight: landing = null, lived = null, kept } = {}) {
   if (starting) return;
   let sight = chapterId ? landing : null; // (a landing is always inside a chapter: src/progress.js carryStart)
   starting = true;
@@ -880,12 +882,14 @@ async function begin(chapterId, { way = null, sight: landing = null, lived = nul
   wakeAudio(); // stopped during the briefing: the flight never starts silent
   sightWatch = createSightWatch(scene.sights.indexOf(sight));
   restartWatch = createSightWatch(scene.restarts.indexOf(sight));
+  if (way && chapterId) tally.carry(chapterId, kept, !!sight); // (way: carried on)
   // (A landing that no longer fits: the chapter's start, its own state put back.)
   sight = startCarried(runner, chapterId, systems, sight, {
     lived,
     warn: (m) => console.warn(m),
     reset: () => {
       const chapter = scene.chapters.find((c) => c.id === chapterId);
+      tally.carry(chapterId, kept);
       applyPreset(systems, chapter.preset);
       presetLoops(chapter.preset.loops);
       flapsHeard = systems.controls.flaps;
@@ -990,9 +994,8 @@ function onScene(ev) {
       finished = true;
       restAtGate({ audio, heartbeat }); // the sound fades and closes; nothing more is flown or drawn (src/gate-rest.js)
       windscreen.rest(); // the last picture stays; what was kept to draw again is let go
-      // The time in the air: lift-off (3 s after the rotation) to the touchdown.
-      const airSeconds = systems.touchdown && systems.rotated ? systems.touchdownT - systems.rotateT - 3 : null;
-      ui.debrief(buildDebrief(ev.log, elapsed, { airSeconds }), ev.text, { crew: crewVoices(ev.log), ratings }, debriefNotes(takeoffChrono));
+      const report = tally.debrief();
+      ui.debrief(report, ev.text, { crew: crewVoices(report.foHeard), ratings }, debriefNotes({ kept: report.chrono }));
       clearSkip();
       ui.onceLine(onceLines.end());
       ui.slept(sleptNotice.end()); // the sleeping-browser line never sits behind the after-landing screen, nor is owed

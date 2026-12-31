@@ -18,7 +18,9 @@ const STATUS = { 'on-time': 'on time', early: 'early', late: 'late', missed: 'mi
 const ROLE_LABELS = { FO: 'First officer, when the crew flies' };
 // The debrief's word on who flew (src/debrief.js flownBy), plainly, without a judgement. byFo: the
 // tasks the first officer in your seat did (the crew flying); the rest of theirs, the captain's.
+// (partial: some of the flight is not known, src/debrief.js: nobody is said to have flown it.)
 export function flownByText(d) {
+  if (d.partial) return null;
   const fo = d.byFo ?? 0;
   const captain = d.theirs - fo;
   const tasks = (n) => `${n} of your tasks`;
@@ -43,7 +45,7 @@ export function flownByText(d) {
 // list of calls "missed" in red: a hands-off flight is a way to fly, not a failure (Remy, 16 Dec). Drafts for Remy.
 // (A flight the crew flew all of says so already, "Flown by the crew: …" (flownByText): no second line then.)
 const CALLS_BY = { captain: 'The captain handled the calls today.', crew: 'The crew handled the calls today.' };
-export const callsByText = (d) => (d.flownBy === 'crew' ? null : CALLS_BY[d.callsBy] ?? null);
+export const callsByText = (d) => (d.partial || d.flownBy === 'crew' ? null : CALLS_BY[d.callsBy] ?? null);
 // The flight in one line, at the head of the briefing ("Corniche 412, Nice to Paris Orly"): the places as the ticket the
 // player picked names them (scene1/flights.json's places: "Reykjavík", where the crew say Keflavík), else the flight's own.
 export const flightLine = (f, places = {}) => `${f.callsign}, ${places[f.departureAirport]?.name ?? f.from} to ${places[f.arrivalAirport]?.name ?? f.to}`;
@@ -115,9 +117,10 @@ export function changedVars(written, next, eps = 0.01) {
 
 // The debrief's notes on good habits. chronoStarts: when the player started the chrono during the
 // take-off chapter; thrustSetAt: when the take-off thrust was set (seconds of the flight, or null).
-export function debriefNotes({ thrustSetAt = null, chronoStarts = [] } = {}) {
+// kept: it was, before the flight was left and carried on (src/flight-tally.js).
+export function debriefNotes({ thrustSetAt = null, chronoStarts = [], kept = false } = {}) {
   const notes = [];
-  if (thrustSetAt !== null && chronoStarts.some((t) => Math.abs(t - thrustSetAt) <= 20)) notes.push('Chrono started at take-off. Nice habit.');
+  if (kept || thrustSetAt !== null && chronoStarts.some((t) => Math.abs(t - thrustSetAt) <= 20)) notes.push('Chrono started at take-off. Nice habit.');
   return notes;
 }
 
@@ -206,6 +209,16 @@ export function timeControlView(speed, offer, normalOnly = false) {
 
 export const STAGE = { width: 1440, height: 900 };
 export const fitScale = (width, height) => Math.min(width / STAGE.width, height / STAGE.height);
+// The window as it is now, fitted: size() reads its visible area, apply(scale) draws the page at that scale. Looked at
+// once more a frame later (later: requestAnimationFrame): in a window made smaller, the page still at its old size had
+// put up scrollbars, counted in the first look; the browser lets go of them only once the new size is drawn, and the
+// cockpit stayed a little too small until the next resize. Once, never a loop.
+export function fitWindow(size, apply, later) {
+  const wanted = () => { const { width, height } = size(); return Math.floor(fitScale(width, height) * 10000) / 10000; }; // never a hair too big
+  const first = wanted();
+  apply(first);
+  later(() => { const settled = wanted(); if (settled !== first) apply(settled); });
+}
 
 // A push-button's two legends: the upper one green (AVAIL), the lower one blue (ON). APU START
 // shows AVAIL once the APU runs; EXT PWR shows AVAIL while ground power is plugged in and not
@@ -778,7 +791,7 @@ export function createUi(doc, { flight, places = {}, speakers = {}, aircraft = n
     const body = $('debrief-body');
     const air = d.airTime ? ` · In the air ${d.airTime}` : '';
     const score = d.scored === false ? '' : ` · Callouts on time ${d.score}`;
-    body.replaceChildren(el('p', `${d.durationLabel ?? 'Time'} ${d.duration}${air}${score}`, 'big'));
+    body.replaceChildren(...(d.partial ? [] : [el('p', `${d.durationLabel ?? 'Time'} ${d.duration}${air}${score}`, 'big')]));
     if (endText) body.append(el('p', endText, 'big'));
     if (d.callsBy) { // none of the calls yours: one calm line (or the "Flown by the crew" line below), no score, no list
       const calm = callsByText(d);
@@ -790,8 +803,8 @@ export function createUi(doc, { flight, places = {}, speakers = {}, aircraft = n
     }
     const who = flownByText(d);
     if (who) body.append(el('p', who));
-    if (d.flownBy !== 'crew') body.append(el('p', d.corrections ? `The captain corrected you ${d.corrections} time${d.corrections > 1 ? 's' : ''}.` : 'No corrections from the captain.'));
-    if (d.nudges) body.append(el('p', `The captain nudged you ${d.nudges} time${d.nudges > 1 ? 's' : ''}.`));
+    if (d.flownBy !== 'crew' && !d.partial) body.append(el('p', d.corrections ? `The captain corrected you ${d.corrections} time${d.corrections > 1 ? 's' : ''}.` : 'No corrections from the captain.'));
+    if (d.nudges && !d.partial) body.append(el('p', `The captain nudged you ${d.nudges} time${d.nudges > 1 ? 's' : ''}.`));
     for (const note of notes) body.append(el('p', note));
     if (voiceRatings && rate?.crew.length) {
       body.append(el('h3', 'Rate today\'s voices'));

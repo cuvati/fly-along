@@ -35,6 +35,8 @@
 //             With either, lived: { once, told }, the once-only scenes of the flight's life already played by then (the
 //             captain's break; how many parts of a story), by name (src/runner.js lived), only when there are any: given
 //             back when it is carried on from there. A record without it: none.
+//             And tally: { chapter, point }, the flight so far in a few numbers (src/flight-tally.js), as it stood at the
+//             chapter's start and at the last sight or restart point noted, for the debrief of a flight carried on.
 // The postcards are not stored: each place visited has one, stamped from the flights flown there (postcards).
 // Stages 3 and 4 only added optional fields, so the version stays 1 (an older build reading it keeps the rest).
 // A record from a version this file does not know starts afresh.
@@ -49,6 +51,7 @@
 
 import { PHASES, AFTER_LANDING } from './phases.js';
 import { isSpecial, specialOffered } from './map-list.js';
+import { tallyNote } from './flight-tally.js';
 
 export const PROGRESS_KEY = 'cockpit.progress';
 export const PROGRESS_VERSION = 1;
@@ -173,7 +176,7 @@ function cleanCarryOn(road, c) {
   // The restart point passed: the same way, on its own.
   const r = c.phase === 'cruise' ? c.restart : null;
   const point = Number.isInteger(r?.step) && r.step >= 1 && r.step < MAX_STEP && Number.isFinite(r.toGo) && r.toGo > 0 ? { restart: { step: r.step, toGo: r.toGo } } : {};
-  return { id: c.id, way: c.way, chapter: c.chapter, phase: c.phase, at: c.at, ...(ok ? { sight: c.sight, sightStep: c.sightStep } : {}), ...point, ...(ok || point.restart ? livedNote(c.lived) : {}) };
+  return { id: c.id, way: c.way, chapter: c.chapter, phase: c.phase, at: c.at, ...(ok ? { sight: c.sight, sightStep: c.sightStep } : {}), ...point, ...(ok || point.restart ? livedNote(c.lived) : {}), ...tallyNote(c.tally, ok || !!point.restart) };
 }
 // What the record keeps of the flight's once-only life (runner.lived(), src/runner.js: { once, told }): { lived }, or {}
 // when none has played yet or it does not hold together.
@@ -232,7 +235,8 @@ export function carrySight(scene, c, chapter) {
 // and way null. sight: the landing in the chapter it restarts at, null for the chapter's start: the sight's (carrySight)
 // or the restart point (carryRestart), whichever is further along; only with a chapter (never in the first: a start
 // there is the briefing's). lived, with a landing only: the once-only life already played by then, when there is any (from
-// the chapter's start the whole of it is flown again, its life too).
+// the chapter's start the whole of it is flown again, its life too). tally, when one was kept: the record's, its point
+// left out when one of the landings noted is gone (it is the furthest one's: any other would count some of it twice).
 export function carryStart(scene, c) {
   const chapters = Array.isArray(scene?.chapters) ? scene.chapters : [];
   const ch = chapters.find((x) => x.id === c?.chapter) ?? chapters.find((x) => x.phase === c?.phase);
@@ -241,7 +245,10 @@ export function carryStart(scene, c) {
   if (ch === chapters[0]) return { chapter: null, way, sight: null };
   const [sight, point] = [carrySight(scene, c, ch.id), carryRestart(scene, c, ch.id)];
   const from = sight && point ? (point.toGo < sight.toGo ? point : sight) : sight ?? point;
-  return { chapter: ch.id, way, sight: from, ...(from && c.lived ? { lived: c.lived } : {}) };
+  const { point: furthest, ...start } = c.tally ?? {};
+  const allThere = (sight || c.sight === undefined) && (point || c.restart === undefined);
+  const tally = furthest && allThere ? c.tally : start;
+  return { chapter: ch.id, way, sight: from, ...(from && c.lived ? { lived: c.lived } : {}), ...(c.tally ? { tally } : {}) };
 }
 // Starts the flight's screenplay (runner: src/runner.js) where Board on a carry-on restarts it: inside chapterId at the
 // sight's landing (as a Skip ahead lands there), or, with no sight or no chapter, or should that start fail (a landing
